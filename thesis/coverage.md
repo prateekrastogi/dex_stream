@@ -80,9 +80,9 @@ For Lehalle and Laruelle, entries use the most detailed numbered level in the co
 | H13.2 | Dealer Quotations | 280–281 | 4.4 |
 | H13.3 | Trading with Dealers | 281–282 | 4.4 |
 | H13.4 | Attracting Order Flow | 282–283 | 10.5 |
-| H13.5 | Dealer Quotation Decisions | 283 | 12 |
-| H13.6 | Dealer Inventories | 283–285 | 12 |
-| H13.7 | Inventory Risk | 285–287 | 12 |
+| H13.5 | Dealer Quotation Decisions | 283 | 12.1 |
+| H13.6 | Dealer Inventories | 283–285 | 12.1 |
+| H13.7 | Inventory Risk | 285–287 | 12.1 |
 | H13.8 | Dealer Responses to Adverse Selection | 287–291 | 14 |
 | H13.9 | Pricing Mistakes Dealers Make, and How They Avoid Them | 291–292 | 14 |
 | H13.10 | Well-Informed and Poorly Informed Dealers | 292–294 | 4.4 |
@@ -259,7 +259,7 @@ For Lehalle and Laruelle, entries use the most detailed numbered level in the co
 | B16.3 | Empirical Analysis of the MRR Model | 312–315 | 9.6, 9.7 |
 | B16.4 | Conclusion | 315–317 | 9.6, 9.7 |
 | B17.1 | An Infinitesimal Market-Maker | 321–322 | 10.1 |
-| B17.2 | Inventory Control for Small-Tick Stocks | 323–327 | 12 |
+| B17.2 | Inventory Control for Small-Tick Stocks | 323–327 | 12.1 |
 | B17.3 | Large-Tick Stocks | 327–329 | 10.3 |
 | B17.4 | Conclusion | 329–331 | 10.3 |
 | B18.1 | More than Meets the Eye | 337–338 | 4.6 |
@@ -343,8 +343,8 @@ For Lehalle and Laruelle, entries use the most detailed numbered level in the co
 | C9.5 | Utility Maximiser | 228–231 | 15 |
 | C9.7 | Exercises | 232–233 | 15 |
 | C10.1 | Introduction | 234–235 | 1.2 |
-| C10.2 | Market Making | 235–246 | 12 |
-| C10.3 | Utility Maximising Market Maker | 246–248 | 12 |
+| C10.2 | Market Making | 235–246 | 12.2, 12.5 |
+| C10.3 | Utility Maximising Market Maker | 246–248 | 12.2, 12.3 |
 | C10.4 | Market Making with Adverse Selection | 248–257 | 14 |
 | C10.6 | Exercises | 257 | 13 |
 | C11.1 | Introduction | 258–259 | 14 |
@@ -397,11 +397,11 @@ For Lehalle and Laruelle, entries use the most detailed numbered level in the co
 | G10.3 | Optimal management of an ASR contract | 203–205 | 16 |
 | G10.4 | Numerical methods and examples | 206–213 | 16 |
 | G10.5 | Conclusion | 214 | 16 |
-| G11.1 | Introduction | 218–220 | 12 |
-| G11.2 | The Avellaneda-Stoikov model | 221–229 | 12 |
+| G11.1 | Introduction | 218–220 | unreadable; see 12.1 (GOM) |
+| G11.2 | The Avellaneda-Stoikov model | 221–229 | unreadable; see 12.3 (GLF) |
 | G11.3 | Generalization of the Avellaneda-Stoikov model | 230–236 | 14 |
 | G11.4 | Market making on stock markets | 237–240 | 13 |
-| G11.5 | Conclusion | 241–242 | 12 |
+| G11.5 | Conclusion | 241–242 | unreadable; see 12.4 (GLF, GOM) |
 | GA.1 | The expected utility theory | 245 | unreadable; see 11.1 (WUT) |
 | GA.2 | Utility functions and risk aversion | 246 | unreadable; see 11.1 (WAR) |
 | GA.3 | Certainty equivalent and indifference pricing | 247–250 | unreadable; see 11.1 (WAR) |
@@ -594,7 +594,7 @@ The source is the book chapter unless the note cites another chapter or one of t
 | H12.6 | Round-trip discipline | H12 pp. 271–274 | 8.8 |
 | H13.1 | Selling immediacy | H13 pp. 278–281 | 1.1 |
 | H13.2 | Attracting order flow | H13 pp. 280–283 | 10.5 |
-| H13.3 | Inventory feedback | H13 pp. 283–285 | 12 |
+| H13.3 | Inventory feedback | H13 pp. 283–285 | 12.1 |
 | H13.4 | Two kinds of risk | H13 pp. 285–287 | 9.2 |
 | H13.5 | Pricing the next fill | H13 pp. 287–291 | 14 |
 | H13.6 | Choosing counterparties | H13 pp. 290–291 | 14 |
@@ -840,7 +840,7 @@ The source is the book chapter unless the note cites another chapter or one of t
 | B16.7 | Volatility per trade | B16 pp. 310–315 | 9.7 |
 | B17.1 | Round-trip benchmark | B17 pp. 319–320 | 10.1 |
 | B17.2 | Marked maker profit | B17 pp. 320–322 | 10.1 |
-| B17.3 | Inventory control | B17 pp. 323–325 | 12 |
+| B17.3 | Inventory control | B17 pp. 323–325 | 12.1 |
 | B17.4 | Unwind horizon | B17 pp. 325–326 | 10.2 |
 | B17.5 | Competitive spread | B17 pp. 325–327 | 10.2 |
 | B17.6 | Queue priority | B17 pp. 327–329 | 13 |
@@ -957,11 +957,11 @@ The source is the book chapter unless the note cites another chapter or one of t
 | C9.7 | Impact from others | C9 pp. 224–228 | 15 |
 | C9.8 | Utility and tracking | C9 pp. 228–231 | 15 |
 | C10.1 | Two-sided quoting | C10 pp. 234–235 | 1.2 |
-| C10.2 | Inventory-sensitive depths | C10 pp. 235–238 | 12 |
-| C10.3 | Solving across inventories | C10 pp. 237–241 | 12 |
+| C10.2 | Inventory-sensitive depths | C10 pp. 235–238 | 12.2 |
+| C10.3 | Solving across inventories | C10 pp. 237–241 | 12.2 |
 | C10.4 | Quoting the touch | C10 pp. 241–243 | 13 |
 | C10.5 | Choosing order size | C10 pp. 244–246 | 13 |
-| C10.6 | Risk-sensitive spread | C10 pp. 246–248 | 12 |
+| C10.6 | Risk-sensitive spread | C10 pp. 246–248 | 12.3 |
 | C10.7 | Charging for markout | C10 pp. 248–253 | 14 |
 | C10.8 | Updating after trades | C10 pp. 253–257 | 14 |
 | C11.1 | Trading the spread | C11 pp. 258–261 | 14 |
@@ -1064,10 +1064,10 @@ The source is the book chapter unless the note cites another chapter or one of t
 | G10.7 | Reversible purchase decisions | G10 pp. 210–212 | 16 |
 | G10.8 | Risk and exercise | GASR p. 18 | 16 |
 | G11.1 | Pricing a fill | GLF pp. 4–5 | 13 |
-| G11.2 | Inventory at risk | GLF pp. 4–5 | 12 |
-| G11.3 | Linear inventory system | GLF pp. 6–7 | 12 |
-| G11.4 | Optimal quote distances | GLF p. 7 | 12 |
-| G11.5 | Long-horizon skew | GLF pp. 10–11 | 12 |
+| G11.2 | Inventory at risk | GLF pp. 4–5 | 12.3 |
+| G11.3 | Linear inventory system | GLF pp. 6–7 | 12.3 |
+| G11.4 | Optimal quote distances | GLF p. 7 | 12.3 |
+| G11.5 | Long-horizon skew | GLF pp. 10–11 | 12.4 |
 | G11.6 | General fill curves | GOM pp. 6–8 | 13 |
 | G11.7 | Cross-asset inventory | GOM pp. 24–25 | 14 |
 | G11.8 | Equity replay limits | GLF p. 20 | 20 |

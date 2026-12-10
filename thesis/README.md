@@ -54,7 +54,7 @@ Guéant’s printed p. 191 jumps to p. 210. Figures 9.8–9.9 on p. 191 and 10.5
 | 9 | Why there is a spread | [ch09-why-there-is-a-spread.md](ch09-why-there-is-a-spread.md) | 8744 | drafted |
 | 10 | Whether market making pays | [ch10-whether-market-making-pays.md](ch10-whether-market-making-pays.md) | 6359 | drafted |
 | 11 | Mathematical tools | [ch11-mathematical-tools.md](ch11-mathematical-tools.md) | 6458 | drafted |
-| 12 | Inventory risk and optimal quotes | [ch12-inventory-risk-and-optimal-quotes.md](ch12-inventory-risk-and-optimal-quotes.md) | 0 | todo |
+| 12 | Inventory risk and optimal quotes | [ch12-inventory-risk-and-optimal-quotes.md](ch12-inventory-risk-and-optimal-quotes.md) | 5924 | drafted |
 | 13 | Fill probability and quote placement | [ch13-fill-probability-and-quote-placement.md](ch13-fill-probability-and-quote-placement.md) | 0 | todo |
 | 14 | Adverse selection, signals and several assets | [ch14-adverse-selection-signals-and-several-assets.md](ch14-adverse-selection-signals-and-several-assets.md) | 0 | todo |
 | 15 | Optimal execution | [ch15-optimal-execution.md](ch15-optimal-execution.md) | 0 | todo |
@@ -113,6 +113,10 @@ A dealer at the best price earns a return on the orders that reach it and carrie
 ### 11. Mathematical tools
 
 A certainty equivalent puts the risk of a future position in the same units as the cash paid for it. Conditioning on the next price change or fill gives a backward equation for a fixed policy and a decision rule when the dealer can choose its next action. The chapter derives how to verify a candidate rule and how a right to stop changes its boundary conditions. For a mandated liquidation, convex duality supplies a marginal cost even at a spread kink and a numerical way to satisfy the inventory endpoints.
+
+### 12. Inventory risk and optimal quotes
+
+A fill earns an immediate price concession and changes what the dealer can earn on its remaining inventory. Solving for the value of each feasible position gives a pair of quote prices, the correct one-sided rule at a hard limit and the effect of a costly closing trade. A long-horizon approximation shows how volatility and the opportunity to trade again jointly determine the inventory skew. When the tick fixes the price, the same comparison determines whether to join each side and how much to show.
 
 ## Revision log
 
