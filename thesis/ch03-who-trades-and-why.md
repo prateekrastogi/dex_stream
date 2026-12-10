@@ -20,7 +20,7 @@ Harris calls trading *futile* when the goal is profit and the trader lacks a suf
 
 ## 3.2 Following a physical hedge
 
-An Illinois soybean processor contracts in October for 150 railcars delivered in December at five cents per bushel below the January Chicago futures price then prevailing. This fixes the local-minus-futures *basis*. Before delivery a futures rise increases both the price owed and the beans’ value. Once paid for, the beans are inventory exposed to a fall. The processor shorts futures at that point. Shorting in October would create exposure before the fixed-cost inventory existed. [H2 pp. 22–24; H8 pp. 182–185; C1 p. 20]
+In October an Illinois soybean processor orders 150 railcars for December delivery. Its price per bushel will be the January Chicago futures quotation on the delivery date, less five cents. This fixes the local-minus-futures *basis*. Before delivery a futures rise increases both the price owed and the beans’ value. Once paid for, the beans are inventory exposed to a fall. The processor shorts futures at that point. Shorting in October would create exposure before the fixed-cost inventory existed. [H2 pp. 22–24; H8 pp. 182–185; C1 p. 20]
 
 At roughly 3,300 bushels per car and 5,000 per contract, the hedge needs $150(3{,}300)/5{,}000=99$ shorts. An exchange for physical transfers 50 existing shorts with the beans. A floor broker sells the remaining 49, taking bids for seven and offering the other 42. A dealer watching the pit sees only part of the hedge and cannot identify its commercial owner. [H2 pp. 23–26; C1 pp. 19–21]
 
@@ -28,7 +28,7 @@ The processor posts Treasury bills as initial margin. A six-cent rise costs its 
 
 The wheat grower sells forward against the crop. A baker promising bread at a fixed price buys forward against the flour bill. A bilateral hedge needs compatible terms and credit. Cleared futures let both trade physically at home and offset in Chicago with new counterparties. Freight changes, the wheat–flour price relationship or a short harvest can still spoil the hedge. [H8 pp. 182–185; H8 p. 200; H2 pp. 23–26; C1 p. 20]
 
-A hedge can preserve a chosen risk. At beta one, \$550,000 of Apple stock carries roughly \$550,000 of broad-market exposure. Selling two index futures at 1,084 points and \$250 per point offsets \$542,000. Contract rounding leaves \$8,000, plus the intended company-specific risk. A protective put instead pays for a floor while retaining upside. A bank funding fixed-rate loans with floating deposits can pay fixed and receive floating on a swap, leaving deposit-benchmark differences, prepayment and default risk. [H8 pp. 185–188; C1 pp. 19–20]
+A hedge can preserve a chosen risk. With a beta of one, meaning the stock’s estimated percentage response matches a broad market move, \$550,000 of Apple stock carries roughly \$550,000 of broad-market exposure. Selling two index futures at 1,084 points and \$250 per point offsets \$542,000. Contract rounding leaves \$8,000, plus the intended company-specific risk. A protective put instead pays for a floor while retaining upside. A bank funding fixed-rate loans with floating deposits can pay fixed and receive floating on a swap, leaving deposit-benchmark differences, prepayment and default risk. [H8 pp. 185–188; C1 pp. 19–20]
 
 ## 3.3 Identifying information at a horizon
 
@@ -44,7 +44,7 @@ With annual mean return 5%, volatility 15% and independent years, the standard e
 
 ## 3.4 Who will pay for a better estimate
 
-Let trader $i$ forecast $f_i=V+e_i$ for value $V$, with centered error $e_i$, and seek $D_i=c(f_i-p)$ shares at price $p$ for common $c>0$. Clearing zero net supply gives $0=c\sum_i f_i-Ncp$, hence $p=V+N^{-1}\sum_i e_i$. Independent errors of comparable variance average out, a common error survives, and differing position sensitivities give greater price weight to the traders willing and able to hold more. [H10 pp. 224–226]
+Each of $N$ traders forecasts the same value $V$. Trader $i$ forecasts $f_i=V+e_i$, with mean-zero error $e_i$, and demands $D_i=c(f_i-p)$ shares at price $p$ with common sensitivity $c>0$. Under zero net supply, long and short positions offset. Setting total demand to zero gives $0=c\sum_i f_i-Ncp$, hence $p=V+N^{-1}\sum_i e_i$. Independent errors of comparable variance average out, a common error survives, and differing position sensitivities give greater price weight to the traders willing and able to hold more. [H10 pp. 224–226]
 
 Buying on a private insight raises the cost of later purchases. A slowly decaying advantage permits patient accumulation. An imminent announcement or rivals with the same insight shorten that window, and the rush itself alerts dealers. Independent information can consequently earn more than a more accurate but widely shared forecast. [H10 pp. 224–226; H10 pp. 236–237; B1 pp. 11–12]
 

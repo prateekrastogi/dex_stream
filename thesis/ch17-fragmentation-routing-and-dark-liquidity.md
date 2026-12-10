@@ -2,7 +2,7 @@
 
 *Sources: H1, H2, H3, H5, H6, H24, H25, H26, C1, C3, C4, C7, G1, G2, L0, L1, L2, L3, LA*
 
-A dealer who displays the best bid may see a rival buy at that price elsewhere. One venue can discover a price, another execute the trade, and a third clear it. To price a quote, the desk needs its chance of reaching the customer and the quantity available for a hedge if it fills. [H2 pp. 14–15; H26 pp. 533–537; L1 pp. 62–67; L1 pp. 102–105; C7 pp. 170–173]
+A dealer who displays the best bid may see a rival buy at that price elsewhere. An exchange can establish the price, a dealer elsewhere can execute at that price, and a clearinghouse can take responsibility for settlement. To price a quote, the desk needs its chance of reaching the customer and the quantity available for a hedge if it fills. [H2 pp. 14–15; H26 pp. 533–537; L1 pp. 62–67; L1 pp. 102–105; C7 pp. 170–173]
 
 ## 17.1 Why does liquidity concentrate, and why do rival venues survive?
 
@@ -14,7 +14,7 @@ Cheap communications let brokers route to a distant incumbent or open rival serv
 
 Posting the same lot on two venues exposes the dealer to both fills until cancellation is acknowledged. Waiting for confirmation before reusing the lot costs time and priority. Separate clearinghouses can leave two obligations even after offsetting trades (§17.4). Likewise, an electronic bond inquiry distributes prices without necessarily committing a dealer to honor a stale acceptance. [H3 pp. 51–59; H26 pp. 527–528; G2 p. 35; L0 pp. 9–12]
 
-In FTSE 100 stocks, June 8–12, 2015, continuous lit trading took 41.60% of turnover and London 52.94% *of that category*. Auctions took another 7.42%, all in London; dark pools 4.88%; OTC and systematic internalizers 46.10%. Hidden orders executed in a lit book can count as lit turnover. These reports locate executions, not the ex-ante queue. [G2 pp. 19–22; G2 p. 35]
+In FTSE 100 stocks, June 8–12, 2015, continuous lit trading took 41.60% of turnover and London 52.94% *of that category*. Auctions took another 7.42%, all in London; dark pools accounted for 4.88%. Over-the-counter trades and systematic internalizers, firms that regularly execute customer orders against their own accounts, accounted for the remaining 46.10%. Hidden orders executed in a lit book can count as lit turnover. These reports locate executions, not the ex-ante queue. [G2 pp. 19–22; G2 p. 35]
 
 A consolidated US tape and Europe’s reliance on the primary produced different dependencies during outages (§19.4). A report can reconstruct prices without reserving past depth. Routers and arbitrageurs pay to link markets, while the resulting price alignment benefits even customers visiting a single venue. [G1 pp. 9–11; G2 pp. 19–22; H26 pp. 533–536; L0 pp. 4–7; L0 pp. 12–13]
 
@@ -45,7 +45,7 @@ Equal print weights give a random trade’s venue; share weights locate a random
 
 NYSE reported \$10.489 trillion through its facilities in 2001. Nasdaq’s \$10.935 trillion included activity under its supervision, so a broker-dealer print could enter overlapping totals. Intermediation is different: transferring 100 shares directly prints 100, via one dealer 200 and with another dealer-to-dealer leg 300. All three prints in the last chain are real even though end-investor demand is unchanged. [H3 pp. 47–51; L1 pp. 33–35]
 
-With fraction $f$ of value in fixings, all-session share equals $(1-f)m_{\rm cont}+fm_{\rm fix}$ using the conditional continuous and fixing shares. In June 2012 Deutsche Börse had 60% of DAX visible continuous value, 67% including visible fixings and 31% of all reported value. BATS Chi-X Europe’s first two shares were 32% and 27%. Even within visible continuous trading, Deutsche Börse had 65% by shares against 60% by euros. Changing the denominator creates apparent migration without any change in trading. [L1 pp. 34–38]
+A fixing matches orders at a single auction price. With fraction $f$ of marketwide value traded in fixings, a venue’s all-session share equals $(1-f)m_{\rm cont}+fm_{\rm fix}$ using the conditional continuous and fixing shares. In June 2012 Deutsche Börse had 60% of DAX visible continuous value, 67% including visible fixings and 31% of all reported value. BATS Chi-X Europe’s first two shares were 32% and 27%. Even within visible continuous trading, Deutsche Börse had 65% by shares against 60% by euros. Changing the denominator creates apparent migration without any change in trading. [L1 pp. 34–38]
 
 For a time series retain the share vector and its venue universe. Let $m_n$ be the value fraction on pool $n$ and $N>1$ the number of eligible pools. The fragmentation efficiency index compares the entropy of these shares with its maximum [L1 pp. 50–53; LA pp. 247–250]
 
@@ -55,7 +55,7 @@ $$
 \tag{17.2}
 $$
 
-Concavity gives score one for equal shares and zero for one active pool. A 70/20/10 split scores 0.730; adding an empty fourth book lowers it to 0.578, a factor $\log N/\log(N+1)$. The authors admit platforms at 1% to limit this artifact. Entropy identifies concentration but loses venue labels. Common ownership need not combine queues: BATS and Chi-X ran four lit/dark books on shared technology. [L1 pp. 51–56; L1 pp. 60–62; LA pp. 248–250]
+Concavity gives score one for equal shares and zero for one active pool. A 70/20/10 split scores 0.730; adding an empty fourth book lowers it to 0.578, a factor $\log N/\log(N+1)$. The authors count a platform once its share reaches 1%, limiting the effect of nearly empty books on the denominator. Entropy identifies concentration but loses venue labels. Common ownership need not combine queues: BATS and Chi-X ran four lit/dark books on shared technology. [L1 pp. 51–56; L1 pp. 60–62; LA pp. 248–250]
 
 ## 17.4 Which entrants attract enough counterparties to survive?
 
@@ -77,9 +77,9 @@ Under the US order-protection rules described by Cartea, a routable 250-share sa
 
 Across Euronext, Chi-X and Turquoise, a 500-share buy takes 25 at €99, 125 at €100, 300 at €101 and the last 50 at €102 on any book: €100.75 on average. Without Turquoise only 75 at €100 and 200 at €101 remain, raising the mean to €101.15. Using just the best single venue, Chi-X, buys 25/100/200/175 at €100/101/102/103, or €102.05 per share, inconsistent with €102.50 in the text. Child size also differs from print size: one 150-share order hitting 100 and 50 prints an average of 75. [L3 pp. 234–236; L1 pp. 65–68]
 
-For tied quantities fees can decide. If one ask is $P$ with proportional fee $c$, another one relative tick $d$ dearer and fee $b$ cheaper wins if $(1+d)(1+c-b)<1+c$, equivalently $d<b/(1+c-b)$. At €100 a 0.1 bp saving is €0.001 per share, too small to justify a cent. Maker rebates require actual fills at the taker’s all-in price. [L3 pp. 236–238; L1 pp. 68–69; C1 pp. 23–25]
+For the same fill quantity, compare the cash price including fees. Suppose the first ask is $P$ with proportional fee rate $c$. The second ask is higher by a fraction $d$ of $P$ but its fee rate is lower by $b$. Buying there is cheaper if $(1+d)(1+c-b)<1+c$, equivalently $d<b/(1+c-b)$. At €100 a 0.1 bp saving is €0.001 per share, too small to justify a cent. Maker rebates require actual fills at the taker’s all-in price. [L3 pp. 236–238; L1 pp. 68–69; C1 pp. 23–25]
 
-Suppose children reach Euronext, Chi-X and Turquoise after 1, 1.5 and 3 ms. The dealer mirroring 150 shares can cancel at Turquoise in 1 ms after learning of the earlier fills. Both cancellations beat the last child. Its reply reaches the broker 6 ms after dispatch, leaving 150 shares to replace. Count additional reachable shares at least as cheap as the primary-only alternative, not the sum displayed. [L3 pp. 238–239; L1 pp. 69–71]
+Suppose children reach Euronext, Chi-X and Turquoise after 1, 1.5 and 3 ms. The dealer mirroring 150 shares can cancel at Turquoise in 1 ms after learning of the earlier fills. The cancellations arrive at 2 and 2.5 ms, before the last child at 3 ms. The broker learns of the 150 missing shares only at 6 ms, after the return trip. Until then it cannot tell what quantity needs replacing. Count additional reachable shares at least as cheap as the primary-only alternative, not the sum displayed. [L3 pp. 238–239; L1 pp. 69–71]
 
 For AAPL on 30 July 2013 Nasdaq displayed the US national best bid 67.8% and ask 61.3% of regular trading time. Of 2,073,946 shares executed there, 39.8% traded at the national best and a separate 57.5% inside the local spread away from that best. Several venues can share the best, and hidden liquidity can improve it. Quote time, executed volume and shares the router itself reached measure different things. [C3 pp. 60–63; C1 pp. 23–24; L1 pp. 69–71]
 
@@ -113,7 +113,7 @@ p_{k,n+1}=(1-a)p_{k,n}+a w_{k,n},\qquad
 \tag{17.5}
 $$
 
-At fixed weights and $0<a\le1$ the share gap shrinks by factor $1-a$ per update. At zero adoption it persists. An adaptive interior stationary point needs both $p_k=w_k$ and equal marginal capture, which do not fix universal shares. With independent lognormal depths and order sizes, average order comparable to total depth and supply deviation scaling with its mean, one simulated 95/3/2 starting split approaches 50/25/25 from equal router weights. Reliable depth or initializing near actual shares preserves more incumbent flow. [LA pp. 257–260; L1 pp. 71–73]
+At fixed weights and $0<a\le1$ the share gap shrinks by factor $1-a$ per update. At zero adoption it persists. An adaptive interior stationary point needs both $p_k=w_k$ and equal marginal capture, which do not fix universal shares. In one simulation the venues start with market shares of 95%, 3% and 2%, while the router starts with equal weights. Depths and order sizes are independent and lognormal, the average order is comparable to total depth, and the standard deviation of supply scales with mean supply. The market shares approach 50%, 25% and 25%. Reliable depth or initializing near actual shares preserves more incumbent flow. [LA pp. 257–260; L1 pp. 71–73]
 
 Chi-X's FTSE 100 spread moved from wider than the primary in 2008 to tighter in 2012 as share rose 13.6% to 33.6%. Eight Turquoise agreements ended in 2009 when its share dropped. Five-minute Schneider Electric data, January–July 2012, likewise associated wider relative Chi-X spreads with smaller shares. In 15-minute Total observations, primary trade counts rose more steeply with volatility than Chi-X’s in 2008. By 2012 their slopes were similar and BATS and Turquoise less responsive. These findings describe conditional market shares, without identifying router learning parameters. [L2 pp. 153–158; LA pp. 257–260]
 
@@ -133,7 +133,7 @@ Concealment also expires selectively. A tiny fill tells its recipient there was 
 
 ## 17.8 How much can the dealer entrust to an uncertain cross?
 
-Liquidate $q>0$ by $T$ at lit speed $u=-v$, earning driftless midpoint $S$ less temporary concession $k_{\rm tmp}u$. A dark post $z\le q$ can fill at mid on independent Poisson arrivals of rate $\lambda_D$ with independent sizes. Maximize final marked wealth less terminal $\alpha q_T^2$ and running $\phi q_t^2$, stopping at zero or expiry. With no dark fees, impact or selection, a fill $F$ changes surplus by $h(t,q-F)-h(t,q)$ (§15.5). [C7 pp. 170–173; H6 pp. 134–136]
+A dealer with $q>0$ shares sells by deadline $T$. Lit sale speed $u=-v\ge0$ earns the driftless midpoint $S$ less temporary cost $k_{\rm tmp}u$ per share. In the dark pool the dealer posts $0\le z\le q$ shares at the midpoint. Counterorders have independent sizes and arrive at Poisson rate $\lambda_D$. The dealer maximizes expected final marked wealth less a terminal charge $\alpha q_T^2$ and a running charge $\phi q_t^2$ per unit time, stopping at zero inventory or expiry. Let $h(t,q)$ be the value above cash plus inventory marked at $S$. With no dark fees, impact or selection, a fill of $F$ shares at the mark changes this surplus by $h(t,q-F)-h(t,q)$ (§15.5). [C7 pp. 170–173; H6 pp. 134–136]
 
 Suppose the dealer is first in line and every counterorder can absorb the entire initial position. Then $F=z$. Every cost is quadratic in size and vanishes at zero, so write $h(t,q)=h_2(t)q^2$ with $h_2\leq0$. The best dark quantity is the whole current position because it takes the post-fill cost to zero. Until a match, the best lit speed maximizes $-k_{\rm tmp}u^2-2h_2qu$. The first-order condition sets incremental impact cost equal to the inventory cost avoided by selling one more share. Substituting the maximized term $h_2^2q^2/k_{\rm tmp}$ and the expected dark gain per unit time $-\lambda_Dh_2q^2$ into the backward equation gives
 

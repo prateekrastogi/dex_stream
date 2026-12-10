@@ -10,9 +10,9 @@ Define the event before calculating duration $w_i=t_{i+1}-t_i$ from its ordered 
 
 On July 30, 2013, the median time between changes of the bid or ask for Nasdaq AAPL was 3 milliseconds. The mean was 10.4 milliseconds. Compare a clock that draws independent exponential waits with that same mean. Its probability of waiting longer than $u$ is $\exp(-u/10.4)$ when $u$ is measured in milliseconds, so its median is $10.4\log 2$, about 7.2 milliseconds. The measured median was less than half that. The upper 5% of the observed waits began at 41 milliseconds, and the duration series had positive short-lag autocorrelation. Changing just the mean leaves both discrepancies. In particular, spreading a day's quote changes evenly over its duration understates how many revisions can take place while a cancel request is traveling to the exchange during a burst. [C3 pp. 54–56; B9 pp. 163–166]
 
-Across trading days in 2013 AAPL five-minute share volumes declined from opening until roughly 14:00, then rose as deadlines, scheduled orders and volume benchmarks concentrated business near the close. MENT alternated busy and slow opens; its closing surge survived averaging more clearly. The opening profile for one name need not forecast arrivals in another. [C4 pp. 69–72; B9 pp. 163–166]
+Across trading days in 2013 AAPL five-minute share volumes declined from opening until roughly 14:00, then rose toward the close. Deadlines, deferred executions and volume benchmarks can concentrate business there even without late news. MENT alternated busy and slow opens. Its closing surge survived averaging more clearly. The opening profile for one name need not forecast arrivals in another. [C4 pp. 69–72; B9 pp. 163–166]
 
-Smoothing daily AAPL volumes exposed four atypical sessions: three scheduled 13:00 closes and the roughly three-hour August 22 Nasdaq outage. Only the scheduled closures were knowable from the morning’s calendar. Including all four lowered the fitted full-day curve (§5.4). [C4 pp. 69–72; B9 pp. 163–165]
+Smoothing daily AAPL volumes exposed three scheduled 13:00 closes and a fourth atypical session, the roughly three-hour August 22 Nasdaq outage. Only the scheduled closures were knowable from the morning’s calendar. Including all four lowered the fitted full-day curve (§5.4). [C4 pp. 69–72; B9 pp. 163–165]
 
 There are regularities even inside a second. The researchers sorted AAPL executions by the millisecond within the second at which they were recorded. Across 2013 there was a small hump in the first 20 milliseconds and a dip lasting to about 100 milliseconds. The distributions of daily counts at offsets of 4, 5 and 6 milliseconds shifted toward higher counts than at offsets of 104, 105 and 106 milliseconds. Instructions sent by programs at the turn of a second and recorded after differing delays are one explanation. The timestamp alone cannot identify the sending machine or its clock error. An estimated short-lag response to an earlier trade can pick up these synchronized instructions if the model has a flat baseline within every second. [C4 pp. 72–73; B9 pp. 163–167]
 
@@ -20,9 +20,9 @@ AAPL trades clustered in 100-share lots, then the round-lot unit, and at whole, 
 
 ## 7.2 An event clock with feedback
 
-Given recorded history just before $t$, an arrival count $N_t$ has probability $\lambda(t)h+o(h)$ of one event and $o(h)$ of multiple events over a short interval $h$, where $o(h)/h\to0$. A deterministic daily baseline changes the odds across slots. Feedback changes them after an event within the same slot. [B9 pp. 163–167; LA pp. 304–308; C3 pp. 54–55]
+Let $N_t$ count events through time $t$. Given history just before $t$, its increment over the next interval of length $h$ has probability $\lambda(t)h+o(h)$ of one event and $o(h)$ of multiple events, where $o(h)/h\to0$. The conditional intensity $\lambda(t)$ is the current expected number of arrivals per unit time. A deterministic daily baseline changes the odds across slots. Feedback changes them after an event within the same slot. [B9 pp. 163–167; LA pp. 304–308; C3 pp. 54–55]
 
-In a linear Hawkes process an event of age $u>0$ adds $\Phi(u)$ to deterministic background intensity $\lambda_0(t)$: [B9 pp. 166–168; LA pp. 308–309]
+In a linear Hawkes process an event of age $u>0$ adds $\Phi(u)$ to deterministic background intensity $\lambda_0(t)$, giving [B9 pp. 166–168; LA pp. 308–309]
 
 $$
 \lambda(t)=\lambda_0(t)+\sum_{i:\,t_i<t}\Phi(t-t_i).
@@ -52,7 +52,7 @@ $$
 \log L=\sum_{i:\,0<t_i\leq T}\log \lambda(t_i)-\int_0^T\lambda(s)\,ds.
 $$
 
-With a single exponential kernel let $Z_i$ sum exponentials of minus $\omega_H$ times preceding event ages at $t_i$. For an empty initial history, $Z_1=0$ and $Z_{i+1}=e^{-\omega_H(t_{i+1}-t_i)}(1+Z_i)$. One state per decay time then prices a mixture approximating a power law over finite lags. Very short fitted lags are sensitive to timestamp error. [B9 pp. 175–178; LA pp. 308–309]
+With a single exponential kernel let $Z_i$ sum exponentials of minus $\omega_H$ times preceding event ages at $t_i$. For an empty initial history, $Z_1=0$ and $Z_{i+1}=e^{-\omega_H(t_{i+1}-t_i)}(1+Z_i)$. A weighted sum of exponentials approximates a power law over finite lags. Keeping one such running sum per decay time evaluates its likelihood in one pass through the events. Very short fitted lags are sensitive to timestamp error. [B9 pp. 175–178; LA pp. 308–309]
 
 Applying the inversion in §7.2 to finite windows estimates an effective branching ratio. For Tesla midpoint changes it rose even near $10^5$ seconds, its distance below one falling as a power with exponent about 0.35 over long observed scales. An exponential simulation with branching ratio one half instead approached one half. [B9 pp. 173–175; B9 pp. 178–179]
 
@@ -64,11 +64,11 @@ $$
 c_N(u)=\frac{\Phi(u)}{\bar\lambda}+\int_0^\infty\Phi(v)c_N(u-v)\,dv .
 $$
 
-Invert binned covariance and check the fitted linear excitation kernel remains nonnegative. Likelihood estimates emphasized recent high-intensity events and gave tail parameters about 0.1–0.2; the shortest scale fell from seconds in 1998 to milliseconds in 2012. Count dispersion also weights distant pairs: effective exponents were about 0.2–0.25 at short lags and 0.35–0.4 at long lags, crossing over after several minutes for S&P 500 futures. [B9 pp. 174–179]
+Invert binned covariance and check the fitted linear excitation kernel remains nonnegative. Likelihood estimates emphasized recent high-intensity events and gave tail parameters about 0.1–0.2. The shortest scale fell from seconds in 1998 to milliseconds in 2012. Count dispersion also weights distant pairs. Its effective exponents were about 0.2–0.25 at short lags and 0.35–0.4 at long lags, crossing over after several minutes for S&P 500 futures. [B9 pp. 174–179]
 
 A book contains events with different consequences. Index the event types by $i,j$, for example market buys, new sell limits and cancellations of sell limits. Let $\Phi_{ij}(u)$ be the increment to type $i$’s rate at lag $u$ after an event of type $j$. For nonnegative kernels the matrix $K^{H}$ with entries $K^{H}_{ij}=\int_0^\infty\Phi_{ij}(u)\,du$ gives expected direct offspring by type. A market buy can prompt a new offer without an equally strong effect in the reverse direction. The mean intensity vector satisfies $\bar{\boldsymbol\lambda}=\boldsymbol\lambda_0+K^{H}\bar{\boldsymbol\lambda}$ for a constant vector of background rates. Successive generations stay finite in total expectation when the spectral radius of $K^{H}$, the largest absolute value of its eigenvalues, is below one. Known news times can enter with a separate response kernel and a strength for each release. Where one event suppresses another, a nonnegative function of the signed history term and baseline keeps the resulting rate admissible. The linear offspring interpretation relies on positive additive contributions. [B9 pp. 181–183; LA pp. 304–305; LA pp. 308–309]
 
-Mean and time-symmetric covariance can identify a linear Hawkes kernel without distinguishing feedback from a common driver. Near-critical estimates may reflect the need for criticality to reproduce long memory in this family. Timestamp-only models forecast identical activity for price rises and alternating price changes with the same times; signed histories (§5.3) and independently dated news can distinguish them. [B9 pp. 168–169; B9 pp. 181–185; LA pp. 304–305]
+Mean and time-symmetric covariance can identify a linear Hawkes kernel without distinguishing feedback from a common driver. Near-critical estimates may reflect the need for criticality to reproduce long memory in this family. Timestamp-only models forecast identical activity for price rises and alternating price changes with the same times. Signed histories (§5.3) and independently dated news can distinguish them. [B9 pp. 168–169; B9 pp. 181–185; LA pp. 304–305]
 
 ## 7.4 Predicting the next trade side and the risk of repeated fills
 
@@ -102,7 +102,7 @@ $$
 \Pr(\varepsilon_n=+1\mid\text{past signs})=(1+\widehat\varepsilon_n)/2.
 $$
 
-Multiplication by the earlier sign at lag $h\ge1$ gives Yule–Walker constraints $C_\varepsilon(h)=(2p_c-1)\sum_{j\ge1}K_s(j)C_\varepsilon(h-j)$, with $C_\varepsilon(0)=1$ and symmetric covariance. Truncate weights for finite order; in the long-memory limit $p_c\to1$ and $K_s(j)$ decays as $j^{(\gamma_s-3)/2}$. §7.8 forecasts a continuous signed rate from independent shocks. Neither calculation identifies the trader responsible. [B10 pp. 193–195; C7 pp. 163–164]
+Multiplication by the earlier sign at lag $h\ge1$ gives Yule–Walker constraints $C_\varepsilon(h)=(2p_c-1)\sum_{j\ge1}K_s(j)C_\varepsilon(h-j)$, with $C_\varepsilon(0)=1$ and symmetric covariance. Truncate weights for finite order. In the long-memory limit $p_c\to1$ and $K_s(j)$ decays as $j^{(\gamma_s-3)/2}$. §7.8 forecasts a continuous signed rate from independent shocks. Neither calculation identifies the trader responsible. [B10 pp. 193–195; C7 pp. 163–164]
 
 ## 7.5 Why one trading decision can generate many predictable signs
 
@@ -127,15 +127,15 @@ $$
 
 At a two-sided quote with midpoint $m_t$, spread $s_t$, bid $b_t$ and ask $a_t$, the microprice of §5.5 is $I_ta_t+(1-I_t)b_t=m_t+s_t\rho_t^{\rm book}/2$. Doubling both depths preserves these statistics but changes the trade size required for depletion. Extending imbalance over occupied levels or fixed ticks selects different prices across gaps. The Oracle estimates use the best only. [B7 p. 119; C1 pp. 27–29; C12 p. 279]
 
-A 3:1 bid/ask depth ratio gives bid share 0.75 and microprice a quarter-spread above midpoint. The observed ask-first probability in Intel and Cisco was about 0.64 at this share (§6.6). It estimates first depletion; the next aggressive order can arrive before either queue empties and its side requires a different measurement. [B7 pp. 118–120; B7 pp. 130–131; C1 pp. 27–29; C12 pp. 279–281; C12 pp. 286–287]
+A 3:1 bid/ask depth ratio gives bid share 0.75 and microprice a quarter-spread above midpoint. The observed ask-first probability in Intel and Cisco was about 0.64 at this share (§6.6). It estimates first depletion. A same-side refill can erase that move, while entry from the opposite side can leave a small, vulnerable new queue. The next aggressive order can precede either depletion and requires a separate estimate. [B7 pp. 118–120; B7 pp. 130–131; C1 pp. 27–29; C12 pp. 279–281; C12 pp. 286–287]
 
-For Oracle on Nasdaq, November 1, 2013, sample each millisecond and smooth imbalance over trailing 100 milliseconds. Five regimes have boundaries $-1,-0.6,-0.2,0.2,0.6,1$. Of aggressive buys, 40.1% arrived in moderately bid-heavy regime 4. This is a fraction of buys; state arrival rate divides arrivals by time in state. Total rates were higher at extremes. Persistent imbalance predicted the direction of subsequent midpoint changes most strongly at short lags, conditional on a change occurring. [C12 pp. 279–282; B7 pp. 119–120]
+For Oracle on Nasdaq, November 1, 2013, sample each millisecond and smooth imbalance over trailing 100 milliseconds. Number the five bins from 1 (most ask-heavy) through 5 (most bid-heavy), with boundaries $-1,-0.6,-0.2,0.2,0.6,1$. Of aggressive buys, 40.1% arrived in moderately bid-heavy regime 4. This is a fraction of buys. State arrival rate divides arrivals by time in state. Total rates were higher at extremes. Persistent imbalance predicted the direction of subsequent midpoint changes most strongly at short lags, conditional on a change occurring. [C12 pp. 279–282; B7 pp. 119–120]
 
 ## 7.7 Estimating transitions, order arrivals and price changes
 
 A dealer anticipating an order needs to know how likely the current state is to last until it arrives. Let $Z_t$ be the numbered imbalance bin. Suppose that, given its current bin, the distribution of its next bin is independent of the previous bins. On a regular observation grid of spacing $h$, let $A_{ij}(h)$ be the probability of ending the next interval in bin $j$ after starting it in $i$. Count all such pairs as $n^{\rm grid}_{ij}$, including unchanged states. Conditional on the initial state, the path likelihood is the product of the observed transition probabilities. Collecting identical factors gives a log likelihood $\sum_{i,j}n^{\rm grid}_{ij}\log A_{ij}$. Each row sums to one, so maximization gives the observed fraction $\widehat A_{ij}=n^{\rm grid}_{ij}/\sum_k n^{\rm grid}_{ik}$ for every visited starting state with a recorded successor. [C12 pp. 281–283]
 
-Oracle’s 100-millisecond diagonal probabilities ranged from 0.946 in regime 1 to 0.980 in regime 4. Most changes were adjacent. From neutral, probabilities up and down one bin were 0.012 and 0.009; from regime 4 probabilities toward neutral and toward regime 5 were 0.013 and 0.008. These are endpoint probabilities on this grid. [C12 pp. 281–283]
+Oracle’s 100-millisecond diagonal probabilities ranged from 0.946 in regime 1 to 0.980 in regime 4. Most changes were adjacent. From neutral, probabilities up and down one bin were 0.012 and 0.009. From regime 4 probabilities toward neutral and toward regime 5 were 0.013 and 0.008. These are endpoint probabilities on this grid. [C12 pp. 281–283]
 
 In a homogeneous continuous-time Markov chain let $G_{ij}$, for $j\ne i$, be the transition rate from $i$ to $j$ per second. The total exit rate is $r_i=\sum_{j\ne i}G_{ij}=-G_{ii}$. The chance of staying continuously in $i$ for another $h$ seconds is $e^{-r_i h}$. The chance of *being* in $i$ at that time also counts paths that left and returned. The full endpoint matrix is $A(h)=\exp(hG)$. A matrix logarithm of the estimated endpoint probabilities divided by $h$ supplies a candidate $G$ if its off-diagonal entries are nonnegative and its rows sum to zero. The reported smoothed fit gives regime 1 an exit rate of 0.553 per second. Smoothing the signal can change this result considerably. When averages cover overlapping observations, successive values share data even before considering any dependence in the orders themselves. [C12 pp. 282–285]
 
@@ -151,7 +151,7 @@ $$
 
 In the reported fit the authors exclude data after the final observed regime change to avoid a censored final spell. This convention fixes which seconds and orders enter the counts above. If an observer instead uses a predetermined closing time and records the last spell up to that time, it supplies exposure and any trades actually observed. Its regime likelihood includes survival to the close, with no exit count or destination factor. Thus simply counting completed waiting times and retaining the entire session's orders would mix two observation conventions. [C12 pp. 284–286]
 
-Oracle’s instantaneous exit rate from regime 1 was 3.34 per second against 0.553 on the smoothed grid. Buy/sell rates were 0.074/0.856 per second there and 0.216/0.025 in regime 5, over eight buys per sell while the latter state lasted. Average rates require time-in-state weights. [C12 pp. 282–286]
+Oracle’s instantaneous exit rate from regime 1 was 3.34 per second against 0.553 on the smoothed grid. Buy/sell rates were 0.074/0.856 per second there and 0.216/0.025 in regime 5, over eight buys per sell while the latter state lasted. For the day’s average buy or sell rate, multiply each state-specific rate by its fraction of observed seconds and sum. [C12 pp. 282–286]
 
 The price outcome requires another measurement. The authors classified each market order by its side and the imbalance immediately before arrival, then measured the midpoint change one second later. For a buy in the most bid-heavy state, the midpoint was unchanged 70% of the time, rose one cent 28% and rose two cents 2%. The resulting mean increase was 0.32 cents per share, computed as 0.28 times one cent plus 0.02 times two cents. For a buy in the most ask-heavy state, the table reports an unchanged midpoint in every observed case. A one-cent increase after selling passively costs the dealer on a subsequent buyback, while a buy that reaches someone ahead of the dealer produces no such sale. Using the distribution for a valuation of the dealer's own trades requires accounting for which market orders actually fill its quote. [C12 pp. 286–289; B7 pp. 118–119]
 
@@ -159,7 +159,7 @@ A single day's estimates can serve as one observation of a curve. For each Oracl
 
 ## 7.8 Turning a directional forecast into an inventory exposure
 
-Let $y_t$ denote outside net buying in shares per unit time. Independent equal-rate Poisson counts $L_t^+,L_t^-$ raise or lower this rate by $j_y>0$, and it relaxes between shocks at $k_y>0$: [C7 pp. 163–164]
+Let $y_t$ denote outside net buying in shares per unit time. Independent equal-rate Poisson counts $L_t^+,L_t^-$ raise or lower this rate by $j_y>0$, and it relaxes between shocks at speed $k_y>0$ according to [C7 pp. 163–164]
 
 $$
 dy_t=-k_y y_t\,dt+j_y(dL_t^+-dL_t^-).
@@ -169,13 +169,13 @@ Equal future shock rates give expected outside buying $y_t e^{-k_yh}$ at horizon
 
 Let $v_t$ count the dealer’s own active purchases positively. With linear permanent impact $\eta_{\rm perm}$, independent Brownian news $W_t$ and volatility $\sigma$, reference price obeys $dS_t=\eta_{\rm perm}(y_t+v_t)dt+\sigma dW_t$. Exclude own trades when estimating external flow. Under nonlinear impact, netting flows before applying the price rule may discard their distinct effects. [C7 pp. 163–164]
 
-For $q$ shares the instantaneous expected gain from external flow is $q\eta_{\rm perm}y_t$. Positive buying makes waiting attractive to a long dealer but costly to a short one (§15.5). The exponential forecast must be calibrated to the holding horizon; the much longer sign dependence in §7.4 measures another quantity. [C7 pp. 163–164; B10 pp. 188–193; B7 pp. 118–120]
+For $q$ shares the instantaneous expected gain per unit time from external flow is $q\eta_{\rm perm}y_t$. Positive buying makes waiting attractive to a long dealer but costly to a short one (§15.5). The exponential forecast must be calibrated to the holding horizon. The much longer sign dependence in §7.4 measures another quantity. [C7 pp. 163–164; B10 pp. 188–193; B7 pp. 118–120]
 
 ## 7.9 Across the five books
 
-**Overlap.** AAPL quote changes reject the constant Poisson duration distribution. Bouchaud and Lehalle and Laruelle supply a common diagnostic for Cartea’s evidence: after integrated seasonality and history-specific intensity, correctly modeled waits should be unit exponentials. Remaining bunching indicates missing timing information. [C3 pp. 54–55; C4 pp. 69–73; B9 pp. 163–167; LA pp. 304–311]
+**Overlap.** AAPL quote-change waits have a shorter median and stronger serial dependence than a constant-rate Poisson clock predicts. Bouchaud and Lehalle and Laruelle supply a common diagnostic for Cartea’s evidence. Integrating the fitted intensity, including its seasonal and history-dependent components, should transform the observed waits into independent unit exponentials. Remaining bunching indicates missing timing information. [C3 pp. 54–55; C4 pp. 69–73; B9 pp. 163–167; LA pp. 304–311]
 
-**Extension.** Bouchaud estimates which queue depletes first. Cartea estimates buy and sell arrivals per second in each imbalance state and the later price conditional on each side. A faster ask fill can coincide with a dearer buyback; gross market arrival rates still need the dealer’s execution condition. [B7 pp. 118–120; B7 pp. 130–131; C1 pp. 27–29; C12 pp. 279–281; C12 pp. 284–287]
+**Extension.** Bouchaud estimates which queue depletes first. Cartea estimates buy and sell arrivals per second in each imbalance state and the later price conditional on each side. A faster ask fill can coincide with a dearer buyback. Gross market arrival rates still need the dealer’s execution condition. [B7 pp. 118–120; B7 pp. 130–131; C1 pp. 27–29; C12 pp. 279–281; C12 pp. 284–287]
 
 **Disagreement and gaps.** Cartea’s independent external shocks decay on one time scale, while Bouchaud finds sign dependence persisting within brokers over many trades. Public signs alone cannot distinguish splitting from following. Long memory also precludes assigning every child the same permanent impact under diffusive prices. [B9 pp. 173–179; B10 pp. 188–198; C7 pp. 163–164]
 

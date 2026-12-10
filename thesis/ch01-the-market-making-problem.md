@@ -22,7 +22,7 @@ Fungible units attract buyers and sellers to a common market. A visible offer re
 
 A market buy can stop at cheaper offers or at a trader farther forward in the same queue. In Cartea’s baseline the dealer quotes one share at $S_t+\delta_t^a$ and one at $S_t-\delta_t^b$. Here $S_t$ is the reference midpoint, and the depths $\delta_t^a,\delta_t^b$ are in currency per share. [C1 p. 21; C10 p. 234]
 
-Buy orders arrive at Poisson times. For nonnegative ask depth the fraction reaching the offer is $e^{-\kappa^a\delta_t^a}$, where $\kappa^a$ measures sensitivity to depth and has units of inverse price. Multiply this fraction by the market-buy arrival rate to get the dealer’s ask-fill rate. The bid has its own sensitivity and flow. Moving the quotes changes both fill counts. [C10 p. 234]
+Buy orders follow a Poisson process: over disjoint intervals their counts are independent, and the expected count is the arrival rate times the interval length. For nonnegative ask depth the fraction reaching the offer is $e^{-\kappa^a\delta_t^a}$, where $\kappa^a$ measures sensitivity to depth and has units of inverse price. Multiply this fraction by the market-buy arrival rate to get the dealer’s ask-fill rate. The bid has its own sensitivity and flow. Moving the quotes changes both fill counts. [C10 p. 234]
 
 Let $N^a_t,N^b_t$ count the maker’s ask and bid fills, $X_t$ its cash and $q_t$ its inventory. At the bid the dealer spends cash and acquires a share. At the ask it receives cash and delivers a share:
 
@@ -43,7 +43,7 @@ The position carried between trades can erase the entire concession. Chapter 14 
 
 Buy at $t$ and sell at $u$. Subtracting the two ticket prices gives the round-trip cash gain $\delta_t^b+\delta_u^a+S_u-S_t$. A fall exceeding the two concessions produces a loss even when each execution beat its contemporaneous midpoint. [C10 pp. 234–235]
 
-If shares remain at the deadline $T$, Cartea assigns final cash $X_T+q_TS_T-\alpha q_T^2$, where $\alpha\geq0$ prices the final execution. The objective also charges $\phi\int_t^T q_u^2\,du$, with $\phi\geq0$ expressing the dealer’s aversion to open exposure. Two paths reaching the same final cash can carry different risk charges because one held more shares for longer (§12.2). [C10 p. 235]
+If shares remain at the deadline $T$, Cartea assigns final cash $X_T+q_TS_T-\alpha q_T^2$, where $\alpha\geq0$ prices the final execution. The objective also charges $\phi\int_t^T q_u^2\,du$, with $\phi\geq0$ expressing the dealer’s aversion to open exposure. Two paths ending with the same cash and inventory can carry different running charges because one held more shares for longer (§12.2). [C10 p. 235]
 
 A manufacturer needed £5 million for its Scottish payroll and rent. Its bank sold the pounds at 1.4477 dollars per pound against a wholesale offer of 1.4475. The gross markup at that mark was $5{,}000{,}000(1.4477-1.4475)=1{,}000$ dollars. The bank bought most of the pounds wholesale and delivered the remainder from inventory. Actual trading profit depends on the value assigned to those pounds. The bank supplied immediacy on one leg and paid for it on the other. [H2 pp. 29–30; C1 pp. 20–21]
 
@@ -51,7 +51,7 @@ A manufacturer needed £5 million for its Scottish payroll and rent. Its bank so
 
 At a \$54.50 bid and \$55.50 ask, a dealer buying one share can mark a fifty-cent gain against the \$55 midpoint. Whether it can realize that gain depends on the next buyer. An ask fill exposes the dealer to the opposite risk of replacing stock after a rise. [B1 pp. 14–16; C10 pp. 234–235]
 
-For public bid $b_t$, ask $a_t$, midpoint $m_t=(a_t+b_t)/2$ and full spread $s_t=a_t-b_t$, let the dealer trade at the touch. The taker’s sign $\varepsilon$ equals $+1$ for a buy and $-1$ for a sell. Measured against the midpoint $h$ later, a dealer sale earns $a_t-m_{t+h}$ and a purchase earns $m_{t+h}-b_t$. Substituting the two quotes gives [B1 pp. 13–16]
+Let the dealer trade at the touch, the best public bid $b_t$ or ask $a_t$. The midpoint is $m_t=(a_t+b_t)/2$ and the full spread is $s_t=a_t-b_t$. The taker’s sign $\varepsilon$ equals $+1$ for a buy and $-1$ for a sell. Measured against the midpoint $h$ later, a dealer sale earns $a_t-m_{t+h}$ and a purchase earns $m_{t+h}-b_t$. Substituting the two quotes gives [B1 pp. 13–16]
 
 $$
 \text{dealer gain per filled share at horizon }h

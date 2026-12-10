@@ -45,30 +45,30 @@ Guéant’s printed p. 191 jumps to p. 210. Figures 9.8–9.9 on p. 191 and 10.5
 
 | Ch | Title | File | Words | Status |
 |---|---|---|---|---|
-| 1 | The market-making problem | [ch01-the-market-making-problem.md](ch01-the-market-making-problem.md) | 2132 | drafted |
-| 2 | Markets, orders and rules | [ch02-markets-orders-and-rules.md](ch02-markets-orders-and-rules.md) | 3559 | drafted |
-| 3 | Who trades and why | [ch03-who-trades-and-why.md](ch03-who-trades-and-why.md) | 2310 | drafted |
-| 4 | Liquidity and its suppliers | [ch04-liquidity-and-its-suppliers.md](ch04-liquidity-and-its-suppliers.md) | 2096 | drafted |
-| 5 | Prices and volatility | [ch05-prices-and-volatility.md](ch05-prices-and-volatility.md) | 2433 | drafted |
-| 6 | The limit order book | [ch06-the-limit-order-book.md](ch06-the-limit-order-book.md) | 4444 | drafted |
-| 7 | Order flow | [ch07-order-flow.md](ch07-order-flow.md) | 4441 | drafted |
-| 8 | Price impact | [ch08-price-impact.md](ch08-price-impact.md) | 4380 | drafted |
-| 9 | Why there is a spread | [ch09-why-there-is-a-spread.md](ch09-why-there-is-a-spread.md) | 5270 | drafted |
-| 10 | Whether market making pays | [ch10-whether-market-making-pays.md](ch10-whether-market-making-pays.md) | 5081 | drafted |
-| 11 | Mathematical tools | [ch11-mathematical-tools.md](ch11-mathematical-tools.md) | 4886 | drafted |
-| 12 | Inventory risk and optimal quotes | [ch12-inventory-risk-and-optimal-quotes.md](ch12-inventory-risk-and-optimal-quotes.md) | 4763 | drafted |
-| 13 | Fill probability and quote placement | [ch13-fill-probability-and-quote-placement.md](ch13-fill-probability-and-quote-placement.md) | 5207 | drafted |
-| 14 | Adverse selection, signals and several assets | [ch14-adverse-selection-signals-and-several-assets.md](ch14-adverse-selection-signals-and-several-assets.md) | 6709 | drafted |
-| 15 | Optimal execution | [ch15-optimal-execution.md](ch15-optimal-execution.md) | 5444 | drafted |
-| 16 | Pricing liquidity | [ch16-pricing-liquidity.md](ch16-pricing-liquidity.md) | 3621 | drafted |
-| 17 | Fragmentation, routing and dark liquidity | [ch17-fragmentation-routing-and-dark-liquidity.md](ch17-fragmentation-routing-and-dark-liquidity.md) | 3700 | drafted |
-| 18 | Market design | [ch18-market-design.md](ch18-market-design.md) | 3694 | drafted |
-| 19 | Stress, manipulation and stability | [ch19-stress-manipulation-and-stability.md](ch19-stress-manipulation-and-stability.md) | 3120 | drafted |
-| 20 | Measuring the business | [ch20-measuring-the-business.md](ch20-measuring-the-business.md) | 4088 | drafted |
-| 21 | The market maker end to end | [ch21-the-market-maker-end-to-end.md](ch21-the-market-maker-end-to-end.md) | 2097 | drafted |
-| 22 | What the five books add up to | [ch22-what-the-five-books-add-up-to.md](ch22-what-the-five-books-add-up-to.md) | 1872 | drafted |
+| 1 | The market-making problem | [ch01-the-market-making-problem.md](ch01-the-market-making-problem.md) | 2159 | done |
+| 2 | Markets, orders and rules | [ch02-markets-orders-and-rules.md](ch02-markets-orders-and-rules.md) | 3577 | done |
+| 3 | Who trades and why | [ch03-who-trades-and-why.md](ch03-who-trades-and-why.md) | 2342 | done |
+| 4 | Liquidity and its suppliers | [ch04-liquidity-and-its-suppliers.md](ch04-liquidity-and-its-suppliers.md) | 2118 | done |
+| 5 | Prices and volatility | [ch05-prices-and-volatility.md](ch05-prices-and-volatility.md) | 2463 | done |
+| 6 | The limit order book | [ch06-the-limit-order-book.md](ch06-the-limit-order-book.md) | 4551 | done |
+| 7 | Order flow | [ch07-order-flow.md](ch07-order-flow.md) | 4541 | done |
+| 8 | Price impact | [ch08-price-impact.md](ch08-price-impact.md) | 4522 | done |
+| 9 | Why there is a spread | [ch09-why-there-is-a-spread.md](ch09-why-there-is-a-spread.md) | 5321 | done |
+| 10 | Whether market making pays | [ch10-whether-market-making-pays.md](ch10-whether-market-making-pays.md) | 5173 | done |
+| 11 | Mathematical tools | [ch11-mathematical-tools.md](ch11-mathematical-tools.md) | 5004 | done |
+| 12 | Inventory risk and optimal quotes | [ch12-inventory-risk-and-optimal-quotes.md](ch12-inventory-risk-and-optimal-quotes.md) | 4842 | done |
+| 13 | Fill probability and quote placement | [ch13-fill-probability-and-quote-placement.md](ch13-fill-probability-and-quote-placement.md) | 5402 | done |
+| 14 | Adverse selection, signals and several assets | [ch14-adverse-selection-signals-and-several-assets.md](ch14-adverse-selection-signals-and-several-assets.md) | 6888 | done |
+| 15 | Optimal execution | [ch15-optimal-execution.md](ch15-optimal-execution.md) | 5622 | done |
+| 16 | Pricing liquidity | [ch16-pricing-liquidity.md](ch16-pricing-liquidity.md) | 3777 | done |
+| 17 | Fragmentation, routing and dark liquidity | [ch17-fragmentation-routing-and-dark-liquidity.md](ch17-fragmentation-routing-and-dark-liquidity.md) | 3845 | done |
+| 18 | Market design | [ch18-market-design.md](ch18-market-design.md) | 3972 | done |
+| 19 | Stress, manipulation and stability | [ch19-stress-manipulation-and-stability.md](ch19-stress-manipulation-and-stability.md) | 3208 | done |
+| 20 | Measuring the business | [ch20-measuring-the-business.md](ch20-measuring-the-business.md) | 4187 | done |
+| 21 | The market maker end to end | [ch21-the-market-maker-end-to-end.md](ch21-the-market-maker-end-to-end.md) | 2138 | done |
+| 22 | What the five books add up to | [ch22-what-the-five-books-add-up-to.md](ch22-what-the-five-books-add-up-to.md) | 1882 | done |
 
-Every source assignment fits chapters 1–20. The two synthesis chapters follow the source-based drafts. The notation, section-by-section comparison, and source coverage have separate indexes. [Notation](notation.md) · [Concordance](concordance.md) · [Coverage](coverage.md)
+The 22 chapters contain 87,534 prose words. Counts exclude headings, citations and mathematics. Every source assignment fits chapters 1–20. Chapters 21–22 connect their results. The optional chapter 23 had no remaining source material. The notation, section-by-section comparison, and source coverage have separate indexes. [Notation](notation.md) · [Concordance](concordance.md) · [Coverage](coverage.md)
 
 ## Chapter abstracts
 
@@ -160,6 +160,60 @@ A dealer buys at its bid and sells at its next ask, yet finishes the round trip 
 
 Two dealers at the same bid can earn opposite returns because they face different sellers and different costs of exit. The common economic argument survives a change of venue, while its predictions for price, size and participation depend on how the next execution is allocated. Disagreements about volatility, impact and the benefits of speed point to different measurable outcomes. The chapter distinguishes questions that need better trading data from those that need the missing pages of Guéant.
 
+## Notes checked against the source pages
+
+The note IDs below refer to Table B in the [coverage index](coverage.md). The page column identifies the evidence for each correction or condition. Two further entries correct page boundaries alone.
+
+| Note | Printed source pages | Result used in the thesis |
+|---|---|---|
+| H2.6 | [H2 pp. 26–27] | Lisa bought the puts. Three traders sold them. The trading crowd contained brokers and dealers, and the passage does not give each seller’s role. |
+| H24.6 | [H24 pp. 508–509] | With 16 extra lots offered, two prices match 30 lots each. Harris chooses 35.1. A seventeenth extra lot gives that price a unique 31-lot match. |
+| H28.8 | [H28 pp. 581–582] | Harris proposes relaxing the uptick restriction and allowing short sellers to receive interest on proceeds. The second change affects the economics of holding a short. |
+| B10.5 | [B10 pp. 195–197] | Parent lifetime counts elapsed model steps. Turning lifetime into a number of fills also requires the frequency with which the parent is selected. |
+| B13.4 | [B13 pp. 259–261; B10 pp. 193–194] | The propagator equivalence uses a sign-forecast coefficient. In the lag-copy model the raw lag probability also needs the expected sign multiplier from copying or reversing. |
+| B17.1 | [B17 pp. 319–320] | Expected execution prices at two random fill times require valid optional stopping for both. Bounded martingale prices and almost-sure fills suffice. |
+| B17.3 | [B17 pp. 323–326] | Under full fills and continuously variable posted size, inventory persistence in the interval from zero inclusive to one exclusive preserves nonnegative posted sizes if the initial inventory satisfies the size bound. |
+| B17.7 | [B17 pp. 325–330] | The quoted 0.20-tick gain combines a rebate per filled share with a loss per base share and market order. At tight inventory control, expected executed shares per base share equal one minus the lag-one sign correlation. Apply that factor to the rebate. The twenty-trade rank comparison uses a different horizon. |
+| B19.6 | [B19 p. 357; B19 pp. 360–362] | After a slow buy of duration $T$, reversing at the same rate restores the starting price after an additional $T/3$. The note follows the book’s $T/4$. |
+| B20.6 | [B20 pp. 372–375] | The cubic update has two nonzero fixed points above unit effective persistence. They attract locally only below persistence two. |
+| B21.4 | [B21 pp. 391–393] | Under the local-cost normalization used for the execution rate, zero terminal speed at the optimal free finish makes the squared duration twice the printed value. |
+| B22.7 | [B22 pp. 418–419; B12 pp. 233–235] | Reproducing the illustrative 1.5% liquidation haircut requires a turnover-to-capitalization ratio and impact scale as well as volatility and holding size. |
+| BA.7 | [BA pp. 432–434] | Valuing the bounded-inventory strategy requires the signed price response on the histories in which the dealer holds the share. The Markov example supplies that condition. |
+| C3.7 | [C3 pp. 63–65; C11 p. 259] | The two negative lag coefficients are reported for price changes. The printed regression and transformation do not suffice to reconstruct the plotted mean-reverting level portfolio. |
+| C4.7 | [C4 pp. 94–95] | AAPL’s 78.6% fill rate applies strictly inside two cents from midpoint. At exactly two cents the table gives 64.7%. |
+| C5.3 | [C5 pp. 107–113] | The verification theorem covers the stated admissible Markov controls. Extending its conclusion to every predictable control requires additional assumptions. |
+| C7.2 | [C7 pp. 156–158; C7 pp. 160–162] | At equal remaining quantity, the price trigger accelerates purchases when terminal execution is sufficiently expensive. At the threshold the rates coincide. Below it the comparison reverses. |
+| C10.6 | [C10 pp. 246–248] | Matching the cash and utility models’ inventory adjustment requires matching holding charges and transforming each side’s reference arrival rate using its depth sensitivity. |
+| C11.4 | [C11 pp. 265–268] | Equal costs make one trader’s entry threshold coincide with the opposite position’s exit threshold. The two numerical boundaries can be asymmetric about the long-run mean. |
+| C12.3 | [C12 pp. 284–286] | The reported regime calibration discards the final incomplete spell. Keeping that spell’s exposure is appropriate for an independently fixed end time and yields a different fit. |
+| C12.7 | [C12 pp. 289–293] | The note catches the sign error in the reduced feedback. Comparing the fill and miss after the same buy also charges the incremental fill for the rise in the reference price. |
+| G6.6 | [G6 pp. 116–118] | The hedge examples change a starting holding as well as correlation. They illustrate an offsetting exposure but do not isolate the effect of changing correlation. |
+| G7.5 | [G7 pp. 129–131] | The static posting problem has a random fallback price. The subsequent queue-allocation problem values its missing shares at a fixed linear penalty. |
+| G7A.4 | [G7A pp. 140–142] | Guéant uses the completion price in his illustration. The Citigroup study observed a later price to estimate persistent impact. |
+| L1.7 | [L1 pp. 56–62] | The displayed volume-versus-fragmentation observations describe capitalization groups. The within-stock explanation is an interpretation. |
+| L1.14 | [L1 pp. 80–84] | The roughly 50% difference in updates per trade compares FTSE 100 stock-day deciles in April 2012. Estimating the change caused by a tick cut requires observations under both regimes. |
+| L2.19 | [L2 pp. 165–169] | Raising the encounter probability from 30% to 50% with a 3.71-basis-point intermediary spread raises the model’s expected cost by 0.371 basis points. The note follows the prose estimate of about half a basis point. |
+| L3.10 | [L3 pp. 212–215] | The corrected stock-specific component approaches its initial level within 20 trading days. The market component remains positive. |
+| LA.12 | [LA pp. 263–265] | A fraction of participating traders is used as the fraction of flow passed on. This requires those traders to account for that same fraction of volume. |
+| B3.2 | [B3 pp. 44–46] | The note’s range starts one page before the chapter, which opens on p. 44. |
+| B5.1 | [B5 pp. 78–81] | The note’s range starts one page before the chapter, which opens on p. 78. |
+
+Guéant’s participation formula in note G4.3 agrees with the derivation. It is the book’s numerical table that conflicts with its stated costs. For the first row the stated quadratic cost gives 2.45%. A cubic cost gives 6.69%, matching the printed 6.7% after rounding. [G4 pp. 76–78]
+
+## Unavailable book pages
+
+Seventeen Guéant section rows include unavailable material. Two contain some surviving book pages and fifteen are wholly unreadable. The source keys below point to the substitute documents in the source list. Every visible equation used in the thesis was legible in a rendering. The remaining documentary gaps require the original pages.
+
+| Book section | Missing evidence | Where the topic is developed |
+|---|---|---|
+| G9.4–G9.5 | Figures 9.8–9.9 on printed p. 191 and printed pp. 192–194 | Option hedging, risk aversion and starting inventory in §16.6, using GPU. |
+| G10.1–G10.5 | Printed pp. 195–209 and 213–214, plus figures 10.5–10.6 on p. 212. Printed pp. 210–212 survive. | Fixed-share and fixed-notional repurchases, exercise and execution in §§16.7–16.8, using GPR and GASR. |
+| G11.1–G11.5 | Printed pp. 217–242 | Inventory control and replay in §§12.1–12.6, general fills in §13.6, portfolio quotes in §14.6 and replay measurement in §20.3, using GLF and GOM. |
+| GA.1–GA.3 | Printed pp. 245–250 | Expected utility, risk tolerance, certainty equivalents and indifference pricing in §11.1, using WUT and WAR. |
+| GB.1–GB.2 | Printed pp. 251–264, including the author’s precise definition in subsection B.1.4 | Convex costs, subgradients, endpoint conditions and numerical liquidation in §§11.6–11.7, using BV, SUB, ROC, GEX and GLP. |
+
+The supplied PDF jumps from printed p. 191 to p. 210 between PDF pp. 216–217. All 83 PDF pages from 220 through 302 render white and yield no text. The missing conclusions and the four caption-only figures can be checked against a complete copy of the same edition.
+
 ## Revision log
 
 | When | Pass | Chapters | What changed |
@@ -167,3 +221,4 @@ Two dealers at the same bid can earn opposite returns because they face differen
 | 2026-12-11 04:57 | 1 Accuracy | 1–20 | Reopened the cited book pages, Cartea scans and Guéant substitute documents. Corrected the queue rebate denominator, spread and adverse-selection conditions, liquidation calibration, option-hedge assumptions and measurement conventions. |
 | 2026-12-11 05:01 | 2 Completeness | 1–20 | Compared all 484 source-section rows and 713 chapter-note rows with their destinations. Expanded cross-references for material split between chapters, restored liquidation and queue-risk details, and distinguished the evidence for book depth from the observations used to infer it. |
 | 2026-12-11 05:20 | 3 Integration | 1–22 | Consolidated repeated explanations of inventory, queue priority, impact and benchmarks. Distinguished the client’s side from the aggressor’s side in spread accounting. Reconciled notation for ticks, midpoint jumps and trading rates, and wrote the two synthesis chapters and the abstract. |
+| 2026-12-11 05:25 | 4 Reader | 1–22 | Worked through each chapter as a first-time reader. Supplied the queue lifetime step, passive-fill threshold, one-stock limit of portfolio quotes, free-finish condition and route timing. Traced the opening example to both a realized exit and an unfilled closing offer. Indexed the disagreements with the notes and the missing source evidence. |
