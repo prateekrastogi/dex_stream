@@ -51,7 +51,7 @@ For Lehalle and Laruelle, entries use the most detailed numbered level in the co
 | H6.5 | The Derivative Pricing Rule and Crossing Networks | 132–137 | 17 |
 | H7.1 | What Brokers Do | 139–147 | 2.8 |
 | H7.2 | The Structure of a Brokerage Firm | 147–150 | 2.8 |
-| H7.3 | Broker Profitability | 150–159 | 10 |
+| H7.3 | Broker Profitability | 150–159 | 10.5 |
 | H7.4 | The Principal–Agent Problem | 159–163 | 20 |
 | H7.5 | Dishonest Brokers | 163–172 | 19 |
 | H8.1 | Utilitarian Traders | 178–194 | 3.1 |
@@ -79,7 +79,7 @@ For Lehalle and Laruelle, entries use the most detailed numbered level in the co
 | H13.1 | Who Are Dealers? | 279–280 | 4.4 |
 | H13.2 | Dealer Quotations | 280–281 | 4.4 |
 | H13.3 | Trading with Dealers | 281–282 | 4.4 |
-| H13.4 | Attracting Order Flow | 282–283 | 10 |
+| H13.4 | Attracting Order Flow | 282–283 | 10.5 |
 | H13.5 | Dealer Quotation Decisions | 283 | 12 |
 | H13.6 | Dealer Inventories | 283–285 | 12 |
 | H13.7 | Inventory Risk | 285–287 | 12 |
@@ -112,7 +112,7 @@ For Lehalle and Laruelle, entries use the most detailed numbered level in the co
 | H17.5 | The Causes of Arbitrage Opportunities | 373–375 | 14 |
 | H17.6 | Quantity Characterizations of Arbitrage | 375–376 | 14 |
 | H17.7 | Arbitrageurs, Dealers, and Brokers | 376–377 | 4.5 |
-| H17.8 | Competition Among Arbitrageurs and Equilibrium Arbitrage Spreads | 377–378 | 10 |
+| H17.8 | Competition Among Arbitrageurs and Equilibrium Arbitrage Spreads | 377–378 | 10.7 |
 | H18.1 | Market Versus Limit Orders | 381–382 | 13 |
 | H18.2 | The Order Exposure Decision | 382–383 | 15 |
 | H18.3 | The Benefits of Exposure | 383–384 | 15 |
@@ -154,7 +154,7 @@ For Lehalle and Laruelle, entries use the most detailed numbered level in the co
 | H24.6 | Who Assigns Specialists? | 509–510 | 18 |
 | H24.7 | Regulatory Issues and Perspectives | 510–511 | 18 |
 | H25.1 | Best Execution Practices | 514–516 | 17 |
-| H25.2 | The Economics of Best Execution | 516–520 | 10 |
+| H25.2 | The Economics of Best Execution | 516–520 | 10.6 |
 | H25.3 | Anticompetitive Aspects of Internalization and Preferencing | 520 | 17 |
 | H25.4 | Internal Order Crossing | 520–521 | 17 |
 | H26.1 | Trading Systems and Technology | 524–526 | 17 |
@@ -258,10 +258,10 @@ For Lehalle and Laruelle, entries use the most detailed numbered level in the co
 | B16.2 | The MRR Model | 308–311 | 9.6, 9.7 |
 | B16.3 | Empirical Analysis of the MRR Model | 312–315 | 9.6, 9.7 |
 | B16.4 | Conclusion | 315–317 | 9.6, 9.7 |
-| B17.1 | An Infinitesimal Market-Maker | 321–322 | 10 |
+| B17.1 | An Infinitesimal Market-Maker | 321–322 | 10.1 |
 | B17.2 | Inventory Control for Small-Tick Stocks | 323–327 | 12 |
-| B17.3 | Large-Tick Stocks | 327–329 | 10 |
-| B17.4 | Conclusion | 329–331 | 10 |
+| B17.3 | Large-Tick Stocks | 327–329 | 10.3 |
+| B17.4 | Conclusion | 329–331 | 10.3 |
 | B18.1 | More than Meets the Eye | 337–338 | 4.6 |
 | B18.2 | A Dynamic Theory for Supply and Demand Curves | 338–343 | 8.6 |
 | B18.3 | Infrequent Auctions | 343–345 | 8.6 |
@@ -290,7 +290,7 @@ For Lehalle and Laruelle, entries use the most detailed numbered level in the co
 | BA.2 | Laplace Transforms and CLT | 423–428 | 11 |
 | BA.3 | A Propagator Model with Volume Fluctuations | 428–430 | 8.4 |
 | BA.4 | TIM and HDIM | 430–431 | 8.5 |
-| BA.5 | An Alternative Market-Making Strategy | 432–434 | 10 |
+| BA.5 | An Alternative Market-Making Strategy | 432–434 | 10.2 |
 | BA.6 | Acronyms, Conventions and Symbols | 434–440 | 11 |
 | C1.1 | Electronic markets and how they function | 17–19 | 2.1 |
 | C1.2 | Classifying Market Participants | 19–21 | 3.1 |
@@ -431,10 +431,10 @@ For Lehalle and Laruelle, entries use the most detailed numbered level in the co
 | L2.3.1 | The bid–ask spread and volatility move accordingly | 150–153 | 9.7 |
 | L2.3.2 | Bid–ask spread and market share are deeply linked | 153–156 | 17 |
 | L2.3.3 | Exchanges need to show volatility-resistance | 156–158 | 17 |
-| L2.4 | The Agenda of High Frequency Traders: How Do They Extend their Universe? (section introduction) | 158–159 | 10 |
-| L2.4.1 | Metrics for the balance in liquidity among indexes | 159–161 | 10 |
-| L2.4.2 | A history of coverage | 161–163 | 10 |
-| L2.4.3 | High-frequency traders do not impact all investors equally | 163–169 | 10 |
+| L2.4 | The Agenda of High Frequency Traders: How Do They Extend their Universe? (section introduction) | 158–159 | 10.7 |
+| L2.4.1 | Metrics for the balance in liquidity among indexes | 159–161 | 10.7 |
+| L2.4.2 | A history of coverage | 161–163 | 10.7 |
+| L2.4.3 | High-frequency traders do not impact all investors equally | 163–169 | 10.4 |
 | L2.5 | The Link Between Fragmentation and Systemic Risk (section introduction) | 169 | 19 |
 | L2.5.1 | The Spanish experiment | 170–177 | 19 |
 | L2.5.2 | The Flash Crash (May 6, 2010) in NY: How far are we from systemic risk? | 177–186 | 19 |
@@ -475,9 +475,9 @@ For Lehalle and Laruelle, entries use the most detailed numbered level in the co
 | LA.8.1 | Application to the estimation of the market share of venues on an asset | 286 | 20 |
 | LA.8.2 | Aggregation or application to the market share on an index | 286–287 | 20 |
 | LA.8.3 | Comparison of the estimators | 287–288 | 20 |
-| LA.9.1 | Gini coefficient | 288–289 | 10 |
+| LA.9.1 | Gini coefficient | 288–289 | 10.7 |
 | LA.9.2 | Kolmogorov–Smirnov test | 289–291 | 20 |
-| LA.9.3 | Practical implementation | 291–292 | 10 |
+| LA.9.3 | Practical implementation | 291–292 | 10.7 |
 | LA.10 | Simple Linear Regression Model (section introduction) | 292–293 | 20 |
 | LA.10.1 | Model presentation | 293–295 | 20 |
 | LA.10.2 | Application to relation between spread and volatility | 295–298 | 20 |
@@ -505,7 +505,7 @@ The source is the book chapter unless the note cites another chapter or one of t
 | H1.4 | Adverse selection | H1 pp. 5–6 | 1.4 |
 | H1.5 | Relative trading gains | H1 pp. 6–8 | 1.1 |
 | H1.6 | Order flow concentration | H1 pp. 6–8 | 17 |
-| H1.7 | Competitive entry | H1 pp. 7–8 | 10 |
+| H1.7 | Competitive entry | H1 pp. 7–8 | 10.7 |
 | H1.8 | Institutional safeguards | H1 p. 8 | 2.8 |
 | H2.1 | Retail order routing | H2 pp. 11–15 | 2.2 |
 | H2.2 | Working liquid size | H2 pp. 16–19 | 15 |
@@ -550,7 +550,7 @@ The source is the book chapter unless the note cites another chapter or one of t
 | H7.1 | Brokers economize on search | H7 pp. 139–146 | 2.8 |
 | H7.2 | Credit scales through intermediaries | H7 pp. 141–143 | 2.8 |
 | H7.3 | Execution needs custody | H7 pp. 147–150 | 2.8 |
-| H7.4 | Broker compensation | H7 pp. 151–158 | 10 |
+| H7.4 | Broker compensation | H7 pp. 151–158 | 10.5 |
 | H7.5 | Soft-dollar incentives | H7 pp. 153–154 | 20 |
 | H7.6 | Measurable execution quality | H7 pp. 159–163 | 20 |
 | H7.7 | Sequence reveals abuse | H7 pp. 163–166 | 19 |
@@ -593,7 +593,7 @@ The source is the book chapter unless the note cites another chapter or one of t
 | H12.5 | Impact per unit | H12 pp. 270–271 | 8.8 |
 | H12.6 | Round-trip discipline | H12 pp. 271–274 | 8.8 |
 | H13.1 | Selling immediacy | H13 pp. 278–281 | 1.1 |
-| H13.2 | Attracting order flow | H13 pp. 280–283 | 10 |
+| H13.2 | Attracting order flow | H13 pp. 280–283 | 10.5 |
 | H13.3 | Inventory feedback | H13 pp. 283–285 | 12 |
 | H13.4 | Two kinds of risk | H13 pp. 285–287 | 9.2 |
 | H13.5 | Pricing the next fill | H13 pp. 287–291 | 14 |
@@ -681,8 +681,8 @@ The source is the book chapter unless the note cites another chapter or one of t
 | H24.8 | Who finances continuity | H24 pp. 510–512 | 18 |
 | H25.1 | Three routing arrangements | H25 pp. 514–516 | 17 |
 | H25.2 | Testing execution quality | H25 pp. 515–519 | 20 |
-| H25.3 | Value of retail flow | H25 pp. 517–520 | 10 |
-| H25.4 | Who keeps payments | H25 pp. 517–522 | 10 |
+| H25.3 | Value of retail flow | H25 pp. 517–520 | 10.6 |
+| H25.4 | Who keeps payments | H25 pp. 517–522 | 10.6 |
 | H25.5 | Weakening displayed prices | H25 pp. 519–520 | 17 |
 | H25.6 | Internal crossing conflict | H25 pp. 520–522 | 17 |
 | H26.1 | Two competing markets | H26 pp. 524–526 | 17 |
@@ -773,7 +773,7 @@ The source is the book chapter unless the note cites another chapter or one of t
 | B8.2 | Depth regimes | B8 pp. 137–139 | 6.8 |
 | B8.3 | Calibrated spread | B8 pp. 139–145 | 6.9 |
 | B8.4 | Volatility errors | B8 pp. 145–147 | 6.9 |
-| B8.5 | Maker profits | B8 pp. 146–148 | 10 |
+| B8.5 | Maker profits | B8 pp. 146–148 | 10.3 |
 | B8.6 | Gap dynamics | B8 pp. 148–151 | 6.8 |
 | B8.7 | Spread scaling | B8 pp. 151–152 | 6.8 |
 | B8.8 | Surviving liquidity | B8 pp. 152–156 | 6.8 |
@@ -838,13 +838,13 @@ The source is the book chapter unless the note cites another chapter or one of t
 | B16.5 | Transaction-price surprise | B16 pp. 308–310 | 9.6 |
 | B16.6 | Testable response | B16 pp. 310–313 | 9.6 |
 | B16.7 | Volatility per trade | B16 pp. 310–315 | 9.7 |
-| B17.1 | Round-trip benchmark | B17 pp. 319–320 | 10 |
-| B17.2 | Marked maker profit | B17 pp. 320–322 | 10 |
+| B17.1 | Round-trip benchmark | B17 pp. 319–320 | 10.1 |
+| B17.2 | Marked maker profit | B17 pp. 320–322 | 10.1 |
 | B17.3 | Inventory control | B17 pp. 323–325 | 12 |
-| B17.4 | Unwind horizon | B17 pp. 325–326 | 10 |
-| B17.5 | Competitive spread | B17 pp. 325–327 | 10 |
+| B17.4 | Unwind horizon | B17 pp. 325–326 | 10.2 |
+| B17.5 | Competitive spread | B17 pp. 325–327 | 10.2 |
 | B17.6 | Queue priority | B17 pp. 327–329 | 13 |
-| B17.7 | Rebates and rank | B17 pp. 328–330 | 10 |
+| B17.7 | Rebates and rank | B17 pp. 328–330 | 10.3 |
 | B18.1 | Latent intentions | B18 pp. 337–338 | 4.6 |
 | B18.2 | Auction clearing | B18 pp. 338–341 | 8.6 |
 | B18.3 | Evolving intentions | B18 pp. 340–343 | 8.6 |
@@ -888,7 +888,7 @@ The source is the book chapter unless the note cites another chapter or one of t
 | BA.4 | Heavy-tail diagnostic | BA pp. 427–428 | 11 |
 | BA.5 | Volume surprises | BA pp. 428–430 | 8.4 |
 | BA.6 | Estimating event kernels | BA pp. 430–431 | 8.5 |
-| BA.7 | Bounded maker inventory | BA pp. 432–434 | 10 |
+| BA.7 | Bounded maker inventory | BA pp. 432–434 | 10.2 |
 | C1.1 | Asset claims | C1 pp. 17–18 | 2.1 |
 | C1.2 | Trading motives | C1 pp. 19–21 | 1.4 |
 | C1.3 | Order instructions | C1 pp. 21–25 | 2.2 |
@@ -1135,10 +1135,10 @@ The source is the book chapter unless the note cites another chapter or one of t
 | L2.13 | Compare like conditions | L2 pp. 150–154 | 9.7 |
 | L2.14 | Quotes attract routing | L2 pp. 153–156 | 17 |
 | L2.15 | Trading under uncertainty | L2 pp. 156–158 | 17 |
-| L2.16 | Measure trading coverage | L2 pp. 159–160 | 10 |
-| L2.17 | Economics of expansion | L2 pp. 161–163 | 10 |
-| L2.18 | Who pays spreads | L2 pp. 164–166 | 10 |
-| L2.19 | Cost uncertainty | L2 pp. 166–169 | 10 |
+| L2.16 | Measure trading coverage | L2 pp. 159–160 | 10.7 |
+| L2.17 | Economics of expansion | L2 pp. 161–163 | 10.7 |
+| L2.18 | Who pays spreads | L2 pp. 164–166 | 10.4 |
+| L2.19 | Cost uncertainty | L2 pp. 166–169 | 10.4 |
 | L2.20 | Spain as comparison | L2 pp. 169–174 | 19 |
 | L2.21 | Separate trading horizons | L2 pp. 174–177 | 19 |
 | L2.22 | Volume feedback loop | L2 pp. 177–180 | 19 |
@@ -1195,9 +1195,9 @@ The source is the book chapter unless the note cites another chapter or one of t
 | LA.22 | Feedback trading rate | LA pp. 282–284 | 15 |
 | LA.23 | Estimate a proportion | LA pp. 284–286 | 20 |
 | LA.24 | Account for overlap | LA pp. 286–288 | 20 |
-| LA.25 | Measure turnover concentration | LA pp. 288–289 | 10 |
+| LA.25 | Measure turnover concentration | LA pp. 288–289 | 10.7 |
 | LA.26 | Test entire distributions | LA pp. 289–291 | 20 |
-| LA.27 | Compare venue coverage | LA pp. 291–292 | 10 |
+| LA.27 | Compare venue coverage | LA pp. 291–292 | 10.7 |
 | LA.28 | Fit the line | LA pp. 292–294 | 20 |
 | LA.29 | Quantify uncertainty | LA pp. 294–295 | 20 |
 | LA.30 | Choose the scale | LA pp. 295–298 | 20 |

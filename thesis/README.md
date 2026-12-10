@@ -52,7 +52,7 @@ Guéant’s printed p. 191 jumps to p. 210. Figures 9.8–9.9 on p. 191 and 10.5
 | 7 | Order flow | [ch07-order-flow.md](ch07-order-flow.md) | 6467 | drafted |
 | 8 | Price impact | [ch08-price-impact.md](ch08-price-impact.md) | 7129 | drafted |
 | 9 | Why there is a spread | [ch09-why-there-is-a-spread.md](ch09-why-there-is-a-spread.md) | 8744 | drafted |
-| 10 | Whether market making pays | [ch10-whether-market-making-pays.md](ch10-whether-market-making-pays.md) | 0 | todo |
+| 10 | Whether market making pays | [ch10-whether-market-making-pays.md](ch10-whether-market-making-pays.md) | 6359 | drafted |
 | 11 | Mathematical tools | [ch11-mathematical-tools.md](ch11-mathematical-tools.md) | 0 | todo |
 | 12 | Inventory risk and optimal quotes | [ch12-inventory-risk-and-optimal-quotes.md](ch12-inventory-risk-and-optimal-quotes.md) | 0 | todo |
 | 13 | Fill probability and quote placement | [ch13-fill-probability-and-quote-placement.md](ch13-fill-probability-and-quote-placement.md) | 0 | todo |
@@ -105,6 +105,10 @@ A dealer can measure what happened after a fill, but estimating how much of the 
 ### 9. Why there is a spread
 
 The same quoted spread can pay for a temporary inventory imbalance, for the news conveyed by an arriving customer, or for keeping a firm price available while values change. Risk sharing gives the price and quantity at which dealers accept an early seller’s inventory. Conditioning on order flow gives a different pair of break-even prices and connects their width to trade-sign persistence and price variance per trade. Patient public traders can undercut a dealer when the compensation for posting covers their fees, monitoring and exposure.
+
+### 10. Whether market making pays
+
+A dealer at the best price earns a return on the orders that reach it and carries their inventory until it can reverse the trades. The chapter derives how that return depends on queue rank, the horizon over which inventory is reduced and the fee or rebate on each fill. Broker payments and competition can redistribute the proceeds of apparently identical executions. Concentration of turnover across stocks helps identify where enough trades can support the expense of supplying liquidity.
 
 ## Revision log
 
