@@ -79,3 +79,24 @@
 | 11 | Pairs Trading and Statistical Arbitrage Strategies | [ch11-pairs-trading-and-statistical-arbitrage-strategies.md](3-cartea-algo-hft-trading/ch11-pairs-trading-and-statistical-arbitrage-strategies.md) | 258–278 | done |
 | 12 | Order Imbalance | [ch12-order-imbalance.md](3-cartea-algo-hft-trading/ch12-order-imbalance.md) | 279–295 | done |
 | A | Stochastic Calculus for Finance | [ch13-stochastic-calculus-for-finance.md](3-cartea-algo-hft-trading/ch13-stochastic-calculus-for-finance.md) | 296–307 | done |
+
+## 4. Guéant — The Financial Mathematics of Market Liquidity
+
+The printed folio jumps from 191 to 210 between PDF pages 216 and 217. For blocked entries, PDF pages 220–302 identify the entire damaged region. The contents give the printed chapter ranges, but the blank pages do not identify individual chapters.
+
+| Ch | Title | Notes | Printed pp. | Status |
+|----|-------|-------|-------------|--------|
+| 1 | General introduction | [ch01-general-introduction.md](4-gueant-market-liquidity/ch01-general-introduction.md) | 3–14 | done |
+| 2 | Organization of markets | [ch02-organization-of-markets.md](4-gueant-market-liquidity/ch02-organization-of-markets.md) | 15–35 | done |
+| 3 | The Almgren-Chriss framework | [ch03-the-almgren-chriss-framework.md](4-gueant-market-liquidity/ch03-the-almgren-chriss-framework.md) | 39–64 | done |
+| 4 | Optimal liquidation with different benchmarks | [ch04-optimal-liquidation-with-different-benchmarks.md](4-gueant-market-liquidity/ch04-optimal-liquidation-with-different-benchmarks.md) | 65–90 | done |
+| 5 | Extensions of the Almgren-Chriss framework | [ch05-extensions-of-the-almgren-chriss-framework.md](4-gueant-market-liquidity/ch05-extensions-of-the-almgren-chriss-framework.md) | 91–105 | done |
+| 6 | Numerical methods | [ch06-numerical-methods.md](4-gueant-market-liquidity/ch06-numerical-methods.md) | 107–119 | done |
+| 7 | Beyond Almgren-Chriss | [ch07-beyond-almgren-chriss.md](4-gueant-market-liquidity/ch07-beyond-almgren-chriss.md) | 121–137 | done |
+| 7A | Appendix to Chapter 7: Market impact estimation | [ch07-market-impact-estimation.md](4-gueant-market-liquidity/ch07-market-impact-estimation.md) | 138–144 | done |
+| 8 | Block trade pricing | [ch08-block-trade-pricing.md](4-gueant-market-liquidity/ch08-block-trade-pricing.md) | 147–167 | done |
+| 9 | Option pricing and hedging with execution costs and market impact | [ch09-option-pricing-and-hedging-with-execution-costs-and-market-impact.md](4-gueant-market-liquidity/ch09-option-pricing-and-hedging-with-execution-costs-and-market-impact.md) | 169–194 | partial: printed pp. 192–194 missing at the jump between PDF pp. 216–217; figures 9.8–9.9 missing on PDF p. 216 |
+| 10 | Share buy-back | [ch10-share-buy-back.md](4-gueant-market-liquidity/ch10-share-buy-back.md) | 195–214 | partial: printed pp. 195–209 missing at the jump between PDF pp. 216–217; printed pp. 213–214 unavailable in blank PDF pp. 220–302; figures 10.5–10.6 missing on PDF p. 219 |
+| 11 | Market making models: from Avellaneda-Stoikov to Guéant-Lehalle, and beyond | [ch11-market-making-models.md](4-gueant-market-liquidity/ch11-market-making-models.md) | 217–242 | blocked: PDF pp. 220–302 render blank and yield no text. The chapter boundaries within those pages cannot be recovered from this copy |
+| A | Mathematical economics | [ch12-mathematical-economics.md](4-gueant-market-liquidity/ch12-mathematical-economics.md) | 245–250 | blocked: PDF pp. 220–302 render blank and yield no text. The chapter boundaries within those pages cannot be recovered from this copy |
+| B | Convex analysis and variational calculus | [ch13-convex-analysis-and-variational-calculus.md](4-gueant-market-liquidity/ch13-convex-analysis-and-variational-calculus.md) | 251–264 | blocked: PDF pp. 220–302 render blank and yield no text. The chapter boundaries within those pages cannot be recovered from this copy |
