@@ -16,7 +16,7 @@ For Lehalle and Laruelle, entries use the most detailed numbered level in the co
 | H1.6 | Outline of the Book | 8–9 | 1.6 |
 | H1.7 | An Important Disclaimer | 9–10 | 18 |
 | H2.1 | A Retail Trade in an NYSE-Listed Stock | 11–14 | 2.2 |
-| H2.2 | A Retail Trade in a Nasdaq Stock | 14–15 | 17 |
+| H2.2 | A Retail Trade in a Nasdaq Stock | 14–15 | 17.2 |
 | H2.3 | An Institutional Trade in a NYSE Stock | 15–19 | 15.1 |
 | H2.4 | An Institutional Trade in a Nasdaq Stock | 19–20 | 16.1 |
 | H2.5 | A Very Large Block Stock Trade | 20–22 | 16.1 |
@@ -27,7 +27,7 @@ For Lehalle and Laruelle, entries use the most detailed numbered level in the co
 | H3.1 | Who Are the Players? | 32–34 | 2.8 |
 | H3.2 | Trade Facilitators | 34–38 | 2.8 |
 | H3.3 | Trading Instruments | 38–44 | 2.1 |
-| H3.4 | Where Are the Trading Markets? | 44–59 | 17 |
+| H3.4 | Where Are the Trading Markets? | 44–59 | 17.1 |
 | H3.5 | Market Regulation | 59–66 | 18 |
 | H4.1 | What Are Orders, and Why Do People Use Them? | 68–69 | 2.2 |
 | H4.2 | Some Important Terms | 69–71 | 2.3 |
@@ -48,7 +48,7 @@ For Lehalle and Laruelle, entries use the most detailed numbered level in the co
 | H6.2 | Rule-Based Order-Matching Systems | 116–120 | 2.5 |
 | H6.3 | The Uniform Pricing Rule and Single Price Auctions | 120–125 | 2.5 |
 | H6.4 | The Discriminatory Pricing Rule and Continuous Two-Sided Auctions | 126–132 | 2.5 |
-| H6.5 | The Derivative Pricing Rule and Crossing Networks | 132–137 | 17 |
+| H6.5 | The Derivative Pricing Rule and Crossing Networks | 132–137 | 17.7 |
 | H7.1 | What Brokers Do | 139–147 | 2.8 |
 | H7.2 | The Structure of a Brokerage Firm | 147–150 | 2.8 |
 | H7.3 | Broker Profitability | 150–159 | 10.5 |
@@ -153,16 +153,16 @@ For Lehalle and Laruelle, entries use the most detailed numbered level in the co
 | H24.5 | Specialist Privileges | 501–509 | 18 |
 | H24.6 | Who Assigns Specialists? | 509–510 | 18 |
 | H24.7 | Regulatory Issues and Perspectives | 510–511 | 18 |
-| H25.1 | Best Execution Practices | 514–516 | 17 |
+| H25.1 | Best Execution Practices | 514–516 | 17.2 |
 | H25.2 | The Economics of Best Execution | 516–520 | 10.6 |
-| H25.3 | Anticompetitive Aspects of Internalization and Preferencing | 520 | 17 |
-| H25.4 | Internal Order Crossing | 520–521 | 17 |
-| H26.1 | Trading Systems and Technology | 524–526 | 17 |
-| H26.2 | Market Consolidation | 526–530 | 17 |
-| H26.3 | Market Fragmentation | 530–533 | 17 |
-| H26.4 | Market Segmentation: How Fragmented Markets Consolidate | 533–535 | 17 |
-| H26.5 | Externalities in the Competition Among Market Centers | 535–538 | 17 |
-| H26.6 | Consolidation of Marketplaces | 538–539 | 17 |
+| H25.3 | Anticompetitive Aspects of Internalization and Preferencing | 520 | 17.2 |
+| H25.4 | Internal Order Crossing | 520–521 | 17.2 |
+| H26.1 | Trading Systems and Technology | 524–526 | 17.1 |
+| H26.2 | Market Consolidation | 526–530 | 17.1 |
+| H26.3 | Market Fragmentation | 530–533 | 17.1 |
+| H26.4 | Market Segmentation: How Fragmented Markets Consolidate | 533–535 | 17.1 |
+| H26.5 | Externalities in the Competition Among Market Centers | 535–538 | 17.2 |
+| H26.6 | Consolidation of Marketplaces | 538–539 | 17.1 |
 | H27.1 | Fairness | 544–546 | 18 |
 | H27.2 | The Convenience of Distributed Access | 546–547 | 18 |
 | H27.3 | System Capacity | 547 | 18 |
@@ -304,13 +304,13 @@ For Lehalle and Laruelle, entries use the most detailed numbered level in the co
 | C3.3 | Interarrival Times | 54–56 | 7.1 |
 | C3.4 | Latency and Tick Size | 56–58 | 18 |
 | C3.5 | Non-Markovian Nature of Price Changes | 58–60 | 5.5 |
-| C3.6 | Market Fragmentation | 60–63 | 17 |
+| C3.6 | Market Fragmentation | 60–63 | 17.5 |
 | C3.7 | Empirics of Pairs Trading | 63–65 | 14.5 |
 | C4.1 | Daily Volume and Volatility | 67–69 | 5.4 |
 | C4.2 | Intraday Activity | 69–74 | 7.1 |
 | C4.3 | Trading and Market Quality | 74–93 | 20 |
 | C4.4 | Messages and Cancellation Activity | 93–97 | 13.3 |
-| C4.5 | Hidden Orders | 97–98 | 17 |
+| C4.5 | Hidden Orders | 97–98 | 17.7 |
 | C5.1 | Introduction | 101 | 11.4 |
 | C5.2 | Examples of Control Problems in Finance | 101–104 | 11.4 |
 | C5.3 | Control for Diffusion Processes | 104–113 | 11.4 |
@@ -328,7 +328,7 @@ For Lehalle and Laruelle, entries use the most detailed numbered level in the co
 | C7.1 | Introduction | 154 | 15.5 |
 | C7.2 | Optimal Acquisition with a Price Limiter | 154–162 | 15.5 |
 | C7.3 | Incorporating Order Flow | 162–170 | 15.5 |
-| C7.4 | Optimal Liquidation in Lit and Dark Markets | 170–176 | 17 |
+| C7.4 | Optimal Liquidation in Lit and Dark Markets | 170–176 | 17.8 |
 | C7.6 | Exercises | 176–177 | 15.5 |
 | C8.1 | Introduction | 178–179 | 13.3 |
 | C8.2 | Liquidation with Only Limit Orders | 179–186 | 13.4 |
@@ -365,7 +365,7 @@ For Lehalle and Laruelle, entries use the most detailed numbered level in the co
 | G2.1 | Introduction | 15–17 | 2.1 |
 | G2.2 | Stock markets | 17–30 | 2.1 |
 | G2.3 | Bond markets | 30–34 | 2.7 |
-| G2.4 | Conclusion | 35 | 17 |
+| G2.4 | Conclusion | 35 | 17.1 |
 | G3.1 | Introduction | 39–41 | 15.3 |
 | G3.2 | A generalized Almgren-Chriss model in continuous time | 41–58 | 15.3 |
 | G3.3 | The model in discrete time | 58–63 | 15.4 |
@@ -408,29 +408,29 @@ For Lehalle and Laruelle, entries use the most detailed numbered level in the co
 | GB.1 | Basic notions of convex analysis | 251–256 | unreadable; see 11.6 (BV, SUB) |
 | GB.2 | Calculus of variations | 257–264 | unreadable; see 11.6 (ROC, GEX), 11.7 (GLP) |
 | L0 | Introduction | 1–31 | 1.5 |
-| L1.1.1 | The market share: A not so obvious liquidity metric | 33–39 | 17 |
-| L1.1.2 | Phase 1: First attempts of fragmentation | 39–50 | 17 |
-| L1.1.3 | Phase 2: Convergence towards a European offer | 50–54 | 17 |
-| L1.1.4 | Phase 3: Apparition of broker crossing networks and dark pools | 54–62 | 17 |
-| L1.2.1 | How to route orders in a fragmented market? | 62–71 | 17 |
-| L1.2.2 | Fragmentation is a consequence of primary markets’ variance | 71–73 | 17 |
+| L1.1.1 | The market share: A not so obvious liquidity metric | 33–39 | 17.3 |
+| L1.1.2 | Phase 1: First attempts of fragmentation | 39–50 | 17.4 |
+| L1.1.3 | Phase 2: Convergence towards a European offer | 50–54 | 17.3 |
+| L1.1.4 | Phase 3: Apparition of broker crossing networks and dark pools | 54–62 | 17.4 |
+| L1.2.1 | How to route orders in a fragmented market? | 62–71 | 17.5 |
+| L1.2.2 | Fragmentation is a consequence of primary markets’ variance | 71–73 | 17.6 |
 | L1.3.1 | Why does tick size matter? | 74–77 | 18 |
 | L1.3.2 | How tick size affects market quality | 77–91 | 18 |
 | L1.3.3 | How can tick size be used by trading venue to earn market share? | 91–97 | 18 |
 | L1.3.4 | How does tick size change the profitability of the various participants in the market? | 97–100 | 18 |
 | L1.3.5 | The value of a quote | 100–102 | 18 |
-| L1.4 | Can We See in the Dark? (section introduction) | 102 | 17 |
-| L1.4.1 | Mechanism of dark liquidity pools | 102–104 | 17 |
-| L1.4.2 | In-depth analysis of dark liquidity | 105–115 | 17 |
+| L1.4 | Can We See in the Dark? (section introduction) | 102 | 17.7 |
+| L1.4.1 | Mechanism of dark liquidity pools | 102–104 | 17.7 |
+| L1.4.2 | In-depth analysis of dark liquidity | 105–115 | 17.7 |
 | L2.1 | From Intraday Market Share to Volume Curves: Some Stationarity Issues (section introduction) | 117–119 | 15.7 |
 | L2.1.1 | Inventory-driven investors need fixing auctions | 119–129 | 18 |
 | L2.1.2 | Timing is money: Investors’ optimal trading rate | 129–139 | 15.7 |
-| L2.1.3 | Fragmentation and the evolution of intraday volume patterns | 139–143 | 17 |
+| L2.1.3 | Fragmentation and the evolution of intraday volume patterns | 139–143 | 17.4 |
 | L2.2 | The Four Main Liquidity Variables: Traded Volumes, Bid–Ask Spread, Volatility and Quoted Quantities | 143–148 | 4.3 |
 | L2.3 | Does More Liquidity Guarantee a Better Market Share? A Little Story About the European Bid–Ask Spread (section introduction) | 148–150 | 18 |
 | L2.3.1 | The bid–ask spread and volatility move accordingly | 150–153 | 9.7 |
-| L2.3.2 | Bid–ask spread and market share are deeply linked | 153–156 | 17 |
-| L2.3.3 | Exchanges need to show volatility-resistance | 156–158 | 17 |
+| L2.3.2 | Bid–ask spread and market share are deeply linked | 153–156 | 17.6 |
+| L2.3.3 | Exchanges need to show volatility-resistance | 156–158 | 17.6 |
 | L2.4 | The Agenda of High Frequency Traders: How Do They Extend their Universe? (section introduction) | 158–159 | 10.7 |
 | L2.4.1 | Metrics for the balance in liquidity among indexes | 159–161 | 10.7 |
 | L2.4.2 | A history of coverage | 161–163 | 10.7 |
@@ -452,16 +452,16 @@ For Lehalle and Laruelle, entries use the most detailed numbered level in the co
 | L3.3.2 | Understanding via conditioning | 219–226 | 6.7 |
 | L3.3.3 | Conclusion on orderbook dynamics | 226–227 | 6.7 |
 | L3.4.1 | Algorithmic trading: Adapting trading style to investors’ needs | 227–233 | 15.2 |
-| L3.4.2 | Liquidity-seeking algorithms are no longer nice to have | 233–244 | 17 |
+| L3.4.2 | Liquidity-seeking algorithms are no longer nice to have | 233–244 | 17.5 |
 | L3.4.3 | Conclusion on optimal trading | 244–246 | 20 |
-| LA.1 | From Entropy to FEI (Fragmentation Efficiency Index) | 247–250 | 17 |
+| LA.1 | From Entropy to FEI (Fragmentation Efficiency Index) | 247–250 | 17.3 |
 | LA.2 | Information Seeking and Price Discovery | 250–253 | 18 |
-| LA.3 | A Simple Model Explaining the Natural Fragmentation of Market Microstructure (section introduction) | 253–255 | 17 |
-| LA.3.1 | A toy model of SOR dynamics | 255–256 | 17 |
-| LA.3.2 | A toy model of the impact of SOR activity on the market shares | 256–257 | 17 |
-| LA.3.3 | A coupled model of SOR-market shares dynamics | 257–258 | 17 |
-| LA.3.4 | Simulations | 258 | 17 |
-| LA.3.5 | Qualitative analysis | 259–260 | 17 |
+| LA.3 | A Simple Model Explaining the Natural Fragmentation of Market Microstructure (section introduction) | 253–255 | 17.6 |
+| LA.3.1 | A toy model of SOR dynamics | 255–256 | 17.6 |
+| LA.3.2 | A toy model of the impact of SOR activity on the market shares | 256–257 | 17.6 |
+| LA.3.3 | A coupled model of SOR-market shares dynamics | 257–258 | 17.6 |
+| LA.3.4 | Simulations | 258 | 17.6 |
+| LA.3.5 | Qualitative analysis | 259–260 | 17.6 |
 | LA.4 | Kyle’s Model For Market Making | 260–261 | 9.4 |
 | LA.5 | A Toy Model of the Flash Crash (section introduction) | 261–262 | 19 |
 | LA.5.1 | A market depth-oriented model | 262–263 | 19 |
@@ -504,7 +504,7 @@ The source is the book chapter unless the note cites another chapter or one of t
 | H1.3 | Exposure grants options | H1 pp. 5–7 | 9.3 |
 | H1.4 | Adverse selection | H1 pp. 5–6 | 1.4 |
 | H1.5 | Relative trading gains | H1 pp. 6–8 | 1.1 |
-| H1.6 | Order flow concentration | H1 pp. 6–8 | 17 |
+| H1.6 | Order flow concentration | H1 pp. 6–8 | 17.1 |
 | H1.7 | Competitive entry | H1 pp. 7–8 | 10.7 |
 | H1.8 | Institutional safeguards | H1 p. 8 | 2.8 |
 | H2.1 | Retail order routing | H2 pp. 11–15 | 2.2 |
@@ -520,7 +520,7 @@ The source is the book chapter unless the note cites another chapter or one of t
 | H3.3 | Mutual guarantees | H3 pp. 36–42 | 2.8 |
 | H3.4 | Rights being traded | H3 pp. 38–43 | 2.1 |
 | H3.5 | Liquidity needs concentration | H3 pp. 39–58 | 4.1 |
-| H3.6 | Competing trading venues | H3 pp. 48–54 | 17 |
+| H3.6 | Competing trading venues | H3 pp. 48–54 | 17.1 |
 | H3.7 | Volume depends on intermediation | H3 pp. 48–57 | 20 |
 | H3.8 | Regulatory incentives | H3 pp. 59–66 | 18 |
 | H4.1 | Instructions outlive decisions | H4 pp. 68–70 | 2.2 |
@@ -536,7 +536,7 @@ The source is the book chapter unless the note cites another chapter or one of t
 | H5.3 | Order-driven execution | H5 pp. 94–95 | 2.4 |
 | H5.4 | Brokered search | H5 pp. 95–96 | 4.1 |
 | H5.5 | Transparency redistributes information | H5 pp. 97–102 | 2.6 |
-| H5.6 | Routing changes competition | H5 pp. 102–105 | 17 |
+| H5.6 | Routing changes competition | H5 pp. 102–105 | 17.2 |
 | H5.7 | Presentation determines commitment | H5 pp. 106–108 | 2.6 |
 | H5.8 | Order book exposure | H5 pp. 109–110 | 13.1 |
 | H6.1 | Open outcry | H6 pp. 112–115 | 18 |
@@ -545,7 +545,7 @@ The source is the book chapter unless the note cites another chapter or one of t
 | H6.4 | Uniform clearing price | H6 pp. 120–125 | 2.5 |
 | H6.5 | Discriminatory pricing | H6 pp. 125–130 | 2.5 |
 | H6.6 | Surplus versus volume | H6 pp. 123–132 | 18 |
-| H6.7 | Crossing imports prices | H6 pp. 132–134 | 17 |
+| H6.7 | Crossing imports prices | H6 pp. 132–134 | 17.7 |
 | H6.8 | Benchmark design | H6 pp. 134–136 | 18 |
 | H7.1 | Brokers economize on search | H7 pp. 139–146 | 2.8 |
 | H7.2 | Credit scales through intermediaries | H7 pp. 141–143 | 2.8 |
@@ -677,22 +677,22 @@ The source is the book chapter unless the note cites another chapter or one of t
 | H24.4 | Selective participation | H24 pp. 501–505 | 18 |
 | H24.5 | Stopping an order | H24 pp. 505–508 | 18 |
 | H24.6 | Opening discretion | H24 pp. 508–509 | 18 |
-| H24.7 | Incumbency through flow | H24 pp. 509–510 | 17 |
+| H24.7 | Incumbency through flow | H24 pp. 509–510 | 17.1 |
 | H24.8 | Who finances continuity | H24 pp. 510–512 | 18 |
-| H25.1 | Three routing arrangements | H25 pp. 514–516 | 17 |
+| H25.1 | Three routing arrangements | H25 pp. 514–516 | 17.2 |
 | H25.2 | Testing execution quality | H25 pp. 515–519 | 20 |
 | H25.3 | Value of retail flow | H25 pp. 517–520 | 10.6 |
 | H25.4 | Who keeps payments | H25 pp. 517–522 | 10.6 |
-| H25.5 | Weakening displayed prices | H25 pp. 519–520 | 17 |
-| H25.6 | Internal crossing conflict | H25 pp. 520–522 | 17 |
-| H26.1 | Two competing markets | H26 pp. 524–526 | 17 |
-| H26.2 | Order flow externality | H26 pp. 526–528 | 17 |
-| H26.3 | Visibility permits diversion | H26 pp. 528–529 | 17 |
-| H26.4 | Diverse trading needs | H26 pp. 530–533 | 17 |
-| H26.5 | Virtual consolidation | H26 pp. 533–535 | 17 |
-| H26.6 | Missing queue protection | H26 pp. 536–538 | 17 |
-| H26.7 | Public service funding | H26 pp. 538–540 | 17 |
-| H26.8 | Why venues merge | H26 pp. 538–540 | 17 |
+| H25.5 | Weakening displayed prices | H25 pp. 519–520 | 17.2 |
+| H25.6 | Internal crossing conflict | H25 pp. 520–522 | 17.2 |
+| H26.1 | Two competing markets | H26 pp. 524–526 | 17.1 |
+| H26.2 | Order flow externality | H26 pp. 526–528 | 17.1 |
+| H26.3 | Visibility permits diversion | H26 pp. 528–529 | 17.1 |
+| H26.4 | Diverse trading needs | H26 pp. 530–533 | 17.1 |
+| H26.5 | Virtual consolidation | H26 pp. 533–535 | 17.1 |
+| H26.6 | Missing queue protection | H26 pp. 536–538 | 17.2 |
+| H26.7 | Public service funding | H26 pp. 538–540 | 17.1 |
+| H26.8 | Why venues merge | H26 pp. 538–540 | 17.1 |
 | H27.1 | Comparing auction technologies | H27 pp. 543–544 | 18 |
 | H27.2 | Enforcement and access | H27 pp. 544–546 | 18 |
 | H27.3 | Capacity at speed | H27 pp. 547–549 | 18 |
@@ -893,7 +893,7 @@ The source is the book chapter unless the note cites another chapter or one of t
 | C1.2 | Trading motives | C1 pp. 19–21 | 1.4 |
 | C1.3 | Order instructions | C1 pp. 21–25 | 2.2 |
 | C1.4 | What feeds reveal | C1 pp. 21–24 | 6.1 |
-| C1.5 | Routing and fees | C1 pp. 23–26 | 17 |
+| C1.5 | Routing and fees | C1 pp. 23–26 | 17.5 |
 | C1.6 | Spread and depth | C1 pp. 24–27 | 6.1 |
 | C1.7 | Depth-weighted microprice | C1 pp. 27–29 | 7.6 |
 | C2.1 | Sharing inventory risk | C2 pp. 31–34 | 9.2 |
@@ -908,7 +908,7 @@ The source is the book chapter unless the note cites another chapter or one of t
 | C3.3 | Depth-weighted prices | C3 pp. 53–54 | 5.5 |
 | C3.4 | Quote-event timing | C3 pp. 54–55 | 7.1 |
 | C3.5 | Latency and reversals | C3 pp. 56–60 | 18 |
-| C3.6 | Routing across venues | C3 pp. 60–63 | 17 |
+| C3.6 | Routing across venues | C3 pp. 60–63 | 17.5 |
 | C3.7 | Extracting relative value | C3 pp. 63–65 | 14.5 |
 | C4.1 | Volume persistence | C4 pp. 67–69 | 5.4 |
 | C4.2 | Timing order flow | C4 pp. 69–74 | 7.1 |
@@ -917,7 +917,7 @@ The source is the book chapter unless the note cites another chapter or one of t
 | C4.5 | Interpreting sweep impact | C4 pp. 85–89 | 8.1 |
 | C4.6 | Calibrating price impact | C4 pp. 89–93 | 8.1 |
 | C4.7 | Estimating fill probability | C4 pp. 93–97 | 13.3 |
-| C4.8 | Hidden liquidity | C4 pp. 97–98 | 17 |
+| C4.8 | Hidden liquidity | C4 pp. 97–98 | 17.7 |
 | C5.1 | Execution as control | C5 pp. 102–104 | 11.4 |
 | C5.2 | Restarting the problem | C5 pp. 104–107 | 11.4 |
 | C5.3 | Verifying feedback controls | C5 pp. 107–113 | 11.4 |
@@ -939,8 +939,8 @@ The source is the book chapter unless the note cites another chapter or one of t
 | C7.3 | Forecasting external flow | C7 pp. 163–164 | 7.8 |
 | C7.4 | Adjusting the schedule | C7 pp. 164–170 | 15.5 |
 | C7.5 | Restricting trade direction | C7 pp. 166–168 | 15.5 |
-| C7.6 | Pricing uncertain crosses | C7 pp. 170–172 | 17 |
-| C7.7 | Full dark fills | C7 pp. 172–176 | 17 |
+| C7.6 | Pricing uncertain crosses | C7 pp. 170–172 | 17.8 |
+| C7.7 | Full dark fills | C7 pp. 172–176 | 17.8 |
 | C8.1 | Depth controls fills | C8 pp. 178–180 | 13.3 |
 | C8.2 | Pricing remaining inventory | C8 pp. 180–182 | 13.4 |
 | C8.3 | Solving the recursion | C8 pp. 182–185 | 13.4 |
@@ -988,14 +988,14 @@ The source is the book chapter unless the note cites another chapter or one of t
 | G1.1 | Deriving a price | G1 pp. 3–5 | 16.5 |
 | G1.2 | Intermediating contingent risks | G1 pp. 5–7 | 1.1 |
 | G1.3 | Limits of replication | G1 pp. 7–9 | 16.5 |
-| G1.4 | How trading reveals value | G1 pp. 9–11 | 17 |
+| G1.4 | How trading reveals value | G1 pp. 9–11 | 17.1 |
 | G1.5 | Execution under frictions | G1 pp. 11–13 | 15.2 |
 | G1.6 | From orders to quotes | G1 pp. 13–14 | 1.6 |
 | G2.1 | Financing through exchange | G2 pp. 15–19 | 2.1 |
-| G2.2 | Fragmenting stock liquidity | G2 pp. 19–22 | 17 |
+| G2.2 | Fragmenting stock liquidity | G2 pp. 19–22 | 17.1 |
 | G2.3 | Walking displayed depth | G2 pp. 22–24 | 2.3 |
 | G2.4 | Paying for priority | G2 pp. 25–28 | 18 |
-| G2.5 | Hiding trading interest | G2 pp. 28–30 | 17 |
+| G2.5 | Hiding trading interest | G2 pp. 28–30 | 17.7 |
 | G2.6 | Intermediating scarce trades | G2 pp. 30–32 | 4.2 |
 | G2.7 | Requesting firm quotes | G2 pp. 32–35 | 2.7 |
 | G3.1 | Scheduling costly trades | G3 pp. 39–43 | 15.3 |
@@ -1086,25 +1086,25 @@ The source is the book chapter unless the note cites another chapter or one of t
 | GB.7 | Liquidation shadow price | GEX p. 7 | 11.6 |
 | GB.8 | Discrete optimality conditions | GLP pp. 21–22 | 11.7 |
 | L0.1 | Liquidity across horizons | L0 pp. 1–4 | 1.5 |
-| L0.2 | Reconnecting competing venues | L0 pp. 4–13 | 17 |
-| L0.3 | Intermittent block liquidity | L0 pp. 7–9 | 17 |
+| L0.2 | Reconnecting competing venues | L0 pp. 4–13 | 17.1 |
+| L0.3 | Intermittent block liquidity | L0 pp. 7–9 | 17.7 |
 | L0.4 | Dealer versus book | L0 pp. 9–12 | 2.7 |
 | L0.5 | Investor-specific execution | L0 pp. 17–21 | 20 |
 | L0.6 | Latency changes liquidity | L0 pp. 21–25 | 13.8 |
 | L0.7 | Overlapping market roles | L0 pp. 25–27 | 18 |
 | L0.8 | Resilience requires capacity | L0 pp. 27–31 | 4.6 |
-| L1.1 | Choose the denominator | L1 pp. 33–39 | 17 |
-| L1.2 | Competing execution policies | L1 pp. 41–45 | 17 |
-| L1.3 | Information in prints | L1 pp. 44–47 | 17 |
-| L1.4 | Entry needs counterparties | L1 pp. 47–50 | 17 |
-| L1.5 | Normalized share dispersion | L1 pp. 50–53 | 17 |
-| L1.6 | Operators versus pools | L1 pp. 53–56 | 17 |
-| L1.7 | Two turnover effects | L1 pp. 56–62 | 17 |
+| L1.1 | Choose the denominator | L1 pp. 33–39 | 17.3 |
+| L1.2 | Competing execution policies | L1 pp. 41–45 | 17.4 |
+| L1.3 | Information in prints | L1 pp. 44–47 | 17.4 |
+| L1.4 | Entry needs counterparties | L1 pp. 47–50 | 17.4 |
+| L1.5 | Normalized share dispersion | L1 pp. 50–53 | 17.3 |
+| L1.6 | Operators versus pools | L1 pp. 53–56 | 17.3 |
+| L1.7 | Two turnover effects | L1 pp. 56–62 | 17.4 |
 | L1.8 | Time then venue | L1 pp. 62–65 | 15.6 |
-| L1.9 | Aggregate accessible depth | L1 pp. 65–68 | 17 |
+| L1.9 | Aggregate accessible depth | L1 pp. 65–68 | 17.5 |
 | L1.10 | Reconstruct routing decisions | L1 pp. 66–69 | 20 |
-| L1.11 | Mirrored liquidity | L1 pp. 69–71 | 17 |
-| L1.12 | Reliability affects share | L1 pp. 71–73 | 17 |
+| L1.11 | Mirrored liquidity | L1 pp. 69–71 | 17.5 |
+| L1.12 | Reliability affects share | L1 pp. 71–73 | 17.6 |
 | L1.13 | Identify binding ticks | L1 pp. 74–80 | 18 |
 | L1.14 | Quotes lose depth | L1 pp. 80–84 | 18 |
 | L1.15 | Execution size matters | L1 pp. 75–87 | 18 |
@@ -1113,28 +1113,28 @@ The source is the book chapter unless the note cites another chapter or one of t
 | L1.18 | Tick competition | L1 pp. 93–97 | 18 |
 | L1.19 | Measure parent costs | L1 pp. 97–100 | 20 |
 | L1.20 | Preserve quote information | L1 pp. 100–102 | 18 |
-| L1.21 | Hidden trading mechanisms | L1 pp. 102–104 | 17 |
-| L1.22 | Two matching books | L1 pp. 103–105 | 17 |
-| L1.23 | Imported price discovery | L1 pp. 105–107 | 17 |
-| L1.24 | Turnover versus share | L1 pp. 108–112 | 17 |
-| L1.25 | Half-spread incentive | L1 pp. 111–113 | 17 |
-| L1.26 | Search under scarcity | L1 pp. 113–114 | 17 |
-| L1.27 | Protection from probing | L1 pp. 114–115 | 17 |
+| L1.21 | Hidden trading mechanisms | L1 pp. 102–104 | 17.7 |
+| L1.22 | Two matching books | L1 pp. 103–105 | 17.7 |
+| L1.23 | Imported price discovery | L1 pp. 105–107 | 17.7 |
+| L1.24 | Turnover versus share | L1 pp. 108–112 | 17.7 |
+| L1.25 | Half-spread incentive | L1 pp. 111–113 | 17.7 |
+| L1.26 | Search under scarcity | L1 pp. 113–114 | 17.7 |
+| L1.27 | Protection from probing | L1 pp. 114–115 | 17.7 |
 | L2.1 | Benchmarks concentrate flow | L2 pp. 117–121 | 18 |
 | L2.2 | Auction price selection | L2 pp. 121–123 | 18 |
 | L2.3 | Commitment near fixing | L2 pp. 123–129 | 18 |
 | L2.4 | Follow the benchmark clock | L2 pp. 129–133 | 15.7 |
 | L2.5 | Condition on news | L2 pp. 133–138 | 15.7 |
 | L2.6 | Separate expiry days | L2 pp. 137–143 | 15.7 |
-| L2.7 | Venue access is timed | L2 pp. 139–142 | 17 |
+| L2.7 | Venue access is timed | L2 pp. 139–142 | 17.4 |
 | L2.8 | Distinguish stock and flow | L2 pp. 143–144 | 4.3 |
 | L2.9 | Risk per trade | L2 pp. 144–145 | 9.7 |
 | L2.10 | Define the sample | L2 pp. 146–147 | 20 |
 | L2.11 | Daily liquidity cycle | L2 pp. 146–148 | 4.3 |
 | L2.12 | Two-sided venue | L2 pp. 148–151 | 18 |
 | L2.13 | Compare like conditions | L2 pp. 150–154 | 9.7 |
-| L2.14 | Quotes attract routing | L2 pp. 153–156 | 17 |
-| L2.15 | Trading under uncertainty | L2 pp. 156–158 | 17 |
+| L2.14 | Quotes attract routing | L2 pp. 153–156 | 17.6 |
+| L2.15 | Trading under uncertainty | L2 pp. 156–158 | 17.6 |
 | L2.16 | Measure trading coverage | L2 pp. 159–160 | 10.7 |
 | L2.17 | Economics of expansion | L2 pp. 161–163 | 10.7 |
 | L2.18 | Who pays spreads | L2 pp. 164–166 | 10.4 |
@@ -1165,20 +1165,20 @@ The source is the book chapter unless the note cites another chapter or one of t
 | L3.15 | Reinitialize after repricing | L3 pp. 225–227 | 6.7 |
 | L3.16 | Match benchmark to risk | L3 pp. 227–230 | 15.2 |
 | L3.17 | Strategic trading envelopes | L3 pp. 231–233 | 15.2 |
-| L3.18 | Aggressive routing | L3 pp. 233–236 | 17 |
+| L3.18 | Aggressive routing | L3 pp. 233–236 | 17.5 |
 | L3.19 | Fees versus ticks | L3 pp. 236–238 | 18 |
-| L3.20 | Latency and duplication | L3 pp. 238–239 | 17 |
+| L3.20 | Latency and duplication | L3 pp. 238–239 | 17.5 |
 | L3.21 | Equalize completion times | L3 pp. 239–242 | 13.8 |
 | L3.22 | Choose the fill objective | L3 pp. 242–244 | 13.8 |
 | L3.23 | Desk feedback | L3 pp. 244–246 | 20 |
-| LA.1 | Normalize venue entropy | LA pp. 247–249 | 17 |
-| LA.2 | Fix the universe | LA pp. 249–250 | 17 |
+| LA.1 | Normalize venue entropy | LA pp. 247–249 | 17.3 |
+| LA.2 | Fix the universe | LA pp. 249–250 | 17.3 |
 | LA.3 | Divide trading surplus | LA pp. 250–252 | 18 |
 | LA.4 | Two speed races | LA pp. 251–252 | 18 |
 | LA.5 | Subsidize scarce arrivals | LA pp. 252–254 | 18 |
-| LA.6 | Learn executable depth | LA pp. 254–256 | 17 |
-| LA.7 | Routing changes supply | LA pp. 256–258 | 17 |
-| LA.8 | Noise preserves initial weights | LA pp. 258–260 | 17 |
+| LA.6 | Learn executable depth | LA pp. 254–256 | 17.6 |
+| LA.7 | Routing changes supply | LA pp. 256–258 | 17.6 |
+| LA.8 | Noise preserves initial weights | LA pp. 258–260 | 17.6 |
 | LA.9 | Trade against inference | LA pp. 260–261 | 9.4 |
 | LA.10 | Infer fair value | LA pp. 260–261 | 9.4 |
 | LA.11 | Flow consumes depth | LA pp. 261–263 | 19 |

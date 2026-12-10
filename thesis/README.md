@@ -59,7 +59,7 @@ Guéant’s printed p. 191 jumps to p. 210. Figures 9.8–9.9 on p. 191 and 10.5
 | 14 | Adverse selection, signals and several assets | [ch14-adverse-selection-signals-and-several-assets.md](ch14-adverse-selection-signals-and-several-assets.md) | 8704 | drafted |
 | 15 | Optimal execution | [ch15-optimal-execution.md](ch15-optimal-execution.md) | 8543 | drafted |
 | 16 | Pricing liquidity | [ch16-pricing-liquidity.md](ch16-pricing-liquidity.md) | 6273 | drafted |
-| 17 | Fragmentation, routing and dark liquidity | [ch17-fragmentation-routing-and-dark-liquidity.md](ch17-fragmentation-routing-and-dark-liquidity.md) | 0 | todo |
+| 17 | Fragmentation, routing and dark liquidity | [ch17-fragmentation-routing-and-dark-liquidity.md](ch17-fragmentation-routing-and-dark-liquidity.md) | 6451 | drafted |
 | 18 | Market design | [ch18-market-design.md](ch18-market-design.md) | 0 | todo |
 | 19 | Stress, manipulation and stability | [ch19-stress-manipulation-and-stability.md](ch19-stress-manipulation-and-stability.md) | 0 | todo |
 | 20 | Measuring the business | [ch20-measuring-the-business.md](ch20-measuring-the-business.md) | 0 | todo |
@@ -133,6 +133,10 @@ A committed parent order forces a dealer to balance the price impact of demandin
 ### 16. Pricing liquidity
 
 A block’s value depends on the shares a dealer must actually warehouse and the cost and risk of selling them. The same valuation of residual inventory prices a guaranteed average execution and distinguishes two options with identical cash payoffs but different delivery requirements. An accelerated repurchase also gives the dealer a choice of settlement date. Working through these contracts shows where standard replication fails and why a dealer must quote the size, benchmark and settlement terms together.
+
+### 17. Fragmentation, routing and dark liquidity
+
+A sale at the public bid can reward a dealer that matched the price while the trader who established it remains in the queue. Venue-share measures and actual routing examples distinguish displayed depth, the quantity reachable before a cancellation, and trades reported after the fact. Routers that favor reliable fills can change where liquidity appears next. A dealer seeking a hidden cross must also choose a lit schedule that can finish the sale if a match never arrives.
 
 ## Revision log
 
