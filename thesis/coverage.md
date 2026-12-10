@@ -88,13 +88,13 @@ For Lehalle and Laruelle, entries use the most detailed numbered level in the co
 | H13.10 | Well-Informed and Poorly Informed Dealers | 292–294 | 4.4 |
 | H13.11 | Dealers and Value Traders | 294 | 4.5 |
 | H13.12 | Dealers and Bluffers | 294 | 19 |
-| H14.1 | Dealer Bid/Ask Spreads | 297–298 | 9 |
-| H14.2 | Spread Components | 298–303 | 9 |
-| H14.3 | Adverse Selection and Uninformed Traders: The Most Important Lesson in This Book for Most Readers | 303 | 9 |
-| H14.4 | Equilibrium Spreads in Continuous Order-Driven Auction Markets | 303–310 | 9 |
-| H14.5 | Spreads When Public Traders Compete with Dealers | 310–311 | 9 |
-| H14.6 | Cross-Sectional Spread Predictions | 311–317 | 9 |
-| H14.10 | Appendix: A Simple Glosten–Milgrom Model of the Adverse Selection Spread Component | 320–321 | 9 |
+| H14.1 | Dealer Bid/Ask Spreads | 297–298 | 9.1 |
+| H14.2 | Spread Components | 298–303 | 9.1 |
+| H14.3 | Adverse Selection and Uninformed Traders: The Most Important Lesson in This Book for Most Readers | 303 | 9.1 |
+| H14.4 | Equilibrium Spreads in Continuous Order-Driven Auction Markets | 303–310 | 9.8 |
+| H14.5 | Spreads When Public Traders Compete with Dealers | 310–311 | 9.8 |
+| H14.6 | Cross-Sectional Spread Predictions | 311–317 | 9.8 |
+| H14.10 | Appendix: A Simple Glosten–Milgrom Model of the Adverse Selection Spread Component | 320–321 | 9.5 |
 | H15.1 | Statistical Definitions of Block Trades | 322–323 | 16 |
 | H15.2 | Block Trading Problems | 323–327 | 16 |
 | H15.3 | Sunshine Trading | 327–328 | 15 |
@@ -102,8 +102,8 @@ For Lehalle and Laruelle, entries use the most detailed numbered level in the co
 | H15.5 | A Telling Statistic | 332–333 | 16 |
 | H15.6 | The Relation Between Block Markets and Regular Markets | 333–335 | 18 |
 | H16.1 | Value Traders Supply Liquidity | 338–340 | 4.5 |
-| H16.2 | The Outside Spread and Its Determinants | 340–344 | 9 |
-| H16.3 | Outside Versus Dealer Spreads | 344–345 | 9 |
+| H16.2 | The Outside Spread and Its Determinants | 340–344 | 9.3 |
+| H16.3 | Outside Versus Dealer Spreads | 344–345 | 9.3 |
 | H16.4 | Value Traders and News Traders | 345 | 3.3 |
 | H17.1 | Definitions | 348–349 | 14 |
 | H17.2 | A Simple Characterization of Arbitrage | 349–350 | 14 |
@@ -249,15 +249,15 @@ For Lehalle and Laruelle, entries use the most detailed numbered level in the co
 | B14.3 | Two Types of Market Orders | 272–275 | 8.5 |
 | B14.4 | A Six-Event Propagator Model | 275–282 | 8.5 |
 | B14.5 | Other Generalisations | 282–284 | 14 |
-| B15.1 | Model Set-Up | 290–292 | 9 |
-| B15.2 | Linear Impact | 292–293 | 9 |
-| B15.3 | Discussion | 293–294 | 9 |
-| B15.4 | Some Extensions | 294–295 | 9 |
-| B15.5 | Conclusion | 295–297 | 9 |
-| B16.1 | The Market-Maker’s Problem | 299–308 | 9 |
-| B16.2 | The MRR Model | 308–311 | 9 |
-| B16.3 | Empirical Analysis of the MRR Model | 312–315 | 9 |
-| B16.4 | Conclusion | 315–317 | 9 |
+| B15.1 | Model Set-Up | 290–292 | 9.4 |
+| B15.2 | Linear Impact | 292–293 | 9.4 |
+| B15.3 | Discussion | 293–294 | 9.4 |
+| B15.4 | Some Extensions | 294–295 | 9.4 |
+| B15.5 | Conclusion | 295–297 | 9.4 |
+| B16.1 | The Market-Maker’s Problem | 299–308 | 9.5 |
+| B16.2 | The MRR Model | 308–311 | 9.6, 9.7 |
+| B16.3 | Empirical Analysis of the MRR Model | 312–315 | 9.6, 9.7 |
+| B16.4 | Conclusion | 315–317 | 9.6, 9.7 |
 | B17.1 | An Infinitesimal Market-Maker | 321–322 | 10 |
 | B17.2 | Inventory Control for Small-Tick Stocks | 323–327 | 12 |
 | B17.3 | Large-Tick Stocks | 327–329 | 10 |
@@ -296,9 +296,9 @@ For Lehalle and Laruelle, entries use the most detailed numbered level in the co
 | C1.2 | Classifying Market Participants | 19–21 | 3.1 |
 | C1.3 | Trading in Electronic Markets | 21–24 | 2.2 |
 | C1.4 | The Limit Order Book | 24–29 | 6.1 |
-| C2.1 | Market Making | 30–39 | 9 |
-| C2.2 | Trading on an Informational Advantage | 39–42 | 9 |
-| C2.3 | Market Making with an Informational Disadvantage | 42–45 | 9 |
+| C2.1 | Market Making | 30–39 | 9.2 |
+| C2.2 | Trading on an Informational Advantage | 39–42 | 9.4 |
+| C2.3 | Market Making with an Informational Disadvantage | 42–45 | 9.5 |
 | C3.1 | Introduction | 47–52 | 5.5 |
 | C3.2 | Asset Prices and Returns Intraday | 52–54 | 5.5 |
 | C3.3 | Interarrival Times | 54–56 | 7.1 |
@@ -428,7 +428,7 @@ For Lehalle and Laruelle, entries use the most detailed numbered level in the co
 | L2.1.3 | Fragmentation and the evolution of intraday volume patterns | 139–143 | 17 |
 | L2.2 | The Four Main Liquidity Variables: Traded Volumes, Bid–Ask Spread, Volatility and Quoted Quantities | 143–148 | 4.3 |
 | L2.3 | Does More Liquidity Guarantee a Better Market Share? A Little Story About the European Bid–Ask Spread (section introduction) | 148–150 | 18 |
-| L2.3.1 | The bid–ask spread and volatility move accordingly | 150–153 | 9 |
+| L2.3.1 | The bid–ask spread and volatility move accordingly | 150–153 | 9.7 |
 | L2.3.2 | Bid–ask spread and market share are deeply linked | 153–156 | 17 |
 | L2.3.3 | Exchanges need to show volatility-resistance | 156–158 | 17 |
 | L2.4 | The Agenda of High Frequency Traders: How Do They Extend their Universe? (section introduction) | 158–159 | 10 |
@@ -462,7 +462,7 @@ For Lehalle and Laruelle, entries use the most detailed numbered level in the co
 | LA.3.3 | A coupled model of SOR-market shares dynamics | 257–258 | 17 |
 | LA.3.4 | Simulations | 258 | 17 |
 | LA.3.5 | Qualitative analysis | 259–260 | 17 |
-| LA.4 | Kyle’s Model For Market Making | 260–261 | 9 |
+| LA.4 | Kyle’s Model For Market Making | 260–261 | 9.4 |
 | LA.5 | A Toy Model of the Flash Crash (section introduction) | 261–262 | 19 |
 | LA.5.1 | A market depth-oriented model | 262–263 | 19 |
 | LA.5.2 | Impact of the Flash Crash on our model | 263–266 | 19 |
@@ -501,7 +501,7 @@ The source is the book chapter unless the note cites another chapter or one of t
 |---|---|---|---|
 | H1.1 | Market design | H1 pp. 3–7 | 1.1 |
 | H1.2 | Cost of immediacy | H1 p. 5 | 1.1 |
-| H1.3 | Exposure grants options | H1 pp. 5–7 | 9 |
+| H1.3 | Exposure grants options | H1 pp. 5–7 | 9.3 |
 | H1.4 | Adverse selection | H1 pp. 5–6 | 1.4 |
 | H1.5 | Relative trading gains | H1 pp. 6–8 | 1.1 |
 | H1.6 | Order flow concentration | H1 pp. 6–8 | 17 |
@@ -526,7 +526,7 @@ The source is the book chapter unless the note cites another chapter or one of t
 | H4.1 | Instructions outlive decisions | H4 pp. 68–70 | 2.2 |
 | H4.2 | Immediacy has depth | H4 pp. 70–73 | 2.3 |
 | H4.3 | Limit placement | H4 pp. 73–74 | 13 |
-| H4.4 | Free trading option | H4 pp. 75–77 | 9 |
+| H4.4 | Free trading option | H4 pp. 75–77 | 9.3 |
 | H4.5 | Trigger direction matters | H4 pp. 78–80 | 2.2 |
 | H4.6 | Delegating trade timing | H4 pp. 81–82 | 2.2 |
 | H4.7 | Validity and quantity | H4 pp. 83–84 | 2.2 |
@@ -595,19 +595,19 @@ The source is the book chapter unless the note cites another chapter or one of t
 | H13.1 | Selling immediacy | H13 pp. 278–281 | 1.1 |
 | H13.2 | Attracting order flow | H13 pp. 280–283 | 10 |
 | H13.3 | Inventory feedback | H13 pp. 283–285 | 12 |
-| H13.4 | Two kinds of risk | H13 pp. 285–287 | 9 |
+| H13.4 | Two kinds of risk | H13 pp. 285–287 | 9.2 |
 | H13.5 | Pricing the next fill | H13 pp. 287–291 | 14 |
 | H13.6 | Choosing counterparties | H13 pp. 290–291 | 14 |
 | H13.7 | Cost of misclassification | H13 pp. 291–292 | 14 |
 | H13.8 | Immediacy versus depth | H13 pp. 293–295 | 4.5 |
-| H14.1 | Competitive spread | H14 pp. 297–300 | 9 |
-| H14.2 | Two price effects | H14 pp. 299–303 | 9 |
-| H14.3 | Paying for selection | H14 pp. 303–304 | 9 |
-| H14.4 | Endogenous order choice | H14 pp. 305–306 | 9 |
-| H14.5 | Timing and fees | H14 pp. 306–310 | 9 |
-| H14.6 | Why activity matters | H14 pp. 312–317 | 9 |
-| H14.7 | Information and financing | H14 pp. 314–317 | 9 |
-| H14.8 | Glosten–Milgrom quotes | H14 pp. 320–321 | 9 |
+| H14.1 | Competitive spread | H14 pp. 297–300 | 9.1 |
+| H14.2 | Two price effects | H14 pp. 299–303 | 9.1 |
+| H14.3 | Paying for selection | H14 pp. 303–304 | 9.1 |
+| H14.4 | Endogenous order choice | H14 pp. 305–306 | 9.8 |
+| H14.5 | Timing and fees | H14 pp. 306–310 | 9.8 |
+| H14.6 | Why activity matters | H14 pp. 312–317 | 9.8 |
+| H14.7 | Information and financing | H14 pp. 314–317 | 9.8 |
+| H14.8 | Glosten–Milgrom quotes | H14 pp. 320–321 | 9.5 |
 | H15.1 | Latent trading interest | H15 pp. 322–324 | 4.2 |
 | H15.2 | Cost of exposure | H15 pp. 324–325 | 15 |
 | H15.3 | Credible full size | H15 pp. 325–328 | 16 |
@@ -618,9 +618,9 @@ The source is the book chapter unless the note cites another chapter or one of t
 | H15.8 | Futures block transfers | H15 pp. 334–335 | 16 |
 | H16.1 | Price without news | H16 pp. 338–339 | 4.5 |
 | H16.2 | Depth behind quotes | H16 pp. 339–340 | 4.5 |
-| H16.3 | Winner’s curse | H16 pp. 340–343 | 9 |
-| H16.4 | Outside spread | H16 pp. 340–344 | 9 |
-| H16.5 | Waiting costs | H16 pp. 344–345 | 9 |
+| H16.3 | Winner’s curse | H16 pp. 340–343 | 9.3 |
+| H16.4 | Outside spread | H16 pp. 340–344 | 9.3 |
+| H16.5 | Waiting costs | H16 pp. 344–345 | 9.3 |
 | H16.6 | Whose information wins | H16 pp. 345–346 | 3.3 |
 | H17.1 | Trading the basis | H17 pp. 347–350 | 14 |
 | H17.2 | Economic convergence | H17 pp. 350–354 | 14 |
@@ -710,7 +710,7 @@ The source is the book chapter unless the note cites another chapter or one of t
 | H29.1 | Source and materiality | H29 pp. 584–587 | 19 |
 | H29.2 | Permitting ordinary trades | H29 pp. 587–588 | 19 |
 | H29.3 | Evidence and deterrence | H29 pp. 588–591 | 19 |
-| H29.4 | Costs to outsiders | H29 pp. 591–593 | 9 |
+| H29.4 | Costs to outsiders | H29 pp. 591–593 | 9.8 |
 | H29.5 | Pay and control | H29 pp. 593–594 | 19 |
 | H29.6 | Price discovery benefit | H29 pp. 594–595 | 19 |
 | H29.7 | Enforcement trade-off | H29 p. 595 | 19 |
@@ -720,7 +720,7 @@ The source is the book chapter unless the note cites another chapter or one of t
 | B1.3 | What counts as information | B1 pp. 11–13 | 3.3 |
 | B1.4 | The risk in fills | B1 pp. 13–16 | 1.3 |
 | B1.5 | Impact-adjusted revenue | B1 p. 16 | 1.3 |
-| B1.6 | Rare adverse jumps | B1 pp. 16–17 | 9 |
+| B1.6 | Rare adverse jumps | B1 pp. 16–17 | 9.1 |
 | B1.7 | Latent versus revealed | B1 pp. 18–19 | 4.6 |
 | B2.1 | Diffusion benchmark | B2 pp. 22–24 | 5.2 |
 | B2.2 | Volatility signature | B2 pp. 24–26 | 5.2 |
@@ -825,19 +825,19 @@ The source is the book chapter unless the note cites another chapter or one of t
 | B14.6 | History-dependent gaps | B14 pp. 281–282 | 8.5 |
 | B14.7 | Equivalence condition | B14 pp. 281–282 | 8.5 |
 | B14.8 | Ownership and cross-impact | B14 pp. 283–285 | 14 |
-| B15.1 | Auction equilibrium | B15 pp. 290–291 | 9 |
-| B15.2 | Optimal order | B15 pp. 291–292 | 9 |
-| B15.3 | Kyle’s lambda | B15 pp. 292–293 | 9 |
-| B15.4 | Partial revelation | B15 pp. 291–294 | 9 |
-| B15.5 | Gradual disclosure | B15 pp. 294–295 | 9 |
-| B15.6 | Robustness and limits | B15 pp. 295–296 | 9 |
-| B16.1 | Conditional break-even | B16 pp. 298–301 | 9 |
-| B16.2 | Information and liquidity | B16 pp. 301–304 | 9 |
-| B16.3 | Learning from executions | B16 pp. 305–306 | 9 |
+| B15.1 | Auction equilibrium | B15 pp. 290–291 | 9.4 |
+| B15.2 | Optimal order | B15 pp. 291–292 | 9.4 |
+| B15.3 | Kyle’s lambda | B15 pp. 292–293 | 9.4 |
+| B15.4 | Partial revelation | B15 pp. 291–294 | 9.4 |
+| B15.5 | Gradual disclosure | B15 pp. 294–295 | 9.4 |
+| B15.6 | Robustness and limits | B15 pp. 295–296 | 9.4 |
+| B16.1 | Conditional break-even | B16 pp. 298–301 | 9.5 |
+| B16.2 | Information and liquidity | B16 pp. 301–304 | 9.5 |
+| B16.3 | Learning from executions | B16 pp. 305–306 | 9.5 |
 | B16.4 | Fair parent pricing | B16 pp. 306–308 | 8.4 |
-| B16.5 | Transaction-price surprise | B16 pp. 308–310 | 9 |
-| B16.6 | Testable response | B16 pp. 310–313 | 9 |
-| B16.7 | Volatility per trade | B16 pp. 310–315 | 9 |
+| B16.5 | Transaction-price surprise | B16 pp. 308–310 | 9.6 |
+| B16.6 | Testable response | B16 pp. 310–313 | 9.6 |
+| B16.7 | Volatility per trade | B16 pp. 310–315 | 9.7 |
 | B17.1 | Round-trip benchmark | B17 pp. 319–320 | 10 |
 | B17.2 | Marked maker profit | B17 pp. 320–322 | 10 |
 | B17.3 | Inventory control | B17 pp. 323–325 | 12 |
@@ -896,13 +896,13 @@ The source is the book chapter unless the note cites another chapter or one of t
 | C1.5 | Routing and fees | C1 pp. 23–26 | 17 |
 | C1.6 | Spread and depth | C1 pp. 24–27 | 6.1 |
 | C1.7 | Depth-weighted microprice | C1 pp. 27–29 | 7.6 |
-| C2.1 | Sharing inventory risk | C2 pp. 31–34 | 9 |
-| C2.2 | Charging for immediacy | C2 pp. 34–36 | 9 |
+| C2.1 | Sharing inventory risk | C2 pp. 31–34 | 9.2 |
+| C2.2 | Charging for immediacy | C2 pp. 34–36 | 9.2 |
 | C2.3 | Detecting temporary impact | C2 pp. 37–38 | 8.8 |
 | C2.4 | Choosing quote depth | C2 pp. 38–39 | 13 |
-| C2.5 | Concealing informed demand | C2 pp. 39–42 | 9 |
-| C2.6 | Pricing trade direction | C2 pp. 42–45 | 9 |
-| C2.7 | Losing noise demand | C2 pp. 45–46 | 9 |
+| C2.5 | Concealing informed demand | C2 pp. 39–42 | 9.4 |
+| C2.6 | Pricing trade direction | C2 pp. 42–45 | 9.5 |
+| C2.7 | Losing noise demand | C2 pp. 45–46 | 9.5 |
 | C3.1 | Reconstructing the book | C3 pp. 47–50 | 6.1 |
 | C3.2 | Flow versus forecast | C3 pp. 50–52 | 5.5 |
 | C3.3 | Depth-weighted prices | C3 pp. 53–54 | 5.5 |
@@ -1128,11 +1128,11 @@ The source is the book chapter unless the note cites another chapter or one of t
 | L2.6 | Separate expiry days | L2 pp. 137–143 | 15 |
 | L2.7 | Venue access is timed | L2 pp. 139–142 | 17 |
 | L2.8 | Distinguish stock and flow | L2 pp. 143–144 | 4.3 |
-| L2.9 | Risk per trade | L2 pp. 144–145 | 9 |
+| L2.9 | Risk per trade | L2 pp. 144–145 | 9.7 |
 | L2.10 | Define the sample | L2 pp. 146–147 | 20 |
 | L2.11 | Daily liquidity cycle | L2 pp. 146–148 | 4.3 |
 | L2.12 | Two-sided venue | L2 pp. 148–151 | 18 |
-| L2.13 | Compare like conditions | L2 pp. 150–154 | 9 |
+| L2.13 | Compare like conditions | L2 pp. 150–154 | 9.7 |
 | L2.14 | Quotes attract routing | L2 pp. 153–156 | 17 |
 | L2.15 | Trading under uncertainty | L2 pp. 156–158 | 17 |
 | L2.16 | Measure trading coverage | L2 pp. 159–160 | 10 |
@@ -1179,8 +1179,8 @@ The source is the book chapter unless the note cites another chapter or one of t
 | LA.6 | Learn executable depth | LA pp. 254–256 | 17 |
 | LA.7 | Routing changes supply | LA pp. 256–258 | 17 |
 | LA.8 | Noise preserves initial weights | LA pp. 258–260 | 17 |
-| LA.9 | Trade against inference | LA pp. 260–261 | 9 |
-| LA.10 | Infer fair value | LA pp. 260–261 | 9 |
+| LA.9 | Trade against inference | LA pp. 260–261 | 9.4 |
+| LA.10 | Infer fair value | LA pp. 260–261 | 9.4 |
 | LA.11 | Flow consumes depth | LA pp. 261–263 | 19 |
 | LA.12 | Volume recycles pressure | LA pp. 263–265 | 19 |
 | LA.13 | Depth as trigger | LA pp. 263–266 | 19 |

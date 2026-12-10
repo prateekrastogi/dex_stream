@@ -51,7 +51,7 @@ Guéant’s printed p. 191 jumps to p. 210. Figures 9.8–9.9 on p. 191 and 10.5
 | 6 | The limit order book | [ch06-the-limit-order-book.md](ch06-the-limit-order-book.md) | 8506 | drafted |
 | 7 | Order flow | [ch07-order-flow.md](ch07-order-flow.md) | 6467 | drafted |
 | 8 | Price impact | [ch08-price-impact.md](ch08-price-impact.md) | 7129 | drafted |
-| 9 | Why there is a spread | [ch09-why-there-is-a-spread.md](ch09-why-there-is-a-spread.md) | 0 | todo |
+| 9 | Why there is a spread | [ch09-why-there-is-a-spread.md](ch09-why-there-is-a-spread.md) | 8744 | drafted |
 | 10 | Whether market making pays | [ch10-whether-market-making-pays.md](ch10-whether-market-making-pays.md) | 0 | todo |
 | 11 | Mathematical tools | [ch11-mathematical-tools.md](ch11-mathematical-tools.md) | 0 | todo |
 | 12 | Inventory risk and optimal quotes | [ch12-inventory-risk-and-optimal-quotes.md](ch12-inventory-risk-and-optimal-quotes.md) | 0 | todo |
@@ -101,6 +101,10 @@ A dealer can forecast the time of the next trade, its direction and the price af
 ### 8. Price impact
 
 A dealer can measure what happened after a fill, but estimating how much of the price change it caused requires a comparison with the same trading opportunity left unexecuted. Broker records, investment signals and subsequent order flow show why the move at the end of a parent order can differ from both the average cost of its fills and the price that remains days later. Models of trade signs, book events and latent supply then give different accounts of impact and its decay. A flat-to-flat trading strategy tests whether a proposed pricing rule could let a customer profit from the dealer’s own adjustments.
+
+### 9. Why there is a spread
+
+The same quoted spread can pay for a temporary inventory imbalance, for the news conveyed by an arriving customer, or for keeping a firm price available while values change. Risk sharing gives the price and quantity at which dealers accept an early seller’s inventory. Conditioning on order flow gives a different pair of break-even prices and connects their width to trade-sign persistence and price variance per trade. Patient public traders can undercut a dealer when the compensation for posting covers their fees, monitoring and exposure.
 
 ## Revision log
 
