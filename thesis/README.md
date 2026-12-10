@@ -61,7 +61,7 @@ Guéant’s printed p. 191 jumps to p. 210. Figures 9.8–9.9 on p. 191 and 10.5
 | 16 | Pricing liquidity | [ch16-pricing-liquidity.md](ch16-pricing-liquidity.md) | 6273 | drafted |
 | 17 | Fragmentation, routing and dark liquidity | [ch17-fragmentation-routing-and-dark-liquidity.md](ch17-fragmentation-routing-and-dark-liquidity.md) | 6451 | drafted |
 | 18 | Market design | [ch18-market-design.md](ch18-market-design.md) | 7175 | drafted |
-| 19 | Stress, manipulation and stability | [ch19-stress-manipulation-and-stability.md](ch19-stress-manipulation-and-stability.md) | 0 | todo |
+| 19 | Stress, manipulation and stability | [ch19-stress-manipulation-and-stability.md](ch19-stress-manipulation-and-stability.md) | 6357 | drafted |
 | 20 | Measuring the business | [ch20-measuring-the-business.md](ch20-measuring-the-business.md) | 0 | todo |
 | 21 | The market maker end to end | [ch21-the-market-maker-end-to-end.md](ch21-the-market-maker-end-to-end.md) | 0 | todo |
 | 22 | What the five books add up to | [ch22-what-the-five-books-add-up-to.md](ch22-what-the-five-books-add-up-to.md) | 0 | todo |
@@ -141,6 +141,10 @@ A sale at the public bid can reward a dealer that matched the price while the tr
 ### 18. Market design
 
 A market rule determines what a dealer must concede for priority and what it risks by leaving a firm price available. Moving an auction from a floor to an engine improves the record of executions while changing how counterparties discover concealed interest. Tick sizes, fees and call auctions change the terms on which customers can compete with dealers to supply liquidity. For a designated specialist, the value of privileged order flow must be assessed against the additional liquidity it supplies when others withdraw.
+
+### 19. Stress, manipulation and stability
+
+A price move can reveal news, reflect a financing constraint or attract trades that make the original move appear justified. Following a suspected promotion to its final cash proceeds and a forced sale through the dealers who hedge it gives different tests for these explanations. The 1987 and 2010 dislocations show how executable depth can disappear while orders and trades continue arriving. A pause changes when and where participants can react, with consequences for the customer, the dealer and the clearing system.
 
 ## Revision log
 

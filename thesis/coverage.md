@@ -53,7 +53,7 @@ For Lehalle and Laruelle, entries use the most detailed numbered level in the co
 | H7.2 | The Structure of a Brokerage Firm | 147–150 | 2.8 |
 | H7.3 | Broker Profitability | 150–159 | 10.5 |
 | H7.4 | The Principal–Agent Problem | 159–163 | 20 |
-| H7.5 | Dishonest Brokers | 163–172 | 19 |
+| H7.5 | Dishonest Brokers | 163–172 | 19.1 |
 | H8.1 | Utilitarian Traders | 178–194 | 3.1 |
 | H8.2 | Profit-Motivated Traders | 194–197 | 3.1 |
 | H8.3 | Futile Traders | 197–198 | 3.1 |
@@ -71,10 +71,10 @@ For Lehalle and Laruelle, entries use the most detailed numbered level in the co
 | H10.6 | Competition, Trading Profits, and Informative Prices | 235–243 | 3.4 |
 | H11.1 | Front Runners | 245–251 | 3.5 |
 | H11.2 | Sentiment-Oriented Technical Traders | 251–254 | 3.5 |
-| H11.3 | Squeezers | 254–256 | 19 |
-| H11.4 | Manipulation of Stop Orders | 256 | 19 |
-| H12.1 | A Long-Side Bluff | 259–265 | 19 |
-| H12.2 | The Fundamentals of Bluffing | 265–270 | 19 |
+| H11.3 | Squeezers | 254–256 | 19.1 |
+| H11.4 | Manipulation of Stop Orders | 256 | 19.1 |
+| H12.1 | A Long-Side Bluff | 259–265 | 19.1 |
+| H12.2 | The Fundamentals of Bluffing | 265–270 | 19.1 |
 | H12.3 | Bluffers Discipline Liquidity Providers | 270–273 | 8.8 |
 | H13.1 | Who Are Dealers? | 279–280 | 4.4 |
 | H13.2 | Dealer Quotations | 280–281 | 4.4 |
@@ -87,7 +87,7 @@ For Lehalle and Laruelle, entries use the most detailed numbered level in the co
 | H13.9 | Pricing Mistakes Dealers Make, and How They Avoid Them | 291–292 | 14.1 |
 | H13.10 | Well-Informed and Poorly Informed Dealers | 292–294 | 4.4 |
 | H13.11 | Dealers and Value Traders | 294 | 4.5 |
-| H13.12 | Dealers and Bluffers | 294 | 19 |
+| H13.12 | Dealers and Bluffers | 294 | 19.1 |
 | H14.1 | Dealer Bid/Ask Spreads | 297–298 | 9.1 |
 | H14.2 | Spread Components | 298–303 | 9.1 |
 | H14.3 | Adverse Selection and Uninformed Traders: The Most Important Lesson in This Book for Most Readers | 303 | 9.1 |
@@ -170,13 +170,13 @@ For Lehalle and Laruelle, entries use the most detailed numbered level in the co
 | H27.5 | Exchange of Information on Trading Floors | 548–549 | 18.2 |
 | H27.6 | Market Data Reporting | 549 | 18.2 |
 | H27.7 | Cost | 549–552 | 18.2 |
-| H28.1 | Bubbles and Crashes | 556–558 | 19 |
-| H28.2 | Some Bubble and Crash Examples | 558–571 | 19 |
-| H28.3 | Regulatory Responses to Extreme Volatility | 572–578 | 19 |
-| H28.4 | The Politics of Regulatory Intervention | 578–581 | 19 |
-| H29.1 | Inside Information and Insider Trading | 584–588 | 19 |
-| H29.2 | Practical Judicial Issues | 588–591 | 19 |
-| H29.3 | The Debate Over Insider Trading | 591–597 | 19 |
+| H28.1 | Bubbles and Crashes | 556–558 | 19.3 |
+| H28.2 | Some Bubble and Crash Examples | 558–571 | 19.3 |
+| H28.3 | Regulatory Responses to Extreme Volatility | 572–578 | 19.6 |
+| H28.4 | The Politics of Regulatory Intervention | 578–581 | 19.6 |
+| H29.1 | Inside Information and Insider Trading | 584–588 | 19.2 |
+| H29.2 | Practical Judicial Issues | 588–591 | 19.2 |
+| H29.3 | The Debate Over Insider Trading | 591–597 | 19.2 |
 | B1.1 | The Rules of Trading | 6–10 | 2.4, 2.5 |
 | B1.2 | The Ecology of Financial Markets | 10–14 | 3.3 |
 | B1.3 | The Risks of Market-Making | 14–17 | 1.3 |
@@ -272,20 +272,20 @@ For Lehalle and Laruelle, entries use the most detailed numbered level in the co
 | B19.2 | A Metaorder in an Equilibrated Market | 356–358 | 8.7 |
 | B19.3 | Square-Root Impact of Metaorders | 358–359 | 8.7 |
 | B19.4 | Impact Decay | 359–361 | 8.7 |
-| B19.5 | Absence of Price Manipulation | 361–362 | 19 |
+| B19.5 | Absence of Price Manipulation | 361–362 | 19.1 |
 | B19.6 | Conclusion and Open Problems | 362–364 | 8.7 |
 | B20.1 | The Efficient-Market View | 366–368 | 5.6 |
 | B20.2 | Order-Driven Prices | 368–372 | 8.7 |
-| B20.3 | A Self-Referential Model for Prices | 372–375 | 19 |
+| B20.3 | A Self-Referential Model for Prices | 372–375 | 19.3 |
 | B20.4 | Conclusion | 375–376 | 5.6 |
 | B21.1 | The Many Facets of Optimal Execution | 385–386 | 15.2 |
 | B21.2 | The Optimal Scheduling Problem | 386–393 | 15.3 |
 | B21.3 | Market Orders or Limit Orders? | 394–397 | 13.1 |
 | B21.4 | Should I Stay or Should I Go? | 397–401 | 13.2 |
 | B21.5 | Conclusion | 402–403 | 20 |
-| B22.1 | Volatility, Feedback Loops and Instabilities | 409–412 | 19 |
+| B22.1 | Volatility, Feedback Loops and Instabilities | 409–412 | 19.3 |
 | B22.2 | A Short Review of Micro-Regulatory Tools | 412–418 | 18.6 |
-| B22.3 | Conclusion: In Prices We Trust? | 418–419 | 19 |
+| B22.3 | Conclusion: In Prices We Trust? | 418–419 | 19.3 |
 | BA.1 | Description of the NASDAQ Data | 422–423 | 20 |
 | BA.2 | Laplace Transforms and CLT | 423–428 | 11.2 |
 | BA.3 | A Propagator Model with Volume Fluctuations | 428–430 | 8.4 |
@@ -435,10 +435,10 @@ For Lehalle and Laruelle, entries use the most detailed numbered level in the co
 | L2.4.1 | Metrics for the balance in liquidity among indexes | 159–161 | 10.7 |
 | L2.4.2 | A history of coverage | 161–163 | 10.7 |
 | L2.4.3 | High-frequency traders do not impact all investors equally | 163–169 | 10.4 |
-| L2.5 | The Link Between Fragmentation and Systemic Risk (section introduction) | 169 | 19 |
-| L2.5.1 | The Spanish experiment | 170–177 | 19 |
-| L2.5.2 | The Flash Crash (May 6, 2010) in NY: How far are we from systemic risk? | 177–186 | 19 |
-| L2.5.3 | From Systemic Risk To Circuit Breakers | 187–189 | 19 |
+| L2.5 | The Link Between Fragmentation and Systemic Risk (section introduction) | 169 | 19.4 |
+| L2.5.1 | The Spanish experiment | 170–177 | 19.4 |
+| L2.5.2 | The Flash Crash (May 6, 2010) in NY: How far are we from systemic risk? | 177–186 | 19.5 |
+| L2.5.3 | From Systemic Risk To Circuit Breakers | 187–189 | 19.6 |
 | L2.6 | Beyond Equity Markets | 189–191 | 2.7 |
 | L3.1 | Organizing a Trading Structure to Answer a Fragmented Landscape (section introduction) | 193–194 | 20 |
 | L3.1.1 | Main inputs of trading tools | 194–197 | 20 |
@@ -463,9 +463,9 @@ For Lehalle and Laruelle, entries use the most detailed numbered level in the co
 | LA.3.4 | Simulations | 258 | 17.6 |
 | LA.3.5 | Qualitative analysis | 259–260 | 17.6 |
 | LA.4 | Kyle’s Model For Market Making | 260–261 | 9.4 |
-| LA.5 | A Toy Model of the Flash Crash (section introduction) | 261–262 | 19 |
-| LA.5.1 | A market depth-oriented model | 262–263 | 19 |
-| LA.5.2 | Impact of the Flash Crash on our model | 263–266 | 19 |
+| LA.5 | A Toy Model of the Flash Crash (section introduction) | 261–262 | 19.5 |
+| LA.5.1 | A market depth-oriented model | 262–263 | 19.5 |
+| LA.5.2 | Impact of the Flash Crash on our model | 263–266 | 19.5 |
 | LA.6 | Harris Model: Underlying Continuous Spread Discretized by Tick | 266–273 | 18.3 |
 | LA.7 | Optimal Trade Scheduling (section introduction) | 273–275 | 15.2 |
 | LA.7.1 | The trading model | 275–276 | 15.3 |
@@ -553,8 +553,8 @@ The source is the book chapter unless the note cites another chapter or one of t
 | H7.4 | Broker compensation | H7 pp. 151–158 | 10.5 |
 | H7.5 | Soft-dollar incentives | H7 pp. 153–154 | 20 |
 | H7.6 | Measurable execution quality | H7 pp. 159–163 | 20 |
-| H7.7 | Sequence reveals abuse | H7 pp. 163–166 | 19 |
-| H7.8 | Account safeguards | H7 pp. 166–171 | 19 |
+| H7.7 | Sequence reveals abuse | H7 pp. 163–166 | 19.1 |
+| H7.8 | Account safeguards | H7 pp. 166–171 | 19.1 |
 | H8.1 | Who pays whom | H8 pp. 176–178 | 3.1 |
 | H8.2 | Consumption across time | H8 pp. 178–183 | 3.1 |
 | H8.3 | Transferring price risk | H8 pp. 182–188 | 3.2 |
@@ -584,12 +584,12 @@ The source is the book chapter unless the note cites another chapter or one of t
 | H11.3 | Matching a quote | H11 pp. 248–250 | 13.2 |
 | H11.4 | Hidden market costs | H11 pp. 250–251 | 18.6 |
 | H11.5 | Forecasting future orders | H11 pp. 251–254 | 3.5 |
-| H11.6 | Forced counterparties | H11 pp. 254–257 | 19 |
-| H11.7 | Exposed stop orders | H11 pp. 256–257 | 19 |
-| H12.1 | Manufactured confirmation | H12 pp. 259–261 | 19 |
-| H12.2 | Cash after liquidation | H12 pp. 260–264 | 19 |
-| H12.3 | Evidence of intent | H12 pp. 265–270 | 19 |
-| H12.4 | Limits to correction | H12 pp. 268–269 | 19 |
+| H11.6 | Forced counterparties | H11 pp. 254–257 | 19.1 |
+| H11.7 | Exposed stop orders | H11 pp. 256–257 | 19.1 |
+| H12.1 | Manufactured confirmation | H12 pp. 259–261 | 19.1 |
+| H12.2 | Cash after liquidation | H12 pp. 260–264 | 19.1 |
+| H12.3 | Evidence of intent | H12 pp. 265–270 | 19.1 |
+| H12.4 | Limits to correction | H12 pp. 268–269 | 19.1 |
 | H12.5 | Impact per unit | H12 pp. 270–271 | 8.8 |
 | H12.6 | Round-trip discipline | H12 pp. 271–274 | 8.8 |
 | H13.1 | Selling immediacy | H13 pp. 278–281 | 1.1 |
@@ -699,22 +699,22 @@ The source is the book chapter unless the note cites another chapter or one of t
 | H27.4 | Negotiating hidden size | H27 pp. 547–549 | 18.2 |
 | H27.5 | Operational exposure | H27 pp. 549–551 | 18.2 |
 | H27.6 | Costs and clientele | H27 pp. 551–553 | 18.2 |
-| H28.1 | Positive feedback | H28 pp. 555–559 | 19 |
-| H28.2 | Insuring into illiquidity | H28 pp. 560–562 | 19 |
-| H28.3 | Capacity under stress | H28 pp. 562–563 | 19 |
-| H28.4 | Diagnosing a reversal | H28 pp. 564–571 | 19 |
-| H28.5 | What halts change | H28 pp. 572–575 | 19 |
-| H28.6 | Who is restricted | H28 pp. 575–578 | 19 |
-| H28.7 | Political incentives | H28 pp. 578–581 | 19 |
-| H28.8 | Preventing overvaluation | H28 pp. 581–582 | 19 |
-| H29.1 | Source and materiality | H29 pp. 584–587 | 19 |
-| H29.2 | Permitting ordinary trades | H29 pp. 587–588 | 19 |
-| H29.3 | Evidence and deterrence | H29 pp. 588–591 | 19 |
+| H28.1 | Positive feedback | H28 pp. 555–559 | 19.3 |
+| H28.2 | Insuring into illiquidity | H28 pp. 560–562 | 19.3 |
+| H28.3 | Capacity under stress | H28 pp. 562–563 | 19.3 |
+| H28.4 | Diagnosing a reversal | H28 pp. 564–571 | 19.3 |
+| H28.5 | What halts change | H28 pp. 572–575 | 19.6 |
+| H28.6 | Who is restricted | H28 pp. 575–578 | 19.6 |
+| H28.7 | Political incentives | H28 pp. 578–581 | 19.6 |
+| H28.8 | Preventing overvaluation | H28 pp. 581–582 | 19.6 |
+| H29.1 | Source and materiality | H29 pp. 584–587 | 19.2 |
+| H29.2 | Permitting ordinary trades | H29 pp. 587–588 | 19.2 |
+| H29.3 | Evidence and deterrence | H29 pp. 588–591 | 19.2 |
 | H29.4 | Costs to outsiders | H29 pp. 591–593 | 9.8 |
-| H29.5 | Pay and control | H29 pp. 593–594 | 19 |
-| H29.6 | Price discovery benefit | H29 pp. 594–595 | 19 |
-| H29.7 | Enforcement trade-off | H29 p. 595 | 19 |
-| H29.8 | Entrepreneurial incentives | H29 pp. 595–598 | 19 |
+| H29.5 | Pay and control | H29 pp. 593–594 | 19.2 |
+| H29.6 | Price discovery benefit | H29 pp. 594–595 | 19.2 |
+| H29.7 | Enforcement trade-off | H29 p. 595 | 19.2 |
+| H29.8 | Entrepreneurial incentives | H29 pp. 595–598 | 19.2 |
 | B1.1 | Clearing a batch | B1 pp. 5–8 | 2.5 |
 | B1.2 | Coordinating quotes | B1 pp. 8–11 | 1.1 |
 | B1.3 | What counts as information | B1 pp. 11–13 | 3.3 |
@@ -858,14 +858,14 @@ The source is the book chapter unless the note cites another chapter or one of t
 | B19.3 | Nonlinear price path | B19 pp. 356–357 | 8.7 |
 | B19.4 | Rate regimes | B19 pp. 358–359 | 8.7 |
 | B19.5 | Impact relaxation | B19 pp. 359–361 | 8.7 |
-| B19.6 | Reversal and cost | B19 pp. 361–362 | 19 |
+| B19.6 | Reversal and cost | B19 pp. 361–362 | 19.1 |
 | B19.7 | Model limits | B19 pp. 362–364 | 8.7 |
 | B20.1 | Fundamental price puzzles | B20 pp. 366–368 | 5.6 |
 | B20.2 | Order-driven volatility | B20 pp. 368–369 | 8.7 |
 | B20.3 | Two efficiencies | B20 pp. 369–371 | 5.6 |
 | B20.4 | Forecasting future flow | B20 pp. 371–372 | 3.5 |
-| B20.5 | Collective pricing errors | B20 pp. 372–374 | 19 |
-| B20.6 | Feedback threshold | B20 pp. 373–375 | 19 |
+| B20.5 | Collective pricing errors | B20 pp. 372–374 | 19.3 |
+| B20.6 | Feedback threshold | B20 pp. 373–375 | 19.3 |
 | B20.7 | Interpreting unpredictability | B20 pp. 375–376 | 5.6 |
 | B21.1 | Execution objective | B21 p. 402 | 20 |
 | B21.2 | Equal marginal cost | B21 pp. 387–389 | 15.3 |
@@ -876,12 +876,12 @@ The source is the book chapter unless the note cites another chapter or one of t
 | B21.7 | Queue decision | B21 pp. 397–399 | 13.2 |
 | B21.8 | Price of priority | B21 pp. 399–402 | 13.2 |
 | B22.1 | Fairness and stability | B22 pp. 406–408 | 18.1 |
-| B22.2 | Feedback amplification | B22 pp. 408–410 | 19 |
-| B22.3 | Forced-sale contagion | B22 pp. 411–412 | 19 |
+| B22.2 | Feedback amplification | B22 pp. 408–410 | 19.3 |
+| B22.3 | Forced-sale contagion | B22 pp. 411–412 | 19.3 |
 | B22.4 | Tick and priority | B22 pp. 412–414 | 18.3 |
 | B22.5 | Auctions and halts | B22 pp. 414–415 | 18.6 |
 | B22.6 | Fees and taxes | B22 pp. 415–418 | 18.4 |
-| B22.7 | Liquidation value | B22 pp. 418–419 | 19 |
+| B22.7 | Liquidation value | B22 pp. 418–419 | 19.3 |
 | BA.1 | Reconstructing the book | BA pp. 422–425 | 20 |
 | BA.2 | First-passage transforms | BA pp. 423–426 | 11.2 |
 | BA.3 | Gaussian limit | BA pp. 426–427 | 11.2 |
@@ -1139,12 +1139,12 @@ The source is the book chapter unless the note cites another chapter or one of t
 | L2.17 | Economics of expansion | L2 pp. 161–163 | 10.7 |
 | L2.18 | Who pays spreads | L2 pp. 164–166 | 10.4 |
 | L2.19 | Cost uncertainty | L2 pp. 166–169 | 10.4 |
-| L2.20 | Spain as comparison | L2 pp. 169–174 | 19 |
-| L2.21 | Separate trading horizons | L2 pp. 174–177 | 19 |
-| L2.22 | Volume feedback loop | L2 pp. 177–180 | 19 |
-| L2.23 | Fragmented stress response | L2 pp. 180–183 | 19 |
-| L2.24 | Outages expose dependence | L2 pp. 183–186 | 19 |
-| L2.25 | Coordinate trading halts | L2 pp. 187–189 | 19 |
+| L2.20 | Spain as comparison | L2 pp. 169–174 | 19.4 |
+| L2.21 | Separate trading horizons | L2 pp. 174–177 | 19.4 |
+| L2.22 | Volume feedback loop | L2 pp. 177–180 | 19.5 |
+| L2.23 | Fragmented stress response | L2 pp. 180–183 | 19.5 |
+| L2.24 | Outages expose dependence | L2 pp. 183–186 | 19.4 |
+| L2.25 | Coordinate trading halts | L2 pp. 187–189 | 19.6 |
 | L2.26 | Futures liquidity | L2 pp. 189–190 | 2.7 |
 | L2.27 | Option market structure | L2 p. 190 | 2.7 |
 | L2.28 | Dealer markets and reporting | L2 pp. 190–191 | 2.7 |
@@ -1181,9 +1181,9 @@ The source is the book chapter unless the note cites another chapter or one of t
 | LA.8 | Noise preserves initial weights | LA pp. 258–260 | 17.6 |
 | LA.9 | Trade against inference | LA pp. 260–261 | 9.4 |
 | LA.10 | Infer fair value | LA pp. 260–261 | 9.4 |
-| LA.11 | Flow consumes depth | LA pp. 261–263 | 19 |
-| LA.12 | Volume recycles pressure | LA pp. 263–265 | 19 |
-| LA.13 | Depth as trigger | LA pp. 263–266 | 19 |
+| LA.11 | Flow consumes depth | LA pp. 261–263 | 19.5 |
+| LA.12 | Volume recycles pressure | LA pp. 263–265 | 19.5 |
+| LA.13 | Depth as trigger | LA pp. 263–266 | 19.5 |
 | LA.14 | Recover latent spread | LA pp. 266–269 | 18.3 |
 | LA.15 | Estimate rounding costs | LA pp. 268–271 | 18.3 |
 | LA.16 | Re-bin after a cut | LA pp. 270–273 | 18.3 |
