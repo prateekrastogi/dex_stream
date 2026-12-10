@@ -1,0 +1,12 @@
+# Ch 1: Introduction
+
+*Printed pp. 3–10 · PDF pp. 16–23*
+
+- **Market design** sets what traders can see and which orders they can submit. To predict the effect of a rule, trace how each side changes strategy, then ask who can trade, at what cost, how informative and volatile prices become, and who earns the trading profits. (pp. 3–7)
+- **Cost of immediacy** arises because a buyer needs a seller willing to supply both the price and the quantity. Patience buys search time. A broker searches for a commission. A dealer takes the other side immediately and then bears the cost of finding an offsetting trade. (p. 5)
+- **Exposure grants options** because a standing offer lets someone else decide whether and when to accept it. Revealing size can also let others trade ahead. A supplier wants enough exposure to reach a counterparty without giving away the value of knowing its intentions. (pp. 5–7)
+- **Adverse selection** links price discovery to the spread. Traders who recognize an undervalued instrument buy it, pushing price toward value. Dealers who sold to them must buy back dearer. Dealers widen quotes to recover these losses, so uninformed customers help pay for informative prices. (pp. 5–6)
+- **Relative trading gains** sum to zero against the market average. Explaining a persistent winner requires identifying the other side and its motive. A hedger may willingly concede price to shed risk, just as an investor may pay to shift purchasing power across time. (pp. 6–8)
+- **Order flow concentration** follows from traders' ability to use each other's offers for free. Fungible units enlarge the pool of matches. A rival venue can attract traders with unmet needs, while arbitrage connects its prices to the incumbent's by buying cheap and selling dear. (pp. 6–8)
+- **Competitive entry** erodes profitable strategies as traders crowd into them. Losses induce exit, improving the opportunities left behind. With free entry and exit, alternative strategies earn the same average profit after all costs, a condition that disciplines dealers' spreads and speculators' returns. (pp. 7–8)
+- **Institutional safeguards** address distinct failures. A broker paid to arrange a trade may exert less effort than the client wants. Even a willing counterparty may lack funds to settle. Broker oversight and settlement enforcement affect whether quoted trading opportunities deliver their promised value. (p. 8)

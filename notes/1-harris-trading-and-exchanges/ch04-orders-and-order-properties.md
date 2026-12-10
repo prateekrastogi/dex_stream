@@ -1,0 +1,12 @@
+# Ch 4: Orders and Order Properties
+
+*Printed pp. 68–88 · PDF pp. 81–101*
+
+- **Instructions outlive decisions** because a broker or matching engine must act while the trader is absent. Specify instrument, side, size, acceptable terms and lifetime. If conditions change faster than a cancellation can arrive, someone can execute the stale instruction. (pp. 68–70)
+- **Immediacy has depth** as well as a price. At a firm 100 bid and 102 ask, a small market-order round trip loses $102-100=2$, or one per trade against midpoint 101. Price improvement can reduce this cost. An order larger than available depth must concede more to attract counterparties. (pp. 70–73)
+- **Limit placement** determines whether an order supplies or takes liquidity. A buy limit at or above the ask takes available offers up to its ceiling. Inside the spread it establishes a better bid. At the best bid it joins competitors, while below it better-priced buyers trade first. (pp. 73–74)
+- **Free trading option** explains the cost of earning the spread. A resting offer grants a call and a resting bid a put. More volatility or time outstanding increases the taker's choice. Prices that move away leave the maker unfilled, while prices that move through leave an adversely selected position. (pp. 75–77)
+- **Trigger direction matters** because a sell stop joins a decline, while a sell market-if-touched activates into a rise. Both release market orders whose fills can differ from the trigger. A stop-limit enforces a minimum sale price at the cost of remaining unfilled through a gap. (pp. 78–80)
+- **Delegating trade timing** lets a broker work a block piecemeal with a market-not-held order. The client accepts missed-price risk. A tick condition instead specifies the permissible price movement mechanically, letting a buyer wait for a downtick even as the eligible price follows the market. (pp. 81–82)
+- **Validity and quantity** constrain different risks. Immediate-or-cancel withdraws any unfilled remainder, while all-or-none precludes a partial fill. A closing order aligns execution with a valuation benchmark. A spread order makes both legs conditional on a single acceptable price difference. (pp. 83–84)
+- **Displayed versus available** size controls how much interest competitors see. A seller can display 10,000 of 90,000 shares yet fill a marketable buy for 60,000. The exchange refreshes the displayed slice from the 30,000 remaining, concealing supply while allowing a larger execution. (pp. 84–85)

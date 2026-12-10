@@ -1,0 +1,11 @@
+# Ch 11: Order Anticipators
+
+*Printed pp. 245–258 · PDF pp. 258–271*
+
+- **Orders as information:** A front runner learns that someone has already decided to trade. Buying the cheapest offers before a large buyer arrives lets the anticipator resell farther up the book. The buyer loses the favorable first fills. The information may come from a confidentiality breach or from observing public behavior. (pp. 245–247)
+- **Exposure versus search:** Showing a block can attract a counterparty who supplies it more cheaply than the trader could assemble it. Showing the same block to competing anticipators can amplify price impact. Disclose selectively, or ask a block dealer to commit to one negotiated price. (pp. 247–248)
+- **Matching a quote:** A buyer bidding 20.01 ahead of a large bid at 20 keeps the upside and can exit one cent lower if that bid survives. Cancellation or an intervening sale removes the protection. Time precedence plus a meaningful tick makes each queue jump cost a real price improvement. (pp. 248–250)
+- **Hidden market costs:** Stepping ahead improves one counterparty’s price but induces exposed suppliers to hide, split or withdraw orders. Anticipating informed flow can accelerate price discovery today while reducing tomorrow’s incentive to research. Anticipating uninformed demand can move prices away from value immediately. (pp. 250–251)
+- **Forecasting future orders:** Sentiment traders predict decisions still to be made, using clues such as payroll inflows or option hedgers’ exposures. They have to exit before value traders reverse the price pressure. Hard-to-measure fundamentals weaken that correction, letting even an overpriced asset keep rising as buyers follow past gains. (pp. 251–254)
+- **Forced counterparties:** A corner ties up deliverable supply while shorts must buy back contracts or deliver. A share lender can similarly recall scarce stock and force repurchase at an inflated price even when the short thesis is correct. A second means of closing protects against dependence on one seller. (pp. 254–257)
+- **Exposed stop orders:** A cluster of stops turns a small initial move into aggressive orders in the same direction. Those orders can supply the manipulator’s exit. Hiding trigger levels or trading where moving price is expensive limits the exposure. A price path alone rarely establishes intent. (pp. 256–257)

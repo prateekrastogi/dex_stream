@@ -1,0 +1,10 @@
+# Ch 12: Bluffers and Market Manipulation
+
+*Printed pp. 259–275 · PDF pp. 272–288*
+
+- **Manufactured confirmation:** A bluffer makes others infer private information from publicity, trades or both. Buying just after immaterial news produces a price rise that appears to corroborate the announcement. Momentum traders who count the move as independent evidence can supply the demand the bluffer needs to sell. (pp. 259–261)
+- **Cash after liquidation:** A price mark on unsold inventory proves little. In the successful example, 250,000 shares cost 1.625 million dollars and fetch 2.675 million, leaving 1.05 million. In the failed version, value sellers absorb the bids, buyers vanish and liquidating 400,000 shares loses 1.2 million. (pp. 260–264)
+- **Evidence of intent:** A speculator can truthfully publicize research, buy and later take profits along the same price path as a bluffer. A disappointment in value proves little. Evidence of a knowingly false claim, fictitious trading or a confederate’s testimony can distinguish deception from a mistaken forecast. (pp. 265–270)
+- **Limits to correction:** A value trader can sell into an unsupported rise but must finance the short, find borrow and withstand a possible squeeze until price converges. Uncertain value, costly research and thin trading weaken this defense. Selling an overpriced asset can be harder than buying an underpriced one. (pp. 268–269)
+- **Impact per unit:** In the dealer example, 4,000 contracts bought in large clips average 12.50 per unit and sold in smaller clips average 12.875. At 1,000 units per contract the round trip earns $4{,}000\times1{,}000\times(12.875-12.50)=1{,}500{,}000$ dollars. Net inventory is zero, yet the last price exceeds the initial price. (pp. 270–271)
+- **Round-trip discipline:** When suppliers cannot identify bluffers, Harris’s example calls for equal and opposite price changes per unit across order sizes and timings. Then round-trip impact cancels, but the initiator still pays execution costs. Even unequal impacts offer no profit if the difference cannot cover spreads and commissions. (pp. 271–274)

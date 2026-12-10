@@ -1,0 +1,10 @@
+# Ch 25: Internalization, Preferencing, and Crossing
+
+*Printed pp. 514–523 · PDF pp. 527–536*
+
+- **Three routing arrangements:** A broker internalizes by acting as dealer, preferences by routing to a chosen dealer or venue, and crosses by matching its own clients. Each can provide execution, yet the payment, spread or second commission gives the broker an interest in where the order goes. (pp. 514–516)
+- **Testing execution quality:** For a small marketable order compare speed, national best quote, displayed size and attainable improvement. For a resting limit compare its chance and time of execution elsewhere: matching the limit price after the market moves against it offers little protection. Commissions are easier to audit than these counterfactuals. (pp. 515–519)
+- **Value of retail flow:** Public quotes must cover the losses and inventory costs of the larger or better-informed orders that reach them. Executing a small uninformed order at that same spread is profitable. A dealer bidding for the flow can return its value as price improvement or pay the routing broker. (pp. 517–520)
+- **Who keeps payments:** With competitive wholesalers and retail brokers, demanding a better fill can reduce dealer payments and raise commissions by an offsetting amount. Observable fees then fall where less visible execution costs rise. Scale economies, market power and costly switching can interrupt the pass-through to customers. (pp. 517–522)
+- **Weakening displayed prices:** Matching another trader’s best quote draws flow away from the trader who improved it. A public limit then misses favorable fills but remains executable when price moves against it. Reduced fill probability and worse selection discourage aggressive quoting even if each diverted trade meets the displayed best price. (pp. 519–520)
+- **Internal crossing conflict:** Keeping a match in-house can earn both commissions and provide confidential search or unusual execution services. Restricted exposure may also hide a better counterparty or favor a repeat dealer. Forcing exposure protects competing orders but can sacrifice the service that made the cross attractive. (pp. 520–522)

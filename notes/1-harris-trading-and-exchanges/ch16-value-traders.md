@@ -1,0 +1,10 @@
+# Ch 16: Value Traders
+
+*Printed pp. 338–346 · PDF pp. 351–359*
+
+- **Price without news:** One-sided uninformed orders can exhaust a book, make dealers mistakenly infer news or force an inventory concession. Each can move price while fundamental value stands still. A value trader who recognizes the source takes the other side and waits for convergence. (pp. 338–339)
+- **Depth behind quotes:** After heavy customer selling, a dealer lowers its ask to shed stock. A value buyer lifts that ask, taking immediacy while supplying depth to the market. The chance to lay off a large inventory lets dealers offer more immediacy in the first place. (pp. 339–340)
+- **Winner’s curse:** For a common-value asset, even an unbiased estimate is likely too high conditional on outbidding every rival. Shade bids below the estimate and offers above it, especially with many rivals or noisy estimates. A uniform-price call weakens the curse because extreme bidders usually trade near the middle valuation. (pp. 340–343)
+- **Outside spread:** Value traders’ buy and sell thresholds enclose a region where neither side pays for estimation error, adverse selection and research, including research on securities never traded. Displaying those thresholds would disclose the valuation and grant timing options. Rejecting a purchase therefore need not imply a profitable short. (pp. 340–344)
+- **Waiting costs:** Dealers can reverse quickly and sometimes earn their full spread; return to fair value earns a value trader only half the outside spread. Larger, longer-financed positions may suffer new shocks before convergence. Fewer trades also bear the fixed research costs. These differences widen the outside spread. (pp. 344–345)
+- **Whose information wins:** A value trader who mistakes informed pressure for a liquidity shock buys into bad news. A news trader acting on information already in the price can lose to a value trader. The former needs an explanation for uninformed flow; the latter needs the news’s timing and dissemination history. (pp. 345–346)

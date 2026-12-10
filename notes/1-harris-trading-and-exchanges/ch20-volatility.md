@@ -1,0 +1,10 @@
+# Ch 20: Volatility
+
+*Printed pp. 410–417 · PDF pp. 423–430*
+
+- **Surprise changes value:** Anticipated supply, rates and cash flows are already in an informative price. New information changes fundamental value only relative to those expectations. Common news can shift quotes before a single trade; private news reaches prices through informed orders and dealers’ revisions. Volume alone cannot identify the source. (pp. 410–411)
+- **Exposure to shocks:** Costly storage, low inventories, slow replenishment and inelastic demand amplify commodity surprises. Leverage and uncertain growth amplify stock value revisions. A bond's predictable rise toward par is carry; only an unexpected revision contributes fundamental volatility. (pp. 412–413)
+- **Temporary price pressure:** Market buys and sells can bounce prints between ask and bid without any change in value. A large uninformed order imbalance can take longer to reverse as dealers shed inventory and value traders enter. Both the displacement and the recovery add measured volatility. (pp. 413–414)
+- **Comparable claims:** Negative serial correlation can indicate reversal of liquidity costs, provided prices refer to the same payoff. Successive spot deliveries of a perishable good need not: a shortage today and ample supply tomorrow can produce a fundamental reversal. A fixed-delivery futures series holds the claim constant. (pp. 413–414)
+- **Roll’s decomposition:** At trade $t$, price $P_t=V_t+Q_tS/2$ for random-walk value $V_t$, constant spread $S$ and independent equiprobable trade sign $Q_t$ (buy $+1$, sell $-1$). If value innovations have mean zero, variance $\sigma^2$ and no dependence on trade signs, $\operatorname{Var}(\Delta P_t)=\sigma^2+S^2/2$. (p. 415)
+- **Inferring the spread:** Adjacent price changes contain the same intermediate trade sign with opposite coefficients. Their serial covariance $\operatorname{SCov}(\Delta P_t,\Delta P_{t-1})=-S^2/4$ implies $S=2\sqrt{-\operatorname{SCov}(\Delta P_t,\Delta P_{t-1})}$. Substitute the sample covariance to estimate it. Reversal extending past one trade makes this model understate transitory volatility. (pp. 415–416)

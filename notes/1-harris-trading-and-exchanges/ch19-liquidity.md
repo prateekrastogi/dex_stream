@@ -1,0 +1,10 @@
+# Ch 19: Liquidity
+
+*Printed pp. 394–409 · PDF pp. 407–422*
+
+- **Bilateral search:** Both sides look for counterparties. Search while the expected gain from another inquiry covers its cost, allowing for the possibility that today’s best offer disappears during the search. Firm quotes reduce this cost for small trades. Brokers can locate larger latent interests whose owners avoid public display. (pp. 395–398)
+- **Three dimensions:** Specify size, time and cost together. Width measures the price concession for a chosen size, depth the size available at a chosen concession, and immediacy the wait. A larger order generally needs a worse price for the same speed or more time at the same price. (pp. 398–399)
+- **Who supplies liquidity:** A trader responding to another’s need supplies liquidity even if the response is a market order. A precommitted trader posts close to the market to reduce the cost of a desired trade. These limits can undercut dealers, though missed fills or stale prices make posting costly. (pp. 400–404)
+- **Dealer specialization:** Market makers offer small anonymous traders immediacy by turning inventories quickly. Block dealers offer selected customers depth by screening their motives and financing the time needed to distribute size. More capital permits a larger commitment but cannot make a dealer welcome a likely informed counterparty. (pp. 401–402)
+- **Resiliency through valuation:** A one-sided rush can move quotes away from an unchanged fundamental value. Value traders verify the cause and absorb large dealer inventories at an outside price. Their willingness to wait for convergence restores prices and increases how much inventory dealers can initially accept. (pp. 402–404)
+- **Depth across markets:** A block seller clears at 37 despite a 40 bid for small size. An arbitrageur buys stock at 37.30 from the overloaded specialist and offsets it with long puts and short calls. Taking immediacy in stock transmits options-market depth back to the seller. (pp. 405–408)

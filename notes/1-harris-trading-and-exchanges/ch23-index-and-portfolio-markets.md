@@ -1,0 +1,10 @@
+# Ch 23: Index and Portfolio Markets
+
+*Printed pp. 484–493 · PDF pp. 497–506*
+
+- **Separating common risk:** An index lets investors hold broad exposure without choosing individual winners. A speculator can trade the market factor directly or hedge it out of a stock-specific position. Common news may reach the index market before it appears in the prices of infrequently traded constituents. (pp. 484–485)
+- **Weights imply holdings:** A price-weighted index divides the sum of prices by a divisor and is tracked with equal share counts. A capitalization-weighted index sums market values and is tracked by holding the same fraction of each issue. Splits require divisor adjustment in the former; substitutions can require it in both. (pp. 485–486)
+- **Tracking costs:** Reinvest dividends to track total return. Price changes move capitalization weights automatically, but index changes force synchronized trades. In the 1996–2001 Russell reconstitutions, additions beat deletions by 15% in June and lagged by 5% in July. Delayed execution can save impact while increasing tracking error. (pp. 486–487)
+- **Arithmetic of indexing:** Investors collectively earn the value-weighted market return before costs. Fees and transactions then reduce what can be shared. A low-turnover indexed holding minimizes that drag for an investor without a selection edge; comparison with the published total-return benchmark exposes replication costs. (pp. 488–489)
+- **Why baskets trade cheaply:** One index trade replaces many settlements and concentrates opposing flow. A private signal on one company rarely predicts the whole basket, reducing adverse selection. A package dealer can quote a concession to closing value using portfolio characteristics before learning the names, and may cross components with other clients. (pp. 489–491)
+- **Choosing the vehicle:** Open-end funds transact with investors at closing net asset value and must handle net cash flows. ETFs trade intraday, with large participants creating or redeeming units against baskets in kind. Futures economize on initial capital but incur roll costs; options provide contingent index exposure. (pp. 491–492)

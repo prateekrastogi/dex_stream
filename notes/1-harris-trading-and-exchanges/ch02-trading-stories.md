@@ -1,0 +1,12 @@
+# Ch 2: Trading Stories
+
+*Printed pp. 11–30 · PDF pp. 24–43*
+
+- **Retail order routing** trades certainty for price protection. With AT&T offered at 19.85, a day bid for 200 at 19.80 waits until a seller reaches it. A Nasdaq market seller instead gets the best bid immediately in the example, even from a dealer paying the broker for the order. (pp. 11–15)
+- **Working liquid size** means allocating urgency across venues. A patient 400,000-share Exxon buyer tries a confidential midpoint cross, receives only 48,000, negotiates a 200,000-share block and works the balance on the floor. Rising index futures prompt the broker to lift offers before arbitrageurs buy. (pp. 16–19)
+- **Pricing illiquid size** requires a fresh quote. A 10,000-share sale is ten normal days of USLM volume against a displayed bid for 500. Requesting prices on both sides conceals the seller's direction. After checking for news, the dealer negotiates 4.75 for the block. (pp. 19–20)
+- **Placing a block** starts with likely holders. Discreet calls limit leakage, and a tax motive reassures buyers that the seller lacks bad news. On the floor, 30,000 public bids take priority in the 900,000-share cross. The broker commits its own capital for the final 15,000. (pp. 21–22)
+- **Hedging physical inventory** takes $150\times3{,}300/5{,}000=99$ short contracts for 150 carloads of 3,300 bushels each and 5,000 bushels per contract. Fifty come with the physical exchange and 49 sell in the pit. A six-cent rise costs 29,700 dollars in variation margin even as the beans appreciate. (pp. 23–26)
+- **Stale option bid** explains why an apparent saving can be costly. Twenty puts hedge 2,000 shares. The customer bids 4.40 inside the old 4.50 ask. While the order travels, the stock rises, dealers sell him the puts, and a new buyer can pay 4.30. (pp. 26–27)
+- **Negotiating bond yield** makes a thinly traded corporate bond comparable to a liquid Treasury. The insurer locates dealer inventory and bargains over the yield difference. Matched settlement instructions exchange payment for book-entry delivery, limiting the risk of paying without receiving the securities. (pp. 28–29)
+- **Currency dealer markup** pays the bank for sourcing pounds. It sells five million pounds at 1.4477 dollars per pound against an interdealer offer of 1.4475, covers most of the sale immediately and delivers the balance from inventory. The two-point markup is worth 1,000 dollars at that offer. (pp. 29–30)
