@@ -22,7 +22,7 @@ For Lehalle and Laruelle, entries use the most detailed numbered level in the co
 | H2.5 | A Very Large Block Stock Trade | 20–22 | 16 |
 | H2.6 | Some Cash Commodity and Associated Futures Market Trades | 22–26 | 3.2 |
 | H2.7 | An Options Market Trade | 26–27 | 1.4 |
-| H2.8 | A Bond Market Trade | 28–29 | 4 |
+| H2.8 | A Bond Market Trade | 28–29 | 4.2 |
 | H2.9 | A Foreign Exchange Trade | 29–30 | 1.2 |
 | H3.1 | Who Are the Players? | 32–34 | 2.8 |
 | H3.2 | Trade Facilitators | 34–38 | 2.8 |
@@ -57,11 +57,11 @@ For Lehalle and Laruelle, entries use the most detailed numbered level in the co
 | H8.1 | Utilitarian Traders | 178–194 | 3.1 |
 | H8.2 | Profit-Motivated Traders | 194–197 | 3.1 |
 | H8.3 | Futile Traders | 197–198 | 3.1 |
-| H9.1 | Welfare Economics | 203–205 | 4 |
+| H9.1 | Welfare Economics | 203–205 | 4.7 |
 | H9.2 | Private Benefits of Trading | 205–206 | 3.6 |
-| H9.3 | Public Benefits of Trading | 206 | 4 |
+| H9.3 | Public Benefits of Trading | 206 | 4.7 |
 | H9.4 | Public Benefits from Informative Prices | 206–214 | 3.6 |
-| H9.5 | Public Benefits of Liquid Markets | 214–216 | 4 |
+| H9.5 | Public Benefits of Liquid Markets | 214–216 | 4.7 |
 | H9.6 | Some Objectives for Evaluating Markets | 216–217 | 18 |
 | H10.1 | Fundamental Values | 222–223 | 3.3 |
 | H10.2 | Informed Traders | 223–224 | 3.3 |
@@ -76,17 +76,17 @@ For Lehalle and Laruelle, entries use the most detailed numbered level in the co
 | H12.1 | A Long-Side Bluff | 259–265 | 19 |
 | H12.2 | The Fundamentals of Bluffing | 265–270 | 19 |
 | H12.3 | Bluffers Discipline Liquidity Providers | 270–273 | 8 |
-| H13.1 | Who Are Dealers? | 279–280 | 4 |
-| H13.2 | Dealer Quotations | 280–281 | 4 |
-| H13.3 | Trading with Dealers | 281–282 | 4 |
+| H13.1 | Who Are Dealers? | 279–280 | 4.4 |
+| H13.2 | Dealer Quotations | 280–281 | 4.4 |
+| H13.3 | Trading with Dealers | 281–282 | 4.4 |
 | H13.4 | Attracting Order Flow | 282–283 | 10 |
 | H13.5 | Dealer Quotation Decisions | 283 | 12 |
 | H13.6 | Dealer Inventories | 283–285 | 12 |
 | H13.7 | Inventory Risk | 285–287 | 12 |
 | H13.8 | Dealer Responses to Adverse Selection | 287–291 | 14 |
 | H13.9 | Pricing Mistakes Dealers Make, and How They Avoid Them | 291–292 | 14 |
-| H13.10 | Well-Informed and Poorly Informed Dealers | 292–294 | 4 |
-| H13.11 | Dealers and Value Traders | 294 | 4 |
+| H13.10 | Well-Informed and Poorly Informed Dealers | 292–294 | 4.4 |
+| H13.11 | Dealers and Value Traders | 294 | 4.5 |
 | H13.12 | Dealers and Bluffers | 294 | 19 |
 | H14.1 | Dealer Bid/Ask Spreads | 297–298 | 9 |
 | H14.2 | Spread Components | 298–303 | 9 |
@@ -101,7 +101,7 @@ For Lehalle and Laruelle, entries use the most detailed numbered level in the co
 | H15.4 | The Upstairs Market | 328–332 | 16 |
 | H15.5 | A Telling Statistic | 332–333 | 16 |
 | H15.6 | The Relation Between Block Markets and Regular Markets | 333–335 | 18 |
-| H16.1 | Value Traders Supply Liquidity | 338–340 | 4 |
+| H16.1 | Value Traders Supply Liquidity | 338–340 | 4.5 |
 | H16.2 | The Outside Spread and Its Determinants | 340–344 | 9 |
 | H16.3 | Outside Versus Dealer Spreads | 344–345 | 9 |
 | H16.4 | Value Traders and News Traders | 345 | 3.3 |
@@ -111,7 +111,7 @@ For Lehalle and Laruelle, entries use the most detailed numbered level in the co
 | H17.4 | Arbitrage Risks | 363–373 | 14 |
 | H17.5 | The Causes of Arbitrage Opportunities | 373–375 | 14 |
 | H17.6 | Quantity Characterizations of Arbitrage | 375–376 | 14 |
-| H17.7 | Arbitrageurs, Dealers, and Brokers | 376–377 | 4 |
+| H17.7 | Arbitrageurs, Dealers, and Brokers | 376–377 | 4.5 |
 | H17.8 | Competition Among Arbitrageurs and Equilibrium Arbitrage Spreads | 377–378 | 10 |
 | H18.1 | Market Versus Limit Orders | 381–382 | 13 |
 | H18.2 | The Order Exposure Decision | 382–383 | 15 |
@@ -119,10 +119,10 @@ For Lehalle and Laruelle, entries use the most detailed numbered level in the co
 | H18.4 | The Costs of Exposure | 384–386 | 15 |
 | H18.5 | Defensive Strategies | 386–389 | 15 |
 | H18.6 | How Markets Help Traders Control Exposure Costs | 389 | 18 |
-| H19.1 | The Search for Liquidity | 395–398 | 4 |
-| H19.2 | Liquidity Dimensions | 398–400 | 4 |
-| H19.3 | The Who, How, and Why of Liquidity | 400–405 | 4 |
-| H19.4 | An Illustrative Example | 405–408 | 4 |
+| H19.1 | The Search for Liquidity | 395–398 | 4.1 |
+| H19.2 | Liquidity Dimensions | 398–400 | 4.3 |
+| H19.3 | The Who, How, and Why of Liquidity | 400–405 | 4.4 |
+| H19.4 | An Illustrative Example | 405–408 | 4.5 |
 | H20.1 | Fundamental Volatility | 411–413 | 5 |
 | H20.2 | Transitory Volatility | 413–414 | 5 |
 | H20.3 | Measuring Volatility and Its Components | 414–416 | 5 |
@@ -146,9 +146,9 @@ For Lehalle and Laruelle, entries use the most detailed numbered level in the co
 | H23.3 | The Argument for Indexation | 487–489 | 20 |
 | H23.4 | Liquidity and Price Formation in Index Markets | 489–491 | 16 |
 | H23.5 | Index Products | 491–492 | 16 |
-| H24.1 | Overview | 495–496 | 4 |
+| H24.1 | Overview | 495–496 | 4.4 |
 | H24.2 | Specialists as Dealers | 496–500 | 18 |
-| H24.3 | Specialists as Brokers | 500–501 | 4 |
+| H24.3 | Specialists as Brokers | 500–501 | 4.4 |
 | H24.4 | Specialists as Auctioneers and Exchange Officials | 501 | 18 |
 | H24.5 | Specialist Privileges | 501–509 | 18 |
 | H24.6 | Who Assigns Specialists? | 509–510 | 18 |
@@ -180,7 +180,7 @@ For Lehalle and Laruelle, entries use the most detailed numbered level in the co
 | B1.1 | The Rules of Trading | 6–10 | 2.4, 2.5 |
 | B1.2 | The Ecology of Financial Markets | 10–14 | 3.3 |
 | B1.3 | The Risks of Market-Making | 14–17 | 1.3 |
-| B1.4 | The Liquidity Game | 18–20 | 4 |
+| B1.4 | The Liquidity Game | 18–20 | 4.6 |
 | B2.1 | The Random Walk Model | 23–28 | 5 |
 | B2.2 | Jumps and Intermittency in Financial Markets | 28–33 | 5 |
 | B2.3 | Why Do Prices Move? | 33–36 | 5 |
@@ -262,7 +262,7 @@ For Lehalle and Laruelle, entries use the most detailed numbered level in the co
 | B17.2 | Inventory Control for Small-Tick Stocks | 323–327 | 12 |
 | B17.3 | Large-Tick Stocks | 327–329 | 10 |
 | B17.4 | Conclusion | 329–331 | 10 |
-| B18.1 | More than Meets the Eye | 337–338 | 4 |
+| B18.1 | More than Meets the Eye | 337–338 | 4.6 |
 | B18.2 | A Dynamic Theory for Supply and Demand Curves | 338–343 | 8 |
 | B18.3 | Infrequent Auctions | 343–345 | 8 |
 | B18.4 | Frequent Auctions | 345–348 | 8 |
@@ -426,7 +426,7 @@ For Lehalle and Laruelle, entries use the most detailed numbered level in the co
 | L2.1.1 | Inventory-driven investors need fixing auctions | 119–129 | 18 |
 | L2.1.2 | Timing is money: Investors’ optimal trading rate | 129–139 | 15 |
 | L2.1.3 | Fragmentation and the evolution of intraday volume patterns | 139–143 | 17 |
-| L2.2 | The Four Main Liquidity Variables: Traded Volumes, Bid–Ask Spread, Volatility and Quoted Quantities | 143–148 | 4 |
+| L2.2 | The Four Main Liquidity Variables: Traded Volumes, Bid–Ask Spread, Volatility and Quoted Quantities | 143–148 | 4.3 |
 | L2.3 | Does More Liquidity Guarantee a Better Market Share? A Little Story About the European Bid–Ask Spread (section introduction) | 148–150 | 18 |
 | L2.3.1 | The bid–ask spread and volatility move accordingly | 150–153 | 9 |
 | L2.3.2 | Bid–ask spread and market share are deeply linked | 153–156 | 17 |
@@ -513,13 +513,13 @@ The source is the book chapter unless the note cites another chapter or one of t
 | H2.4 | Placing a block | H2 pp. 21–22 | 16 |
 | H2.5 | Hedging physical inventory | H2 pp. 23–26 | 3.2 |
 | H2.6 | Stale option bid | H2 pp. 26–27 | 1.4 |
-| H2.7 | Negotiating bond yield | H2 pp. 28–29 | 4 |
+| H2.7 | Negotiating bond yield | H2 pp. 28–29 | 4.2 |
 | H2.8 | Currency dealer markup | H2 pp. 29–30 | 1.2 |
 | H3.1 | Exchange services | H3 pp. 32–37 | 2.8 |
 | H3.2 | Matching and settlement | H3 pp. 34–38 | 2.8 |
 | H3.3 | Mutual guarantees | H3 pp. 36–42 | 2.8 |
 | H3.4 | Rights being traded | H3 pp. 38–43 | 2.1 |
-| H3.5 | Liquidity needs concentration | H3 pp. 39–58 | 4 |
+| H3.5 | Liquidity needs concentration | H3 pp. 39–58 | 4.1 |
 | H3.6 | Competing trading venues | H3 pp. 48–54 | 17 |
 | H3.7 | Volume depends on intermediation | H3 pp. 48–57 | 20 |
 | H3.8 | Regulatory incentives | H3 pp. 59–66 | 18 |
@@ -534,7 +534,7 @@ The source is the book chapter unless the note cites another chapter or one of t
 | H5.1 | Timing concentrates liquidity | H5 pp. 89–92 | 2.4 |
 | H5.2 | Dealer execution | H5 pp. 92–93 | 2.4 |
 | H5.3 | Order-driven execution | H5 pp. 94–95 | 2.4 |
-| H5.4 | Brokered search | H5 pp. 95–96 | 4 |
+| H5.4 | Brokered search | H5 pp. 95–96 | 4.1 |
 | H5.5 | Transparency redistributes information | H5 pp. 97–102 | 2.6 |
 | H5.6 | Routing changes competition | H5 pp. 102–105 | 17 |
 | H5.7 | Presentation determines commitment | H5 pp. 106–108 | 2.6 |
@@ -561,15 +561,15 @@ The source is the book chapter unless the note cites another chapter or one of t
 | H8.4 | Sizing imperfect hedges | H8 pp. 185–187 | 14 |
 | H8.5 | Benefits beyond returns | H8 pp. 189–193 | 3.1 |
 | H8.6 | Speculative information | H8 pp. 194–195 | 3.1 |
-| H8.7 | Selling immediacy | H8 pp. 195–197 | 4 |
+| H8.7 | Selling immediacy | H8 pp. 195–197 | 4.2 |
 | H8.8 | Mistaking activity for skill | H8 pp. 197–200 | 3.1 |
-| H9.1 | Whose welfare counts | H9 pp. 203–206 | 4 |
+| H9.1 | Whose welfare counts | H9 pp. 203–206 | 4.7 |
 | H9.2 | Decentralized project selection | H9 pp. 206–209 | 3.6 |
 | H9.3 | Pricing new capital | H9 pp. 210–211 | 3.6 |
 | H9.4 | Disciplining incumbent managers | H9 pp. 211–212 | 3.6 |
-| H9.5 | Limits of prices | H9 pp. 209–213 | 4 |
-| H9.6 | Gains from liquidity | H9 pp. 214–215 | 4 |
-| H9.7 | Financing price discovery | H9 pp. 215–216 | 4 |
+| H9.5 | Limits of prices | H9 pp. 209–213 | 4.7 |
+| H9.6 | Gains from liquidity | H9 pp. 214–215 | 4.7 |
+| H9.7 | Financing price discovery | H9 pp. 215–216 | 4.7 |
 | H9.8 | Policy trade-offs | H9 pp. 216–218 | 18 |
 | H10.1 | Fundamental value | H10 pp. 222–226 | 3.3, 3.4 |
 | H10.2 | Aggregating signals | H10 p. 225 | 3.4 |
@@ -599,7 +599,7 @@ The source is the book chapter unless the note cites another chapter or one of t
 | H13.5 | Pricing the next fill | H13 pp. 287–291 | 14 |
 | H13.6 | Choosing counterparties | H13 pp. 290–291 | 14 |
 | H13.7 | Cost of misclassification | H13 pp. 291–292 | 14 |
-| H13.8 | Immediacy versus depth | H13 pp. 293–295 | 4 |
+| H13.8 | Immediacy versus depth | H13 pp. 293–295 | 4.5 |
 | H14.1 | Competitive spread | H14 pp. 297–300 | 9 |
 | H14.2 | Two price effects | H14 pp. 299–303 | 9 |
 | H14.3 | Paying for selection | H14 pp. 303–304 | 9 |
@@ -608,7 +608,7 @@ The source is the book chapter unless the note cites another chapter or one of t
 | H14.6 | Why activity matters | H14 pp. 312–317 | 9 |
 | H14.7 | Information and financing | H14 pp. 314–317 | 9 |
 | H14.8 | Glosten–Milgrom quotes | H14 pp. 320–321 | 9 |
-| H15.1 | Latent trading interest | H15 pp. 322–324 | 4 |
+| H15.1 | Latent trading interest | H15 pp. 322–324 | 4.2 |
 | H15.2 | Cost of exposure | H15 pp. 324–325 | 15 |
 | H15.3 | Credible full size | H15 pp. 325–328 | 16 |
 | H15.4 | Auditing the motive | H15 pp. 326–332 | 16 |
@@ -616,8 +616,8 @@ The source is the book chapter unless the note cites another chapter or one of t
 | H15.6 | Why sellers initiate | H15 pp. 332–333 | 16 |
 | H15.7 | Protecting standing orders | H15 pp. 333–334 | 18 |
 | H15.8 | Futures block transfers | H15 pp. 334–335 | 16 |
-| H16.1 | Price without news | H16 pp. 338–339 | 4 |
-| H16.2 | Depth behind quotes | H16 pp. 339–340 | 4 |
+| H16.1 | Price without news | H16 pp. 338–339 | 4.5 |
+| H16.2 | Depth behind quotes | H16 pp. 339–340 | 4.5 |
 | H16.3 | Winner’s curse | H16 pp. 340–343 | 9 |
 | H16.4 | Outside spread | H16 pp. 340–344 | 9 |
 | H16.5 | Waiting costs | H16 pp. 344–345 | 9 |
@@ -629,20 +629,20 @@ The source is the book chapter unless the note cites another chapter or one of t
 | H17.5 | Executing the legs | H17 pp. 364–368 | 14 |
 | H17.6 | Staying power | H17 pp. 368–374 | 14 |
 | H17.7 | Diagnosing the gap | H17 pp. 373–375 | 14 |
-| H17.8 | Price of intermediation | H17 pp. 375–378 | 4 |
+| H17.8 | Price of intermediation | H17 pp. 375–378 | 4.5 |
 | H18.1 | Price versus completion | H18 pp. 380–382 | 13 |
-| H18.2 | Side-specific liquidity | H18 p. 382 | 4 |
+| H18.2 | Side-specific liquidity | H18 p. 382 | 4.4 |
 | H18.3 | Who initiates search | H18 pp. 382–384 | 15 |
 | H18.4 | What exposure reveals | H18 pp. 384–386 | 15 |
 | H18.5 | Choosing the audience | H18 pp. 386–387 | 15 |
 | H18.6 | Risks of deception | H18 pp. 387–389 | 15 |
 | H18.7 | Rules for exposure | H18 pp. 389–391 | 18 |
-| H19.1 | Bilateral search | H19 pp. 395–398 | 4 |
-| H19.2 | Three dimensions | H19 pp. 398–399 | 4 |
-| H19.3 | Who supplies liquidity | H19 pp. 400–404 | 4 |
-| H19.4 | Dealer specialization | H19 pp. 401–402 | 4 |
-| H19.5 | Resiliency through valuation | H19 pp. 402–404 | 4 |
-| H19.6 | Depth across markets | H19 pp. 405–408 | 4 |
+| H19.1 | Bilateral search | H19 pp. 395–398 | 4.1 |
+| H19.2 | Three dimensions | H19 pp. 398–399 | 4.3 |
+| H19.3 | Who supplies liquidity | H19 pp. 400–404 | 4.4 |
+| H19.4 | Dealer specialization | H19 pp. 401–402 | 4.4 |
+| H19.5 | Resiliency through valuation | H19 pp. 402–404 | 4.5 |
+| H19.6 | Depth across markets | H19 pp. 405–408 | 4.5 |
 | H20.1 | Surprise changes value | H20 pp. 410–411 | 5 |
 | H20.2 | Exposure to shocks | H20 pp. 412–413 | 5 |
 | H20.3 | Temporary price pressure | H20 pp. 413–414 | 5 |
@@ -671,7 +671,7 @@ The source is the book chapter unless the note cites another chapter or one of t
 | H23.4 | Arithmetic of indexing | H23 pp. 488–489 | 20 |
 | H23.5 | Why baskets trade cheaply | H23 pp. 489–491 | 16 |
 | H23.6 | Choosing the vehicle | H23 pp. 491–492 | 16 |
-| H24.1 | Designated intermediary | H24 pp. 494–501 | 4 |
+| H24.1 | Designated intermediary | H24 pp. 494–501 | 4.4 |
 | H24.2 | Affirmative obligation | H24 pp. 497–498 | 18 |
 | H24.3 | Negative obligation | H24 pp. 498–500 | 18 |
 | H24.4 | Selective participation | H24 pp. 501–505 | 18 |
@@ -721,7 +721,7 @@ The source is the book chapter unless the note cites another chapter or one of t
 | B1.4 | The risk in fills | B1 pp. 13–16 | 1.3 |
 | B1.5 | Impact-adjusted revenue | B1 p. 16 | 1.3 |
 | B1.6 | Rare adverse jumps | B1 pp. 16–17 | 9 |
-| B1.7 | Latent versus revealed | B1 pp. 18–19 | 4 |
+| B1.7 | Latent versus revealed | B1 pp. 18–19 | 4.6 |
 | B2.1 | Diffusion benchmark | B2 pp. 22–24 | 5 |
 | B2.2 | Volatility signature | B2 pp. 24–26 | 5 |
 | B2.3 | Microstructure noise | B2 pp. 26–28 | 5 |
@@ -730,14 +730,14 @@ The source is the book chapter unless the note cites another chapter or one of t
 | B2.6 | Trading clock | B2 pp. 32–33 | 5 |
 | B2.7 | News and efficiency | B2 pp. 34–36 | 5 |
 | B3.1 | Resting and crossing | B3 pp. 44–46 | 2.3 |
-| B3.2 | Price of immediacy | B3 pp. 43–46 | 4 |
+| B3.2 | Price of immediacy | B3 pp. 43–46 | 4.3 |
 | B3.3 | Best quote geometry | B3 pp. 46–49 | 2.3 |
 | B3.4 | Relative depth | B3 pp. 50–51 | 6 |
 | B3.5 | Quote changes | B3 pp. 51–54 | 2.3 |
 | B3.6 | Queue incentives | B3 p. 54 | 18 |
 | B3.7 | Conditional execution | B3 pp. 54–55 | 2.2 |
 | B3.8 | Call auctions | B3 pp. 55–56 | 2.4 |
-| B4.1 | Visible liquidity | B4 pp. 58–60 | 4 |
+| B4.1 | Visible liquidity | B4 pp. 58–60 | 4.3 |
 | B4.2 | Intraday seasonality | B4 pp. 59–62 | 6 |
 | B4.3 | Spread floor | B4 pp. 62–70 | 6 |
 | B4.4 | Pretrade selection | B4 pp. 63–68 | 13 |
@@ -791,7 +791,7 @@ The source is the book chapter unless the note cites another chapter or one of t
 | B10.4 | Forecasting signs | B10 pp. 193–194 | 7 |
 | B10.5 | Metaorder splitting | B10 pp. 195–197 | 7 |
 | B10.6 | Splitting versus herding | B10 pp. 197–198 | 7 |
-| B10.7 | Latent liquidity | B10 pp. 199–200 | 4 |
+| B10.7 | Latent liquidity | B10 pp. 199–200 | 4.6 |
 | B10.8 | Execution benchmarks | B10 pp. 200–202 | 15 |
 | B11.1 | Counterfactual impact | B11 pp. 208–213 | 8 |
 | B11.2 | Signed response | B11 pp. 213–216 | 8 |
@@ -845,7 +845,7 @@ The source is the book chapter unless the note cites another chapter or one of t
 | B17.5 | Competitive spread | B17 pp. 325–327 | 10 |
 | B17.6 | Queue priority | B17 pp. 327–329 | 13 |
 | B17.7 | Rebates and rank | B17 pp. 328–330 | 10 |
-| B18.1 | Latent intentions | B18 pp. 337–338 | 4 |
+| B18.1 | Latent intentions | B18 pp. 337–338 | 4.6 |
 | B18.2 | Auction clearing | B18 pp. 338–341 | 8 |
 | B18.3 | Evolving intentions | B18 pp. 340–343 | 8 |
 | B18.4 | Infrequent clearing | B18 pp. 343–345 | 8 |
@@ -996,7 +996,7 @@ The source is the book chapter unless the note cites another chapter or one of t
 | G2.3 | Walking displayed depth | G2 pp. 22–24 | 2.3 |
 | G2.4 | Paying for priority | G2 pp. 25–28 | 18 |
 | G2.5 | Hiding trading interest | G2 pp. 28–30 | 17 |
-| G2.6 | Intermediating scarce trades | G2 pp. 30–32 | 4 |
+| G2.6 | Intermediating scarce trades | G2 pp. 30–32 | 4.2 |
 | G2.7 | Requesting firm quotes | G2 pp. 32–35 | 2.7 |
 | G3.1 | Scheduling costly trades | G3 pp. 39–43 | 15 |
 | G3.2 | Excluding dynamic arbitrage | G3 pp. 44–46 | 8 |
@@ -1092,7 +1092,7 @@ The source is the book chapter unless the note cites another chapter or one of t
 | L0.5 | Investor-specific execution | L0 pp. 17–21 | 20 |
 | L0.6 | Latency changes liquidity | L0 pp. 21–25 | 13 |
 | L0.7 | Overlapping market roles | L0 pp. 25–27 | 18 |
-| L0.8 | Resilience requires capacity | L0 pp. 27–31 | 4 |
+| L0.8 | Resilience requires capacity | L0 pp. 27–31 | 4.6 |
 | L1.1 | Choose the denominator | L1 pp. 33–39 | 17 |
 | L1.2 | Competing execution policies | L1 pp. 41–45 | 17 |
 | L1.3 | Information in prints | L1 pp. 44–47 | 17 |
@@ -1127,10 +1127,10 @@ The source is the book chapter unless the note cites another chapter or one of t
 | L2.5 | Condition on news | L2 pp. 133–138 | 15 |
 | L2.6 | Separate expiry days | L2 pp. 137–143 | 15 |
 | L2.7 | Venue access is timed | L2 pp. 139–142 | 17 |
-| L2.8 | Distinguish stock and flow | L2 pp. 143–144 | 4 |
+| L2.8 | Distinguish stock and flow | L2 pp. 143–144 | 4.3 |
 | L2.9 | Risk per trade | L2 pp. 144–145 | 9 |
 | L2.10 | Define the sample | L2 pp. 146–147 | 20 |
-| L2.11 | Daily liquidity cycle | L2 pp. 146–148 | 4 |
+| L2.11 | Daily liquidity cycle | L2 pp. 146–148 | 4.3 |
 | L2.12 | Two-sided venue | L2 pp. 148–151 | 18 |
 | L2.13 | Compare like conditions | L2 pp. 150–154 | 9 |
 | L2.14 | Quotes attract routing | L2 pp. 153–156 | 17 |
