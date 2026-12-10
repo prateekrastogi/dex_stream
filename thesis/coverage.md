@@ -287,11 +287,11 @@ For Lehalle and Laruelle, entries use the most detailed numbered level in the co
 | B22.2 | A Short Review of Micro-Regulatory Tools | 412–418 | 18 |
 | B22.3 | Conclusion: In Prices We Trust? | 418–419 | 19 |
 | BA.1 | Description of the NASDAQ Data | 422–423 | 20 |
-| BA.2 | Laplace Transforms and CLT | 423–428 | 11 |
+| BA.2 | Laplace Transforms and CLT | 423–428 | 11.2 |
 | BA.3 | A Propagator Model with Volume Fluctuations | 428–430 | 8.4 |
 | BA.4 | TIM and HDIM | 430–431 | 8.5 |
 | BA.5 | An Alternative Market-Making Strategy | 432–434 | 10.2 |
-| BA.6 | Acronyms, Conventions and Symbols | 434–440 | 11 |
+| BA.6 | Acronyms, Conventions and Symbols | 434–440 | 11.2 |
 | C1.1 | Electronic markets and how they function | 17–19 | 2.1 |
 | C1.2 | Classifying Market Participants | 19–21 | 3.1 |
 | C1.3 | Trading in Electronic Markets | 21–24 | 2.2 |
@@ -311,12 +311,12 @@ For Lehalle and Laruelle, entries use the most detailed numbered level in the co
 | C4.3 | Trading and Market Quality | 74–93 | 20 |
 | C4.4 | Messages and Cancellation Activity | 93–97 | 13 |
 | C4.5 | Hidden Orders | 97–98 | 17 |
-| C5.1 | Introduction | 101 | 11 |
-| C5.2 | Examples of Control Problems in Finance | 101–104 | 11 |
-| C5.3 | Control for Diffusion Processes | 104–113 | 11 |
-| C5.4 | Control for Counting Processes | 113–121 | 11 |
-| C5.5 | Optimal Stopping | 121–127 | 11 |
-| C5.6 | Combined Stopping and Control | 127–129 | 11 |
+| C5.1 | Introduction | 101 | 11.4 |
+| C5.2 | Examples of Control Problems in Finance | 101–104 | 11.4 |
+| C5.3 | Control for Diffusion Processes | 104–113 | 11.4 |
+| C5.4 | Control for Counting Processes | 113–121 | 11.5 |
+| C5.5 | Optimal Stopping | 121–127 | 11.5 |
+| C5.6 | Combined Stopping and Control | 127–129 | 11.5 |
 | C6.1 | Introduction | 132–133 | 15 |
 | C6.2 | The Model | 133–136 | 15 |
 | C6.3 | Liquidation without Penalties only Temporary Impact | 136–138 | 15 |
@@ -356,10 +356,10 @@ For Lehalle and Laruelle, entries use the most detailed numbered level in the co
 | C12.3 | Daily Features | 287–289 | 7.7 |
 | C12.4 | Optimal Liquidation | 289–294 | 14 |
 | C12.6 | Exercises | 295 | 14 |
-| CA.1 | Diffusion Processes | 296–299 | 11 |
-| CA.2 | Jump Processes | 299–302 | 11 |
-| CA.3 | Doubly Stochastic Poisson Processes | 302–305 | 11 |
-| CA.4 | Feynman–Kac and PDEs | 305–307 | 11 |
+| CA.1 | Diffusion Processes | 296–299 | 11.3 |
+| CA.2 | Jump Processes | 299–302 | 11.3 |
+| CA.3 | Doubly Stochastic Poisson Processes | 302–305 | 11.3 |
+| CA.4 | Feynman–Kac and PDEs | 305–307 | 11.3 |
 | G1.1 | A brief history of Quantitative Finance | 3–9 | 16 |
 | G1.2 | Optimal execution and market making in the extended market microstructure literature | 10–13 | 1.6 |
 | G2.1 | Introduction | 15–17 | 2.1 |
@@ -376,8 +376,8 @@ For Lehalle and Laruelle, entries use the most detailed numbered level in the co
 | G5.1 | A more complex price dynamics | 91–94 | 15 |
 | G5.2 | Adding participation constraints | 94–98 | 15 |
 | G5.3 | Portfolio liquidation | 98–104 | 15 |
-| G6.1 | The case of single-stock portfolios | 107–113 | 11 |
-| G6.2 | The case of multi-asset portfolios | 113–119 | 11 |
+| G6.1 | The case of single-stock portfolios | 107–113 | 11.7 |
+| G6.2 | The case of multi-asset portfolios | 113–119 | 11.7 |
 | G7.1 | Overview of the literature | 121–126 | 15 |
 | G7.2 | Optimal execution models in practice | 127–137 | 13 |
 | G7A | Appendix to Chapter 7: Market impact estimation | 138–144 | 8.2, 8.3 |
@@ -402,11 +402,11 @@ For Lehalle and Laruelle, entries use the most detailed numbered level in the co
 | G11.3 | Generalization of the Avellaneda-Stoikov model | 230–236 | 14 |
 | G11.4 | Market making on stock markets | 237–240 | 13 |
 | G11.5 | Conclusion | 241–242 | 12 |
-| GA.1 | The expected utility theory | 245 | 11 |
-| GA.2 | Utility functions and risk aversion | 246 | 11 |
-| GA.3 | Certainty equivalent and indifference pricing | 247–250 | 11 |
-| GB.1 | Basic notions of convex analysis | 251–256 | 11 |
-| GB.2 | Calculus of variations | 257–264 | 11 |
+| GA.1 | The expected utility theory | 245 | unreadable; see 11.1 (WUT) |
+| GA.2 | Utility functions and risk aversion | 246 | unreadable; see 11.1 (WAR) |
+| GA.3 | Certainty equivalent and indifference pricing | 247–250 | unreadable; see 11.1 (WAR) |
+| GB.1 | Basic notions of convex analysis | 251–256 | unreadable; see 11.6 (BV, SUB) |
+| GB.2 | Calculus of variations | 257–264 | unreadable; see 11.6 (ROC, GEX), 11.7 (GLP) |
 | L0 | Introduction | 1–31 | 1.5 |
 | L1.1.1 | The market share: A not so obvious liquidity metric | 33–39 | 17 |
 | L1.1.2 | Phase 1: First attempts of fragmentation | 39–50 | 17 |
@@ -883,9 +883,9 @@ The source is the book chapter unless the note cites another chapter or one of t
 | B22.6 | Fees and taxes | B22 pp. 415–418 | 18 |
 | B22.7 | Liquidation value | B22 pp. 418–419 | 19 |
 | BA.1 | Reconstructing the book | BA pp. 422–425 | 20 |
-| BA.2 | First-passage transforms | BA pp. 423–426 | 11 |
-| BA.3 | Gaussian limit | BA pp. 426–427 | 11 |
-| BA.4 | Heavy-tail diagnostic | BA pp. 427–428 | 11 |
+| BA.2 | First-passage transforms | BA pp. 423–426 | 11.2 |
+| BA.3 | Gaussian limit | BA pp. 426–427 | 11.2 |
+| BA.4 | Heavy-tail diagnostic | BA pp. 427–428 | 11.2 |
 | BA.5 | Volume surprises | BA pp. 428–430 | 8.4 |
 | BA.6 | Estimating event kernels | BA pp. 430–431 | 8.5 |
 | BA.7 | Bounded maker inventory | BA pp. 432–434 | 10.2 |
@@ -918,14 +918,14 @@ The source is the book chapter unless the note cites another chapter or one of t
 | C4.6 | Calibrating price impact | C4 pp. 89–93 | 8.1 |
 | C4.7 | Estimating fill probability | C4 pp. 93–97 | 13 |
 | C4.8 | Hidden liquidity | C4 pp. 97–98 | 17 |
-| C5.1 | Execution as control | C5 pp. 102–104 | 11 |
-| C5.2 | Restarting the problem | C5 pp. 104–107 | 11 |
-| C5.3 | Verifying feedback controls | C5 pp. 107–113 | 11 |
-| C5.4 | Merton’s risky allocation | C5 pp. 101–112 | 11 |
+| C5.1 | Execution as control | C5 pp. 102–104 | 11.4 |
+| C5.2 | Restarting the problem | C5 pp. 104–107 | 11.4 |
+| C5.3 | Verifying feedback controls | C5 pp. 107–113 | 11.4 |
+| C5.4 | Merton’s risky allocation | C5 pp. 101–112 | 11.4 |
 | C5.5 | Pricing a fill | C5 pp. 113–119 | 13 |
-| C5.6 | Combining risks | C5 pp. 120–121 | 11 |
-| C5.7 | Finding stopping boundaries | C5 pp. 121–126 | 11 |
-| C5.8 | Joint timing and control | C5 pp. 127–129 | 11 |
+| C5.6 | Combining risks | C5 pp. 120–121 | 11.5 |
+| C5.7 | Finding stopping boundaries | C5 pp. 121–126 | 11.5 |
+| C5.8 | Joint timing and control | C5 pp. 127–129 | 11.5 |
 | C6.1 | Implementation shortfall | C6 pp. 132–136 | 20 |
 | C6.2 | Two impact channels | C6 pp. 133–135 | 8.8 |
 | C6.3 | Constant sale speed | C6 pp. 136–138 | 15 |
@@ -979,12 +979,12 @@ The source is the book chapter unless the note cites another chapter or one of t
 | C12.6 | Inventory and switching | C12 pp. 290–292 | 14 |
 | C12.7 | Checking quote feedback | C12 pp. 292–293 | 14 |
 | C12.8 | Adapting to pressure | C12 pp. 293–294 | 14 |
-| CA.1 | Nonanticipating gains | CA pp. 296–299 | 11 |
-| CA.2 | Diffusion generator | CA pp. 298–299 | 11 |
-| CA.3 | Compensating arrivals | CA pp. 300–301 | 11 |
-| CA.4 | Taking jump differences | CA pp. 301–302 | 11 |
-| CA.5 | Stochastic arrival rates | CA pp. 303–305 | 11 |
-| CA.6 | Backward valuation | CA pp. 305–307 | 11 |
+| CA.1 | Nonanticipating gains | CA pp. 296–299 | 11.3 |
+| CA.2 | Diffusion generator | CA pp. 298–299 | 11.3 |
+| CA.3 | Compensating arrivals | CA pp. 300–301 | 11.3 |
+| CA.4 | Taking jump differences | CA pp. 301–302 | 11.3 |
+| CA.5 | Stochastic arrival rates | CA pp. 303–305 | 11.3 |
+| CA.6 | Backward valuation | CA pp. 305–307 | 11.3 |
 | G1.1 | Deriving a price | G1 pp. 3–5 | 16 |
 | G1.2 | Intermediating contingent risks | G1 pp. 5–7 | 1.1 |
 | G1.3 | Limits of replication | G1 pp. 7–9 | 16 |
@@ -1018,11 +1018,11 @@ The source is the book chapter unless the note cites another chapter or one of t
 | G5.4 | Joint portfolio liquidation | G5 pp. 98–101 | 15 |
 | G5.5 | Coupling the schedules | G5 pp. 101–102 | 15 |
 | G5.6 | Hedging execution risk | G5 pp. 102–105 | 14 |
-| G6.1 | Shooting the endpoints | G6 pp. 107–108 | 11 |
-| G6.2 | Scalar bisection | G6 pp. 108–109 | 11 |
+| G6.1 | Shooting the endpoints | G6 pp. 107–108 | 11.7 |
+| G6.2 | Scalar bisection | G6 pp. 108–109 | 11.7 |
 | G6.3 | Schedule sensitivity | G6 pp. 110–113 | 15 |
-| G6.4 | Coupled portfolio equations | G6 pp. 113–115 | 11 |
-| G6.5 | Smooth dual descent | G6 pp. 115–116 | 11 |
+| G6.4 | Coupled portfolio equations | G6 pp. 113–115 | 11.7 |
+| G6.5 | Smooth dual descent | G6 pp. 115–116 | 11.7 |
 | G6.6 | Hedging through liquidation | G6 pp. 116–118 | 14 |
 | G6.7 | Correlation uncertainty | G6 pp. 118–119 | 15 |
 | G7.1 | Adaptive liquidation | G7 pp. 121–123 | 15 |
@@ -1071,20 +1071,20 @@ The source is the book chapter unless the note cites another chapter or one of t
 | G11.6 | General fill curves | GOM pp. 6–8 | 13 |
 | G11.7 | Cross-asset inventory | GOM pp. 24–25 | 14 |
 | G11.8 | Equity replay limits | GLF p. 20 | 20 |
-| GA.1 | Expected utility | WUT pp. 12–21 | 11 |
-| GA.2 | Certainty equivalent | WAR pp. 5–6 | 11 |
-| GA.3 | Absolute risk aversion | WAR pp. 7–8 | 11 |
-| GA.4 | Relative risk aversion | WAR p. 11 | 11 |
-| GA.5 | Gaussian execution risk | G3 p. 49 | 11 |
+| GA.1 | Expected utility | WUT pp. 12–21 | 11.1 |
+| GA.2 | Certainty equivalent | WAR pp. 5–6 | 11.1 |
+| GA.3 | Absolute risk aversion | WAR pp. 7–8 | 11.1 |
+| GA.4 | Relative risk aversion | WAR p. 11 | 11.1 |
+| GA.5 | Gaussian execution risk | G3 p. 49 | 11.1 |
 | GA.6 | Block indifference bid | G8 p. 150 | 16 |
-| GB.1 | Convex cost curves | BV pp. 67–68 | 11 |
-| GB.2 | Subgradients at kinks | SUB p. 1 | 11 |
-| GB.3 | Legendre–Fenchel transform | BV pp. 91–94 | 11 |
-| GB.4 | Hard participation caps | G5 p. 96 | 11 |
-| GB.5 | Bolza endpoint conditions | ROC p. 208 | 11 |
+| GB.1 | Convex cost curves | BV pp. 67–68 | 11.6 |
+| GB.2 | Subgradients at kinks | SUB p. 1 | 11.6 |
+| GB.3 | Legendre–Fenchel transform | BV pp. 91–94 | 11.6 |
+| GB.4 | Hard participation caps | G5 p. 96 | 11.6 |
+| GB.5 | Bolza endpoint conditions | ROC p. 208 | 11.6 |
 | GB.6 | Unique liquidation path | G3 pp. 49–50 | 15 |
-| GB.7 | Liquidation shadow price | GEX p. 7 | 11 |
-| GB.8 | Discrete optimality conditions | GLP pp. 21–22 | 11 |
+| GB.7 | Liquidation shadow price | GEX p. 7 | 11.6 |
+| GB.8 | Discrete optimality conditions | GLP pp. 21–22 | 11.7 |
 | L0.1 | Liquidity across horizons | L0 pp. 1–4 | 1.5 |
 | L0.2 | Reconnecting competing venues | L0 pp. 4–13 | 17 |
 | L0.3 | Intermittent block liquidity | L0 pp. 7–9 | 17 |

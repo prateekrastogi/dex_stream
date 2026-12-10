@@ -53,7 +53,7 @@ Guéant’s printed p. 191 jumps to p. 210. Figures 9.8–9.9 on p. 191 and 10.5
 | 8 | Price impact | [ch08-price-impact.md](ch08-price-impact.md) | 7129 | drafted |
 | 9 | Why there is a spread | [ch09-why-there-is-a-spread.md](ch09-why-there-is-a-spread.md) | 8744 | drafted |
 | 10 | Whether market making pays | [ch10-whether-market-making-pays.md](ch10-whether-market-making-pays.md) | 6359 | drafted |
-| 11 | Mathematical tools | [ch11-mathematical-tools.md](ch11-mathematical-tools.md) | 0 | todo |
+| 11 | Mathematical tools | [ch11-mathematical-tools.md](ch11-mathematical-tools.md) | 6458 | drafted |
 | 12 | Inventory risk and optimal quotes | [ch12-inventory-risk-and-optimal-quotes.md](ch12-inventory-risk-and-optimal-quotes.md) | 0 | todo |
 | 13 | Fill probability and quote placement | [ch13-fill-probability-and-quote-placement.md](ch13-fill-probability-and-quote-placement.md) | 0 | todo |
 | 14 | Adverse selection, signals and several assets | [ch14-adverse-selection-signals-and-several-assets.md](ch14-adverse-selection-signals-and-several-assets.md) | 0 | todo |
@@ -109,6 +109,10 @@ The same quoted spread can pay for a temporary inventory imbalance, for the news
 ### 10. Whether market making pays
 
 A dealer at the best price earns a return on the orders that reach it and carries their inventory until it can reverse the trades. The chapter derives how that return depends on queue rank, the horizon over which inventory is reduced and the fee or rebate on each fill. Broker payments and competition can redistribute the proceeds of apparently identical executions. Concentration of turnover across stocks helps identify where enough trades can support the expense of supplying liquidity.
+
+### 11. Mathematical tools
+
+A certainty equivalent puts the risk of a future position in the same units as the cash paid for it. Conditioning on the next price change or fill gives a backward equation for a fixed policy and a decision rule when the dealer can choose its next action. The chapter derives how to verify a candidate rule and how a right to stop changes its boundary conditions. For a mandated liquidation, convex duality supplies a marginal cost even at a spread kink and a numerical way to satisfy the inventory endpoints.
 
 ## Revision log
 
