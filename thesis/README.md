@@ -44,25 +44,25 @@ Guéant’s printed p. 191 jumps to p. 210. Figures 9.8–9.9 on p. 191 and 10.5
 | Ch | Title | File | Words | Status |
 |---|---|---|---|---|
 | 1 | The market-making problem | [ch01-the-market-making-problem.md](ch01-the-market-making-problem.md) | 4411 | drafted |
-| 2 | Markets, orders and rules | [ch02-markets-orders-and-rules.md](ch02-markets-orders-and-rules.md) | 7160 | drafted |
-| 3 | Who trades and why | [ch03-who-trades-and-why.md](ch03-who-trades-and-why.md) | 4802 | drafted |
+| 2 | Markets, orders and rules | [ch02-markets-orders-and-rules.md](ch02-markets-orders-and-rules.md) | 7187 | drafted |
+| 3 | Who trades and why | [ch03-who-trades-and-why.md](ch03-who-trades-and-why.md) | 4808 | drafted |
 | 4 | Liquidity and its suppliers | [ch04-liquidity-and-its-suppliers.md](ch04-liquidity-and-its-suppliers.md) | 4305 | drafted |
 | 5 | Prices and volatility | [ch05-prices-and-volatility.md](ch05-prices-and-volatility.md) | 4904 | drafted |
-| 6 | The limit order book | [ch06-the-limit-order-book.md](ch06-the-limit-order-book.md) | 8506 | drafted |
-| 7 | Order flow | [ch07-order-flow.md](ch07-order-flow.md) | 6467 | drafted |
-| 8 | Price impact | [ch08-price-impact.md](ch08-price-impact.md) | 7129 | drafted |
-| 9 | Why there is a spread | [ch09-why-there-is-a-spread.md](ch09-why-there-is-a-spread.md) | 8744 | drafted |
-| 10 | Whether market making pays | [ch10-whether-market-making-pays.md](ch10-whether-market-making-pays.md) | 6359 | drafted |
-| 11 | Mathematical tools | [ch11-mathematical-tools.md](ch11-mathematical-tools.md) | 6458 | drafted |
-| 12 | Inventory risk and optimal quotes | [ch12-inventory-risk-and-optimal-quotes.md](ch12-inventory-risk-and-optimal-quotes.md) | 5924 | drafted |
-| 13 | Fill probability and quote placement | [ch13-fill-probability-and-quote-placement.md](ch13-fill-probability-and-quote-placement.md) | 7931 | drafted |
-| 14 | Adverse selection, signals and several assets | [ch14-adverse-selection-signals-and-several-assets.md](ch14-adverse-selection-signals-and-several-assets.md) | 8704 | drafted |
-| 15 | Optimal execution | [ch15-optimal-execution.md](ch15-optimal-execution.md) | 8543 | drafted |
-| 16 | Pricing liquidity | [ch16-pricing-liquidity.md](ch16-pricing-liquidity.md) | 6273 | drafted |
+| 6 | The limit order book | [ch06-the-limit-order-book.md](ch06-the-limit-order-book.md) | 8572 | drafted |
+| 7 | Order flow | [ch07-order-flow.md](ch07-order-flow.md) | 6494 | drafted |
+| 8 | Price impact | [ch08-price-impact.md](ch08-price-impact.md) | 7153 | drafted |
+| 9 | Why there is a spread | [ch09-why-there-is-a-spread.md](ch09-why-there-is-a-spread.md) | 8822 | drafted |
+| 10 | Whether market making pays | [ch10-whether-market-making-pays.md](ch10-whether-market-making-pays.md) | 6417 | drafted |
+| 11 | Mathematical tools | [ch11-mathematical-tools.md](ch11-mathematical-tools.md) | 6536 | drafted |
+| 12 | Inventory risk and optimal quotes | [ch12-inventory-risk-and-optimal-quotes.md](ch12-inventory-risk-and-optimal-quotes.md) | 5962 | drafted |
+| 13 | Fill probability and quote placement | [ch13-fill-probability-and-quote-placement.md](ch13-fill-probability-and-quote-placement.md) | 7993 | drafted |
+| 14 | Adverse selection, signals and several assets | [ch14-adverse-selection-signals-and-several-assets.md](ch14-adverse-selection-signals-and-several-assets.md) | 8764 | drafted |
+| 15 | Optimal execution | [ch15-optimal-execution.md](ch15-optimal-execution.md) | 8714 | drafted |
+| 16 | Pricing liquidity | [ch16-pricing-liquidity.md](ch16-pricing-liquidity.md) | 6337 | drafted |
 | 17 | Fragmentation, routing and dark liquidity | [ch17-fragmentation-routing-and-dark-liquidity.md](ch17-fragmentation-routing-and-dark-liquidity.md) | 6451 | drafted |
-| 18 | Market design | [ch18-market-design.md](ch18-market-design.md) | 7175 | drafted |
-| 19 | Stress, manipulation and stability | [ch19-stress-manipulation-and-stability.md](ch19-stress-manipulation-and-stability.md) | 6357 | drafted |
-| 20 | Measuring the business | [ch20-measuring-the-business.md](ch20-measuring-the-business.md) | 6561 | drafted |
+| 18 | Market design | [ch18-market-design.md](ch18-market-design.md) | 7197 | drafted |
+| 19 | Stress, manipulation and stability | [ch19-stress-manipulation-and-stability.md](ch19-stress-manipulation-and-stability.md) | 6460 | drafted |
+| 20 | Measuring the business | [ch20-measuring-the-business.md](ch20-measuring-the-business.md) | 6573 | drafted |
 | 21 | The market maker end to end | [ch21-the-market-maker-end-to-end.md](ch21-the-market-maker-end-to-end.md) | 0 | todo |
 | 22 | What the five books add up to | [ch22-what-the-five-books-add-up-to.md](ch22-what-the-five-books-add-up-to.md) | 0 | todo |
 
@@ -154,3 +154,4 @@ A favorable fill can conceal a costly order. Comparing the actual position with 
 
 | When | Pass | Chapters | What changed |
 |---|---|---|---|
+| 2026-12-11 04:57 | 1 Accuracy | 1–20 | Reopened the cited book pages, Cartea scans and Guéant substitute documents. Corrected the queue rebate denominator, spread and adverse-selection conditions, liquidation calibration, option-hedge assumptions and measurement conventions. |
