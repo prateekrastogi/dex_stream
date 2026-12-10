@@ -1,0 +1,25 @@
+# Notation
+
+Prices are in currency per share. A share can be replaced by one contract if both price and position use the same contract multiplier. Calendar time is $t$, a trade index is $n$, and $T$ is the terminal time. A superscript $a$ or $b$ names the maker’s ask or bid. A market buy therefore reaches side $a$ and leaves the maker with fewer shares. [C10 pp. 234–235; GLF pp. 4–5]
+
+| Thesis symbol | Meaning | Harris | Bouchaud et al. | Cartea et al. | Guéant and cited papers | Lehalle & Laruelle |
+|---|---|---|---|---|---|---|
+| $b_t,a_t$ | Best public bid and ask | bid, ask | $b,a$ | best bid, best ask | best bid, best ask | best bid, best ask |
+| $m_t$ | Displayed midpoint, $(a_t+b_t)/2$ | quote midpoint | midpoint | $S_t$ in the midpoint model | $S_t$ when marked at the midpoint | mid-price |
+| $s_t$ | Full quoted spread, $a_t-b_t$ | bid/ask spread | $s$ | full quoted spread | bid–ask spread | $\psi_i$ for instrument $i$ |
+| $S_t$ | Model reference price used for quoting or marking inventory | reference value in words | modeled price or midpoint, depending on experiment | $S_t$ | $S_t$ | fair price in the scheduling model |
+| $\delta^a,\delta^b$ | Maker’s chosen ask and bid distances from the reference price | quote placement | distance from reference price | $\delta^+,\delta^-$ | $\delta^a,\delta^b$ in GLF | distance of a posted limit |
+| $N^a,N^b$ | Counts of the maker’s ask and bid fills | sales and purchases | executions conditional on queue position | $N^{\delta,+},N^{\delta,-}$ | $N^a,N^b$ in GLF | executed passive orders |
+| $q_t$ | Dealer inventory in shares, positive when long | inventory position | inventory in maker-profit model | $Q_t$ | $q_t$ | inventory or remaining shares, with side specified |
+| $X_t$ | Dealer cash in currency | cash flow | cash account | $X_t$ | $X_t$ | cash from execution |
+| $v_t$ | Signed active trading rate, positive for buying | buying or selling per unit time | signed execution rate | a positive liquidation rate denotes **selling** in a sell program | $v_t$ in the book’s execution model | positive sale speed in the sell program |
+| $\sigma$ | Volatility per square root of the clock and in the price units specified in the chapter | volatility | per-trade or per-time volatility | $\sigma$ | $\sigma$ | $\sigma_i$ with horizon specified |
+| $\gamma$ | Absolute risk aversion in inverse currency | aversion to inventory risk | inventory control can instead act on posted size | exponential risk aversion | $\gamma$ in GLF | mean–variance penalty has its own units |
+| $\kappa$ | Exponential sensitivity of fill intensity to quote distance, in inverse price units | — | — | $\kappa^\pm$ | $k$ in GLF | — |
+| $\eta_{\rm perm}$ | Linear permanent price impact per share traded | price impact | impact slope for the specified trade and horizon | permanent impact coefficient | $k$ in the book’s execution model | permanent slope in scheduling |
+
+A model can set $S_t=m_t$. Where a dealer uses a smoothed price or an estimate of value, the two symbols retain their separate meanings. The maker can also quote away from the public best bid or ask. Its own prices are $S_t-\delta^b$ and $S_t+\delta^a$. The unit-order convention turns fill counts into shares only when each counted execution has unit size. [B16 p. 299; C10 p. 234; GLF p. 4; L2 p. 144]
+
+Guéant’s execution coefficient $k$ translates to $\eta_{\rm perm}$, while the $k$ governing fills in GLF translates to $\kappa$. Trading one more share permanently moves price in the first model. Posting one price unit farther away reduces the arrival rate in the second. A derivation using both mechanisms must keep both coefficients. [G3 p. 42; GLF pp. 4–5]
+
+In the cash and inventory convention, an active sale of size $z>0$ changes inventory by $-z$. A passive ask fill has the same inventory sign and arrives at the buyer’s initiative. Each chapter states whether its clock advances on every market event, on a trade, on a fill of the maker’s quote, or after a fixed interval. [C10 p. 234; G3 pp. 41–42; GLF pp. 4–5]

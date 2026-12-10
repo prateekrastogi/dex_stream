@@ -1,0 +1,76 @@
+# Market Making: an integrated study of five books
+
+## Abstract
+
+## Sources
+
+Citations use the book key followed by the chapter number or appendix letter and the printed page. L0 denotes the unnumbered introduction. G7A denotes the impact-estimation appendix to chapter 7.
+
+| Key | Book |
+|---|---|
+| H | Larry Harris, *Trading and Exchanges: Market Microstructure for Practitioners* |
+| B | Jean-Philippe Bouchaud, Julius Bonart, Jonathan Donier and Martin Gould, *Trades, Quotes and Prices: Financial Markets Under the Microscope* |
+| C | Álvaro Cartea, Sebastian Jaimungal and José Penalva, *Algorithmic and High-Frequency Trading* |
+| G | Olivier Guéant, *The Financial Mathematics of Market Liquidity: From Optimal Execution to Market Making* |
+| L | Charles-Albert Lehalle and Sophie Laruelle, eds., *Market Microstructure in Practice*, 2nd ed. |
+
+Guéant’s printed p. 191 jumps to p. 210. Figures 9.8–9.9 on p. 191 and 10.5–10.6 on p. 212 retain their captions alone. PDF pp. 220–302 are blank. The following works supply evidence for the missing topics. Their keys always refer to their own printed pages or lecture slides.
+
+| Key | Authors | Document |
+|---|---|---|
+| GLF | Olivier Guéant, Charles-Albert Lehalle and Joaquin Fernandez-Tapia | [Dealing with the Inventory Risk: A Solution to the Market Making Problem](https://arxiv.org/pdf/1105.3115v5) (1105.3115v5) |
+| GOM | Olivier Guéant | [Optimal Market Making](https://arxiv.org/pdf/1605.01862v5) (1605.01862v5) |
+| GPU | Olivier Guéant and Jiang Pu | [Option Pricing and Hedging with Execution Costs and Market Impact](https://arxiv.org/pdf/1311.4342v8) (1311.4342v8) |
+| GPR | Olivier Guéant, Jiang Pu and Guillaume Royer | [Accelerated Share Repurchase: Pricing and Execution Strategy](https://arxiv.org/pdf/1312.5617v4) (1312.5617v4) |
+| GASR | Olivier Guéant | [Optimal Execution of ASR Contracts with Fixed Notional](https://arxiv.org/pdf/1410.1481v2) (1410.1481v2) |
+| GEX | Olivier Guéant | [Optimal Execution and Block Trade Pricing: A General Framework](https://arxiv.org/pdf/1210.6372v6) (1210.6372v6) |
+| GLP | Olivier Guéant, Jean-Michel Lasry and Jiang Pu | [A Convex Duality Method for Optimal Liquidation with Participation Constraints](https://arxiv.org/pdf/1407.4614v4) (1407.4614v4) |
+| WUT | Alexander Wolitzky | [Expected Utility Theory](https://ocw.mit.edu/courses/14-121-microeconomic-theory-i-fall-2015/2cdfea3bb4b483f46c573a5a2ed4cc1d_MIT14_121F15_5S.pdf) (MIT 14.121, lecture 8) |
+| WAR | Alexander Wolitzky | [Attitudes toward Risk](https://ocw.mit.edu/courses/14-121-microeconomic-theory-i-fall-2015/07a559609869398fc6f98e550a9d2d80_MIT14_121F15_6S.pdf) (MIT 14.121, lecture 9) |
+| BV | Stephen Boyd and Lieven Vandenberghe | [Convex Optimization](https://web.stanford.edu/~boyd/cvxbook/bv_cvxbook.pdf) (Stanford-hosted edition) |
+| ROC | R. Tyrrell Rockafellar | [Conjugate Convex Functions in Optimal Control and the Calculus of Variations](https://sites.math.washington.edu/~rtr/papers/rtr034-ConjConFnsOptimalControl.pdf) (journal pagination) |
+| SUB | Stephen Boyd, John Duchi, Mert Pilanci and Lieven Vandenberghe | [Subgradients](https://web.stanford.edu/class/ee364b/lectures/subgradients_notes.pdf) (Stanford EE364b, 2022) |
+
+## Contents
+
+- Part I, chapters 1–4. The market maker’s world.
+- Part II, chapters 5–8. What the data show.
+- Part III, chapters 9–10. The economics of the spread.
+- Part IV, chapters 11–14. Optimal quoting.
+- Part V, chapters 15–16. Unwinding and pricing liquidity.
+- Part VI, chapters 17–20. The market as it is.
+- Part VII, chapters 21–22. Synthesis.
+
+| Ch | Title | File | Words | Status |
+|---|---|---|---|---|
+| 1 | The market-making problem | [ch01-the-market-making-problem.md](ch01-the-market-making-problem.md) | 0 | todo |
+| 2 | Markets, orders and rules | [ch02-markets-orders-and-rules.md](ch02-markets-orders-and-rules.md) | 0 | todo |
+| 3 | Who trades and why | [ch03-who-trades-and-why.md](ch03-who-trades-and-why.md) | 0 | todo |
+| 4 | Liquidity and its suppliers | [ch04-liquidity-and-its-suppliers.md](ch04-liquidity-and-its-suppliers.md) | 0 | todo |
+| 5 | Prices and volatility | [ch05-prices-and-volatility.md](ch05-prices-and-volatility.md) | 0 | todo |
+| 6 | The limit order book | [ch06-the-limit-order-book.md](ch06-the-limit-order-book.md) | 0 | todo |
+| 7 | Order flow | [ch07-order-flow.md](ch07-order-flow.md) | 0 | todo |
+| 8 | Price impact | [ch08-price-impact.md](ch08-price-impact.md) | 0 | todo |
+| 9 | Why there is a spread | [ch09-why-there-is-a-spread.md](ch09-why-there-is-a-spread.md) | 0 | todo |
+| 10 | Whether market making pays | [ch10-whether-market-making-pays.md](ch10-whether-market-making-pays.md) | 0 | todo |
+| 11 | Mathematical tools | [ch11-mathematical-tools.md](ch11-mathematical-tools.md) | 0 | todo |
+| 12 | Inventory risk and optimal quotes | [ch12-inventory-risk-and-optimal-quotes.md](ch12-inventory-risk-and-optimal-quotes.md) | 0 | todo |
+| 13 | Fill probability and quote placement | [ch13-fill-probability-and-quote-placement.md](ch13-fill-probability-and-quote-placement.md) | 0 | todo |
+| 14 | Adverse selection, signals and several assets | [ch14-adverse-selection-signals-and-several-assets.md](ch14-adverse-selection-signals-and-several-assets.md) | 0 | todo |
+| 15 | Optimal execution | [ch15-optimal-execution.md](ch15-optimal-execution.md) | 0 | todo |
+| 16 | Pricing liquidity | [ch16-pricing-liquidity.md](ch16-pricing-liquidity.md) | 0 | todo |
+| 17 | Fragmentation, routing and dark liquidity | [ch17-fragmentation-routing-and-dark-liquidity.md](ch17-fragmentation-routing-and-dark-liquidity.md) | 0 | todo |
+| 18 | Market design | [ch18-market-design.md](ch18-market-design.md) | 0 | todo |
+| 19 | Stress, manipulation and stability | [ch19-stress-manipulation-and-stability.md](ch19-stress-manipulation-and-stability.md) | 0 | todo |
+| 20 | Measuring the business | [ch20-measuring-the-business.md](ch20-measuring-the-business.md) | 0 | todo |
+| 21 | The market maker end to end | [ch21-the-market-maker-end-to-end.md](ch21-the-market-maker-end-to-end.md) | 0 | todo |
+| 22 | What the five books add up to | [ch22-what-the-five-books-add-up-to.md](ch22-what-the-five-books-add-up-to.md) | 0 | todo |
+
+Every source assignment fits chapters 1–20. The two synthesis chapters follow the source-based drafts. The notation, section-by-section comparison, and source coverage have separate indexes. [Notation](notation.md) · [Concordance](concordance.md) · [Coverage](coverage.md)
+
+## Chapter abstracts
+
+## Revision log
+
+| When | Pass | Chapters | What changed |
+|---|---|---|---|
