@@ -49,7 +49,7 @@ Guéant’s printed p. 191 jumps to p. 210. Figures 9.8–9.9 on p. 191 and 10.5
 | 4 | Liquidity and its suppliers | [ch04-liquidity-and-its-suppliers.md](ch04-liquidity-and-its-suppliers.md) | 4305 | drafted |
 | 5 | Prices and volatility | [ch05-prices-and-volatility.md](ch05-prices-and-volatility.md) | 4904 | drafted |
 | 6 | The limit order book | [ch06-the-limit-order-book.md](ch06-the-limit-order-book.md) | 8506 | drafted |
-| 7 | Order flow | [ch07-order-flow.md](ch07-order-flow.md) | 0 | todo |
+| 7 | Order flow | [ch07-order-flow.md](ch07-order-flow.md) | 6467 | drafted |
 | 8 | Price impact | [ch08-price-impact.md](ch08-price-impact.md) | 0 | todo |
 | 9 | Why there is a spread | [ch09-why-there-is-a-spread.md](ch09-why-there-is-a-spread.md) | 0 | todo |
 | 10 | Whether market making pays | [ch10-whether-market-making-pays.md](ch10-whether-market-making-pays.md) | 0 | todo |
@@ -93,6 +93,10 @@ Successive transaction prices can reverse because counterparties alternate even 
 ### 6. The limit order book
 
 A feed can reveal which order canceled, only that a price level lost shares, or simply that a trade took place. Each observation supports a different account of the quantity in front of a resting dealer. Starting with one queue, the chapter derives the conditions for finite depth and finite mean time to depletion, then follows the two sides as they compete to set the next price. A calibrated model of the whole book shows why matching the spread distribution still leaves the profitability of quoting unresolved.
+
+### 7. Order flow
+
+A dealer can forecast the time of the next trade, its direction and the price after it using different observations. Feedback among arrivals lengthens a burst, while interleaving the children of long trading programs can preserve directional memory in trade time. Measuring arrivals against the time spent in each book state separates exposure from the probability of seeing a particular state at a trade. A decaying forecast of net external buying then supplies a price drift for a dealer reducing inventory.
 
 ## Revision log
 

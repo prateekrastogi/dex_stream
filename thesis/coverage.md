@@ -205,8 +205,8 @@ For Lehalle and Laruelle, entries use the most detailed numbered level in the co
 | B6.3 | Sweeping Market Orders | 107–110 | 6.5 |
 | B6.4 | Analysing Empirical Data | 110–115 | 6.5 |
 | B6.5 | Conclusion | 115–116 | 6.5 |
-| B7.1 | The Race to the Bottom | 118–119 | 7 |
-| B7.2 | Empirical Results | 119–120 | 7 |
+| B7.1 | The Race to the Bottom | 118–119 | 7.6 |
+| B7.2 | Empirical Results | 119–120 | 7.6 |
 | B7.3 | Independent Queues | 120–127 | 6.6 |
 | B7.4 | The Coupled Dynamics of the Best Queues | 127–130 | 6.6 |
 | B7.5 | What Happens After a Race Ends? | 130–131 | 6.6 |
@@ -218,17 +218,17 @@ For Lehalle and Laruelle, entries use the most detailed numbered level in the co
 | B8.6 | Some Analytical Results | 148–152 | 6.8 |
 | B8.7 | The Continuum, Diffusive-Price Limit | 152–154 | 6.8 |
 | B8.8 | Conclusion: Weaknesses of the Santa Fe Model | 154–156 | 6.9 |
-| B9.1 | Point Processes | 164–166 | 7 |
-| B9.2 | Hawkes Processes | 166–173 | 7 |
-| B9.3 | Empirical Calibration of Hawkes Processes | 173–179 | 7 |
+| B9.1 | Point Processes | 164–166 | 7.2 |
+| B9.2 | Hawkes Processes | 166–173 | 7.2 |
+| B9.3 | Empirical Calibration of Hawkes Processes | 173–179 | 7.3 |
 | B9.4 | From Hawkes Processes to Price Statistics | 179–181 | 5.3 |
-| B9.5 | Generalised Hawkes Processes | 181–183 | 7 |
-| B9.6 | Conclusion and Open Issues | 183–185 | 7 |
-| B10.1 | Empirical Evidence | 188–189 | 7 |
-| B10.2 | Order Size and Aggressiveness | 189–191 | 7 |
-| B10.3 | Order-Sign Imbalance | 191–193 | 7 |
-| B10.4 | Mathematical Models for Persistent Order Flows | 193–198 | 7 |
-| B10.5 | Liquidity Rationing and Order-Splitting | 198–201 | 7 |
+| B9.5 | Generalised Hawkes Processes | 181–183 | 7.3 |
+| B9.6 | Conclusion and Open Issues | 183–185 | 7.3 |
+| B10.1 | Empirical Evidence | 188–189 | 7.4 |
+| B10.2 | Order Size and Aggressiveness | 189–191 | 7.4 |
+| B10.3 | Order-Sign Imbalance | 191–193 | 7.4 |
+| B10.4 | Mathematical Models for Persistent Order Flows | 193–198 | 7.4, 7.5 |
+| B10.5 | Liquidity Rationing and Order-Splitting | 198–201 | 7.5 |
 | B11.1 | What Is Price Impact? | 208–210 | 8 |
 | B11.2 | Observed Impact, Reaction Impact and Prediction Impact | 210–212 | 8 |
 | B11.3 | The Lag-1 Impact of Market Orders | 212–222 | 8 |
@@ -301,13 +301,13 @@ For Lehalle and Laruelle, entries use the most detailed numbered level in the co
 | C2.3 | Market Making with an Informational Disadvantage | 42–45 | 9 |
 | C3.1 | Introduction | 47–52 | 5.5 |
 | C3.2 | Asset Prices and Returns Intraday | 52–54 | 5.5 |
-| C3.3 | Interarrival Times | 54–56 | 7 |
+| C3.3 | Interarrival Times | 54–56 | 7.1 |
 | C3.4 | Latency and Tick Size | 56–58 | 18 |
 | C3.5 | Non-Markovian Nature of Price Changes | 58–60 | 5.5 |
 | C3.6 | Market Fragmentation | 60–63 | 17 |
 | C3.7 | Empirics of Pairs Trading | 63–65 | 14 |
 | C4.1 | Daily Volume and Volatility | 67–69 | 5.4 |
-| C4.2 | Intraday Activity | 69–74 | 7 |
+| C4.2 | Intraday Activity | 69–74 | 7.1 |
 | C4.3 | Trading and Market Quality | 74–93 | 20 |
 | C4.4 | Messages and Cancellation Activity | 93–97 | 13 |
 | C4.5 | Hidden Orders | 97–98 | 17 |
@@ -351,9 +351,9 @@ For Lehalle and Laruelle, entries use the most detailed numbered level in the co
 | C11.2 | Ad Hoc Bands | 259–261 | 14 |
 | C11.3 | Optimal Band Selection | 261–267 | 14 |
 | C11.4 | Co-integrated Log Prices with Short-Term-Alpha | 268–277 | 14 |
-| C12.1 | Introduction | 279 | 7 |
-| C12.2 | Intraday Features | 279–287 | 7 |
-| C12.3 | Daily Features | 287–289 | 7 |
+| C12.1 | Introduction | 279 | 7.6 |
+| C12.2 | Intraday Features | 279–287 | 7.6, 7.7 |
+| C12.3 | Daily Features | 287–289 | 7.7 |
 | C12.4 | Optimal Liquidation | 289–294 | 14 |
 | C12.6 | Exercises | 295 | 14 |
 | CA.1 | Diffusion Processes | 296–299 | 11 |
@@ -483,9 +483,9 @@ For Lehalle and Laruelle, entries use the most detailed numbered level in the co
 | LA.10.2 | Application to relation between spread and volatility | 295–298 | 20 |
 | LA.11.1 | Introduction to time series | 298–302 | 5.4 |
 | LA.11.2 | Example of volume model | 302–304 | 15 |
-| LA.12 | Clusters of Liquidity (section introduction) | 304–305 | 7 |
-| LA.12.1 | Introduction to point processes | 305–308 | 7 |
-| LA.12.2 | One-dimensional Hawkes processes | 308–311 | 7 |
+| LA.12 | Clusters of Liquidity (section introduction) | 304–305 | 7.3 |
+| LA.12.1 | Introduction to point processes | 305–308 | 7.2, 7.3 |
+| LA.12.2 | One-dimensional Hawkes processes | 308–311 | 7.2 |
 | LA.12.3 | The propagator model | 311–316 | 8 |
 | LA.13.1 | Volatility and signature plot | 316–318 | 5.2 |
 | LA.13.2 | Correlation and Epps effect | 318 | 5.4 |
@@ -761,14 +761,14 @@ The source is the book chapter unless the note cites another chapter or one of t
 | B6.6 | Event-time calibration | B6 pp. 110–113 | 6.5 |
 | B6.7 | Depletion evidence | B6 pp. 111–114 | 6.5 |
 | B6.8 | Model limits | B6 pp. 113–116 | 6.5 |
-| B7.1 | Queue imbalance | B7 pp. 117–120 | 7 |
+| B7.1 | Queue imbalance | B7 pp. 117–120 | 7.6 |
 | B7.2 | Independent race | B7 pp. 120–121 | 6.6 |
 | B7.3 | Diffusive benchmark | B7 pp. 121–123 | 6.6 |
 | B7.4 | Correlated shocks | B7 pp. 123–126 | 6.6 |
 | B7.5 | Restoring drift | B7 pp. 126–127 | 6.6 |
 | B7.6 | Joint dynamics | B7 pp. 127–129 | 6.6 |
 | B7.7 | Calibrated flow | B7 pp. 128–130 | 6.6 |
-| B7.8 | After depletion | B7 pp. 130–131 | 7 |
+| B7.8 | After depletion | B7 pp. 130–131 | 7.6 |
 | B8.1 | Lattice order flow | B8 pp. 134–137 | 6.8 |
 | B8.2 | Depth regimes | B8 pp. 137–139 | 6.8 |
 | B8.3 | Calibrated spread | B8 pp. 139–145 | 6.9 |
@@ -777,20 +777,20 @@ The source is the book chapter unless the note cites another chapter or one of t
 | B8.6 | Gap dynamics | B8 pp. 148–151 | 6.8 |
 | B8.7 | Spread scaling | B8 pp. 151–152 | 6.8 |
 | B8.8 | Surviving liquidity | B8 pp. 152–156 | 6.8 |
-| B9.1 | Self-exciting intensity | B9 pp. 163–167 | 7 |
-| B9.2 | Branching stability | B9 pp. 167–173 | 7 |
-| B9.3 | Count dispersion | B9 pp. 165–175 | 7 |
-| B9.4 | Critical memory | B9 pp. 170–175 | 7 |
-| B9.5 | Estimating feedback | B9 pp. 175–179 | 7 |
+| B9.1 | Self-exciting intensity | B9 pp. 163–167 | 7.2 |
+| B9.2 | Branching stability | B9 pp. 167–173 | 7.2 |
+| B9.3 | Count dispersion | B9 pp. 165–175 | 7.2 |
+| B9.4 | Critical memory | B9 pp. 170–175 | 7.3 |
+| B9.5 | Estimating feedback | B9 pp. 175–179 | 7.3 |
 | B9.6 | Volatility clock | B9 pp. 179–181 | 5.3 |
-| B9.7 | Multiple event types | B9 pp. 181–182 | 7 |
+| B9.7 | Multiple event types | B9 pp. 181–182 | 7.3 |
 | B9.8 | Price feedback | B9 pp. 183–184 | 5.3 |
-| B10.1 | Directional memory | B10 pp. 187–189 | 7 |
-| B10.2 | Depletion matters | B10 pp. 189–191 | 7 |
-| B10.3 | Efficiency paradox | B10 pp. 191–192 | 7 |
-| B10.4 | Forecasting signs | B10 pp. 193–194 | 7 |
-| B10.5 | Metaorder splitting | B10 pp. 195–197 | 7 |
-| B10.6 | Splitting versus herding | B10 pp. 197–198 | 7 |
+| B10.1 | Directional memory | B10 pp. 187–189 | 7.4 |
+| B10.2 | Depletion matters | B10 pp. 189–191 | 7.4 |
+| B10.3 | Efficiency paradox | B10 pp. 191–192 | 7.4 |
+| B10.4 | Forecasting signs | B10 pp. 193–194 | 7.4 |
+| B10.5 | Metaorder splitting | B10 pp. 195–197 | 7.5 |
+| B10.6 | Splitting versus herding | B10 pp. 197–198 | 7.5 |
 | B10.7 | Latent liquidity | B10 pp. 199–200 | 4.6 |
 | B10.8 | Execution benchmarks | B10 pp. 200–202 | 15 |
 | B11.1 | Counterfactual impact | B11 pp. 208–213 | 8 |
@@ -895,7 +895,7 @@ The source is the book chapter unless the note cites another chapter or one of t
 | C1.4 | What feeds reveal | C1 pp. 21–24 | 6.1 |
 | C1.5 | Routing and fees | C1 pp. 23–26 | 17 |
 | C1.6 | Spread and depth | C1 pp. 24–27 | 6.1 |
-| C1.7 | Depth-weighted microprice | C1 pp. 27–29 | 7 |
+| C1.7 | Depth-weighted microprice | C1 pp. 27–29 | 7.6 |
 | C2.1 | Sharing inventory risk | C2 pp. 31–34 | 9 |
 | C2.2 | Charging for immediacy | C2 pp. 34–36 | 9 |
 | C2.3 | Detecting temporary impact | C2 pp. 37–38 | 8 |
@@ -906,12 +906,12 @@ The source is the book chapter unless the note cites another chapter or one of t
 | C3.1 | Reconstructing the book | C3 pp. 47–50 | 6.1 |
 | C3.2 | Flow versus forecast | C3 pp. 50–52 | 5.5 |
 | C3.3 | Depth-weighted prices | C3 pp. 53–54 | 5.5 |
-| C3.4 | Quote-event timing | C3 pp. 54–55 | 7 |
+| C3.4 | Quote-event timing | C3 pp. 54–55 | 7.1 |
 | C3.5 | Latency and reversals | C3 pp. 56–60 | 18 |
 | C3.6 | Routing across venues | C3 pp. 60–63 | 17 |
 | C3.7 | Extracting relative value | C3 pp. 63–65 | 14 |
 | C4.1 | Volume persistence | C4 pp. 67–69 | 5.4 |
-| C4.2 | Timing order flow | C4 pp. 69–74 | 7 |
+| C4.2 | Timing order flow | C4 pp. 69–74 | 7.1 |
 | C4.3 | Measuring execution cost | C4 pp. 75–79 | 20 |
 | C4.4 | Depth and volatility | C4 pp. 79–85 | 6.2 |
 | C4.5 | Interpreting sweep impact | C4 pp. 85–89 | 8 |
@@ -936,7 +936,7 @@ The source is the book chapter unless the note cites another chapter or one of t
 | C6.8 | Nonlinear book costs | C6 pp. 148–151 | 15 |
 | C7.1 | Price-triggered purchase | C7 pp. 154–156 | 15 |
 | C7.2 | Approaching the ceiling | C7 pp. 156–162 | 15 |
-| C7.3 | Forecasting external flow | C7 pp. 163–164 | 7 |
+| C7.3 | Forecasting external flow | C7 pp. 163–164 | 7.8 |
 | C7.4 | Adjusting the schedule | C7 pp. 164–170 | 15 |
 | C7.5 | Restricting trade direction | C7 pp. 166–168 | 15 |
 | C7.6 | Pricing uncertain crosses | C7 pp. 170–172 | 17 |
@@ -971,10 +971,10 @@ The source is the book chapter unless the note cites another chapter or one of t
 | C11.5 | Return signal | C11 pp. 268–270 | 14 |
 | C11.6 | Sizing the portfolio | C11 pp. 270–272 | 14 |
 | C11.7 | Hedging future opportunities | C11 pp. 272–277 | 14 |
-| C12.1 | Reading displayed imbalance | C12 pp. 279–281 | 7 |
-| C12.2 | Sampling regime transitions | C12 pp. 281–284 | 7 |
-| C12.3 | Estimating event rates | C12 pp. 284–286 | 7 |
-| C12.4 | Conditioning price moves | C12 pp. 286–289 | 7 |
+| C12.1 | Reading displayed imbalance | C12 pp. 279–281 | 7.6 |
+| C12.2 | Sampling regime transitions | C12 pp. 281–284 | 7.7 |
+| C12.3 | Estimating event rates | C12 pp. 284–286 | 7.7 |
+| C12.4 | Conditioning price moves | C12 pp. 286–289 | 7.7 |
 | C12.5 | Pricing a passive sale | C12 pp. 289–292 | 14 |
 | C12.6 | Inventory and switching | C12 pp. 290–292 | 14 |
 | C12.7 | Checking quote feedback | C12 pp. 292–293 | 14 |
@@ -1204,8 +1204,8 @@ The source is the book chapter unless the note cites another chapter or one of t
 | LA.31 | Estimate the trend | LA pp. 298–300 | 5.4 |
 | LA.32 | Recover seasonal factors | LA pp. 300–302 | 5.4 |
 | LA.33 | Calendar-specific volume | LA pp. 302–304 | 15 |
-| LA.34 | Event-time intensity | LA pp. 304–308 | 7 |
-| LA.35 | Self-exciting flow | LA pp. 308–311 | 7 |
+| LA.34 | Event-time intensity | LA pp. 304–308 | 7.3 |
+| LA.35 | Self-exciting flow | LA pp. 308–311 | 7.2 |
 | LA.36 | Recover transient impact | LA pp. 311–313 | 8 |
 | LA.37 | Test across participants | LA pp. 313–316 | 8 |
 | LA.38 | Variance signature plot | LA pp. 316–318 | 5.2 |
