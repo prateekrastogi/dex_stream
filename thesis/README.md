@@ -45,7 +45,7 @@ Guéant’s printed p. 191 jumps to p. 210. Figures 9.8–9.9 on p. 191 and 10.5
 |---|---|---|---|---|
 | 1 | The market-making problem | [ch01-the-market-making-problem.md](ch01-the-market-making-problem.md) | 4411 | drafted |
 | 2 | Markets, orders and rules | [ch02-markets-orders-and-rules.md](ch02-markets-orders-and-rules.md) | 7160 | drafted |
-| 3 | Who trades and why | [ch03-who-trades-and-why.md](ch03-who-trades-and-why.md) | 0 | todo |
+| 3 | Who trades and why | [ch03-who-trades-and-why.md](ch03-who-trades-and-why.md) | 4802 | drafted |
 | 4 | Liquidity and its suppliers | [ch04-liquidity-and-its-suppliers.md](ch04-liquidity-and-its-suppliers.md) | 0 | todo |
 | 5 | Prices and volatility | [ch05-prices-and-volatility.md](ch05-prices-and-volatility.md) | 0 | todo |
 | 6 | The limit order book | [ch06-the-limit-order-book.md](ch06-the-limit-order-book.md) | 0 | todo |
@@ -77,6 +77,10 @@ A dealer sells the customer a choice of time and side and acquires the problem o
 ### 2. Markets, orders and rules
 
 An order gives a broker or matching engine authority over price, quantity, timing and the fate of its remainder. Working the same instructions through a continuous book and a batch auction shows how priority and pricing determine both fills and the surplus traders realize. A bond request for quotes changes what the dealer knows before responding and how much an indication commits it to trade. The chapter follows the resulting trade through clearing and settlement, establishing which observations and obligations can enter a model of executions.
+
+### 3. Who trades and why
+
+A trader can buy the same security to hedge an exposure, to speculate on a revision in value, or to get ahead of someone else’s order. Each interpretation predicts a different relation between the first fill, subsequent flow and the price at which a dealer can unwind. Worked examples connect a physical hedge to cash margin and the profitability of private research to executable size. Prices formed in those trades also guide investment and the allocation of capital.
 
 ## Revision log
 

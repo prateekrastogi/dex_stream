@@ -20,7 +20,7 @@ For Lehalle and Laruelle, entries use the most detailed numbered level in the co
 | H2.3 | An Institutional Trade in a NYSE Stock | 15–19 | 15 |
 | H2.4 | An Institutional Trade in a Nasdaq Stock | 19–20 | 16 |
 | H2.5 | A Very Large Block Stock Trade | 20–22 | 16 |
-| H2.6 | Some Cash Commodity and Associated Futures Market Trades | 22–26 | 3 |
+| H2.6 | Some Cash Commodity and Associated Futures Market Trades | 22–26 | 3.2 |
 | H2.7 | An Options Market Trade | 26–27 | 1.4 |
 | H2.8 | A Bond Market Trade | 28–29 | 4 |
 | H2.9 | A Foreign Exchange Trade | 29–30 | 1.2 |
@@ -54,23 +54,23 @@ For Lehalle and Laruelle, entries use the most detailed numbered level in the co
 | H7.3 | Broker Profitability | 150–159 | 10 |
 | H7.4 | The Principal–Agent Problem | 159–163 | 20 |
 | H7.5 | Dishonest Brokers | 163–172 | 19 |
-| H8.1 | Utilitarian Traders | 178–194 | 3 |
-| H8.2 | Profit-Motivated Traders | 194–197 | 3 |
-| H8.3 | Futile Traders | 197–198 | 3 |
+| H8.1 | Utilitarian Traders | 178–194 | 3.1 |
+| H8.2 | Profit-Motivated Traders | 194–197 | 3.1 |
+| H8.3 | Futile Traders | 197–198 | 3.1 |
 | H9.1 | Welfare Economics | 203–205 | 4 |
-| H9.2 | Private Benefits of Trading | 205–206 | 3 |
+| H9.2 | Private Benefits of Trading | 205–206 | 3.6 |
 | H9.3 | Public Benefits of Trading | 206 | 4 |
-| H9.4 | Public Benefits from Informative Prices | 206–214 | 3 |
+| H9.4 | Public Benefits from Informative Prices | 206–214 | 3.6 |
 | H9.5 | Public Benefits of Liquid Markets | 214–216 | 4 |
 | H9.6 | Some Objectives for Evaluating Markets | 216–217 | 18 |
-| H10.1 | Fundamental Values | 222–223 | 3 |
-| H10.2 | Informed Traders | 223–224 | 3 |
-| H10.3 | Informed Traders Make Prices Informative | 224–225 | 3 |
-| H10.4 | Informed Trading Strategies | 225–226 | 3 |
-| H10.5 | Styles of Informed Trading | 226–235 | 3 |
-| H10.6 | Competition, Trading Profits, and Informative Prices | 235–243 | 3 |
-| H11.1 | Front Runners | 245–251 | 3 |
-| H11.2 | Sentiment-Oriented Technical Traders | 251–254 | 3 |
+| H10.1 | Fundamental Values | 222–223 | 3.3 |
+| H10.2 | Informed Traders | 223–224 | 3.3 |
+| H10.3 | Informed Traders Make Prices Informative | 224–225 | 3.4 |
+| H10.4 | Informed Trading Strategies | 225–226 | 3.4 |
+| H10.5 | Styles of Informed Trading | 226–235 | 3.3 |
+| H10.6 | Competition, Trading Profits, and Informative Prices | 235–243 | 3.4 |
+| H11.1 | Front Runners | 245–251 | 3.5 |
+| H11.2 | Sentiment-Oriented Technical Traders | 251–254 | 3.5 |
 | H11.3 | Squeezers | 254–256 | 19 |
 | H11.4 | Manipulation of Stop Orders | 256 | 19 |
 | H12.1 | A Long-Side Bluff | 259–265 | 19 |
@@ -104,7 +104,7 @@ For Lehalle and Laruelle, entries use the most detailed numbered level in the co
 | H16.1 | Value Traders Supply Liquidity | 338–340 | 4 |
 | H16.2 | The Outside Spread and Its Determinants | 340–344 | 9 |
 | H16.3 | Outside Versus Dealer Spreads | 344–345 | 9 |
-| H16.4 | Value Traders and News Traders | 345 | 3 |
+| H16.4 | Value Traders and News Traders | 345 | 3.3 |
 | H17.1 | Definitions | 348–349 | 14 |
 | H17.2 | A Simple Characterization of Arbitrage | 349–350 | 14 |
 | H17.3 | Types of Arbitrage | 350–363 | 14 |
@@ -178,7 +178,7 @@ For Lehalle and Laruelle, entries use the most detailed numbered level in the co
 | H29.2 | Practical Judicial Issues | 588–591 | 19 |
 | H29.3 | The Debate Over Insider Trading | 591–597 | 19 |
 | B1.1 | The Rules of Trading | 6–10 | 2.4, 2.5 |
-| B1.2 | The Ecology of Financial Markets | 10–14 | 3 |
+| B1.2 | The Ecology of Financial Markets | 10–14 | 3.3 |
 | B1.3 | The Risks of Market-Making | 14–17 | 1.3 |
 | B1.4 | The Liquidity Game | 18–20 | 4 |
 | B2.1 | The Random Walk Model | 23–28 | 5 |
@@ -293,7 +293,7 @@ For Lehalle and Laruelle, entries use the most detailed numbered level in the co
 | BA.5 | An Alternative Market-Making Strategy | 432–434 | 10 |
 | BA.6 | Acronyms, Conventions and Symbols | 434–440 | 11 |
 | C1.1 | Electronic markets and how they function | 17–19 | 2.1 |
-| C1.2 | Classifying Market Participants | 19–21 | 3 |
+| C1.2 | Classifying Market Participants | 19–21 | 3.1 |
 | C1.3 | Trading in Electronic Markets | 21–24 | 2.2 |
 | C1.4 | The Limit Order Book | 24–29 | 6 |
 | C2.1 | Market Making | 30–39 | 9 |
@@ -511,7 +511,7 @@ The source is the book chapter unless the note cites another chapter or one of t
 | H2.2 | Working liquid size | H2 pp. 16–19 | 15 |
 | H2.3 | Pricing illiquid size | H2 pp. 19–20 | 16 |
 | H2.4 | Placing a block | H2 pp. 21–22 | 16 |
-| H2.5 | Hedging physical inventory | H2 pp. 23–26 | 3 |
+| H2.5 | Hedging physical inventory | H2 pp. 23–26 | 3.2 |
 | H2.6 | Stale option bid | H2 pp. 26–27 | 1.4 |
 | H2.7 | Negotiating bond yield | H2 pp. 28–29 | 4 |
 | H2.8 | Currency dealer markup | H2 pp. 29–30 | 1.2 |
@@ -555,35 +555,35 @@ The source is the book chapter unless the note cites another chapter or one of t
 | H7.6 | Measurable execution quality | H7 pp. 159–163 | 20 |
 | H7.7 | Sequence reveals abuse | H7 pp. 163–166 | 19 |
 | H7.8 | Account safeguards | H7 pp. 166–171 | 19 |
-| H8.1 | Who pays whom | H8 pp. 176–178 | 3 |
-| H8.2 | Consumption across time | H8 pp. 178–183 | 3 |
-| H8.3 | Transferring price risk | H8 pp. 182–188 | 3 |
+| H8.1 | Who pays whom | H8 pp. 176–178 | 3.1 |
+| H8.2 | Consumption across time | H8 pp. 178–183 | 3.1 |
+| H8.3 | Transferring price risk | H8 pp. 182–188 | 3.2 |
 | H8.4 | Sizing imperfect hedges | H8 pp. 185–187 | 14 |
-| H8.5 | Benefits beyond returns | H8 pp. 189–193 | 3 |
-| H8.6 | Speculative information | H8 pp. 194–195 | 3 |
+| H8.5 | Benefits beyond returns | H8 pp. 189–193 | 3.1 |
+| H8.6 | Speculative information | H8 pp. 194–195 | 3.1 |
 | H8.7 | Selling immediacy | H8 pp. 195–197 | 4 |
-| H8.8 | Mistaking activity for skill | H8 pp. 197–200 | 3 |
+| H8.8 | Mistaking activity for skill | H8 pp. 197–200 | 3.1 |
 | H9.1 | Whose welfare counts | H9 pp. 203–206 | 4 |
-| H9.2 | Decentralized project selection | H9 pp. 206–209 | 3 |
-| H9.3 | Pricing new capital | H9 pp. 210–211 | 3 |
-| H9.4 | Disciplining incumbent managers | H9 pp. 211–212 | 3 |
+| H9.2 | Decentralized project selection | H9 pp. 206–209 | 3.6 |
+| H9.3 | Pricing new capital | H9 pp. 210–211 | 3.6 |
+| H9.4 | Disciplining incumbent managers | H9 pp. 211–212 | 3.6 |
 | H9.5 | Limits of prices | H9 pp. 209–213 | 4 |
 | H9.6 | Gains from liquidity | H9 pp. 214–215 | 4 |
 | H9.7 | Financing price discovery | H9 pp. 215–216 | 4 |
 | H9.8 | Policy trade-offs | H9 pp. 216–218 | 18 |
-| H10.1 | Fundamental value | H10 pp. 222–226 | 3 |
-| H10.2 | Aggregating signals | H10 p. 225 | 3 |
-| H10.3 | Levels versus revisions | H10 pp. 226–232 | 3 |
+| H10.1 | Fundamental value | H10 pp. 222–226 | 3.3, 3.4 |
+| H10.2 | Aggregating signals | H10 p. 225 | 3.4 |
+| H10.3 | Levels versus revisions | H10 pp. 226–232 | 3.3 |
 | H10.4 | Relative valuation | H10 pp. 232–235 | 14 |
-| H10.5 | Depth scales profits | H10 p. 236 | 3 |
-| H10.6 | Who funds research | H10 pp. 237–239 | 3 |
-| H10.7 | Limits to efficiency | H10 pp. 238–240 | 3 |
+| H10.5 | Depth scales profits | H10 p. 236 | 3.4 |
+| H10.6 | Who funds research | H10 pp. 237–239 | 3.4 |
+| H10.7 | Limits to efficiency | H10 pp. 238–240 | 3.4 |
 | H10.8 | Disclosure changes both | H10 pp. 241–242 | 18 |
-| H11.1 | Orders as information | H11 pp. 245–247 | 3 |
+| H11.1 | Orders as information | H11 pp. 245–247 | 3.5 |
 | H11.2 | Exposure versus search | H11 pp. 247–248 | 15 |
 | H11.3 | Matching a quote | H11 pp. 248–250 | 13 |
 | H11.4 | Hidden market costs | H11 pp. 250–251 | 18 |
-| H11.5 | Forecasting future orders | H11 pp. 251–254 | 3 |
+| H11.5 | Forecasting future orders | H11 pp. 251–254 | 3.5 |
 | H11.6 | Forced counterparties | H11 pp. 254–257 | 19 |
 | H11.7 | Exposed stop orders | H11 pp. 256–257 | 19 |
 | H12.1 | Manufactured confirmation | H12 pp. 259–261 | 19 |
@@ -621,7 +621,7 @@ The source is the book chapter unless the note cites another chapter or one of t
 | H16.3 | Winner’s curse | H16 pp. 340–343 | 9 |
 | H16.4 | Outside spread | H16 pp. 340–344 | 9 |
 | H16.5 | Waiting costs | H16 pp. 344–345 | 9 |
-| H16.6 | Whose information wins | H16 pp. 345–346 | 3 |
+| H16.6 | Whose information wins | H16 pp. 345–346 | 3.3 |
 | H17.1 | Trading the basis | H17 pp. 347–350 | 14 |
 | H17.2 | Economic convergence | H17 pp. 350–354 | 14 |
 | H17.3 | Dynamic replication | H17 pp. 354–355 | 16 |
@@ -717,7 +717,7 @@ The source is the book chapter unless the note cites another chapter or one of t
 | H29.8 | Entrepreneurial incentives | H29 pp. 595–598 | 19 |
 | B1.1 | Clearing a batch | B1 pp. 5–8 | 2.5 |
 | B1.2 | Coordinating quotes | B1 pp. 8–11 | 1.1 |
-| B1.3 | What counts as information | B1 pp. 11–13 | 3 |
+| B1.3 | What counts as information | B1 pp. 11–13 | 3.3 |
 | B1.4 | The risk in fills | B1 pp. 13–16 | 1.3 |
 | B1.5 | Impact-adjusted revenue | B1 p. 16 | 1.3 |
 | B1.6 | Rare adverse jumps | B1 pp. 16–17 | 9 |
@@ -863,7 +863,7 @@ The source is the book chapter unless the note cites another chapter or one of t
 | B20.1 | Fundamental price puzzles | B20 pp. 366–368 | 5 |
 | B20.2 | Order-driven volatility | B20 pp. 368–369 | 8 |
 | B20.3 | Two efficiencies | B20 pp. 369–371 | 5 |
-| B20.4 | Forecasting future flow | B20 pp. 371–372 | 3 |
+| B20.4 | Forecasting future flow | B20 pp. 371–372 | 3.5 |
 | B20.5 | Collective pricing errors | B20 pp. 372–374 | 19 |
 | B20.6 | Feedback threshold | B20 pp. 373–375 | 19 |
 | B20.7 | Interpreting unpredictability | B20 pp. 375–376 | 5 |
