@@ -55,7 +55,7 @@ Guéant’s printed p. 191 jumps to p. 210. Figures 9.8–9.9 on p. 191 and 10.5
 | 10 | Whether market making pays | [ch10-whether-market-making-pays.md](ch10-whether-market-making-pays.md) | 6359 | drafted |
 | 11 | Mathematical tools | [ch11-mathematical-tools.md](ch11-mathematical-tools.md) | 6458 | drafted |
 | 12 | Inventory risk and optimal quotes | [ch12-inventory-risk-and-optimal-quotes.md](ch12-inventory-risk-and-optimal-quotes.md) | 5924 | drafted |
-| 13 | Fill probability and quote placement | [ch13-fill-probability-and-quote-placement.md](ch13-fill-probability-and-quote-placement.md) | 0 | todo |
+| 13 | Fill probability and quote placement | [ch13-fill-probability-and-quote-placement.md](ch13-fill-probability-and-quote-placement.md) | 7931 | drafted |
 | 14 | Adverse selection, signals and several assets | [ch14-adverse-selection-signals-and-several-assets.md](ch14-adverse-selection-signals-and-several-assets.md) | 0 | todo |
 | 15 | Optimal execution | [ch15-optimal-execution.md](ch15-optimal-execution.md) | 0 | todo |
 | 16 | Pricing liquidity | [ch16-pricing-liquidity.md](ch16-pricing-liquidity.md) | 0 | todo |
@@ -117,6 +117,10 @@ A certainty equivalent puts the risk of a future position in the same units as t
 ### 12. Inventory risk and optimal quotes
 
 A fill earns an immediate price concession and changes what the dealer can earn on its remaining inventory. Solving for the value of each feasible position gives a pair of quote prices, the correct one-sided rule at a hard limit and the effect of a costly closing trade. A long-horizon approximation shows how volatility and the opportunity to trade again jointly determine the inventory skew. When the tick fixes the price, the same comparison determines whether to join each side and how much to show.
+
+### 13. Fill probability and quote placement
+
+The value of a resting quote depends on what happens after both a fill and a miss. A measured fill rate depends on the submitted cohort, the time at risk and the volume with better priority. Conditional on those inputs, a dealer can choose a price, retain or surrender queue position, or switch to an immediate trade as a deadline approaches. A worked three-venue order shows how different amounts of opposing flow and different queue burdens determine the fastest passive split.
 
 ## Revision log
 
