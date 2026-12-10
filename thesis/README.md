@@ -56,7 +56,7 @@ Guéant’s printed p. 191 jumps to p. 210. Figures 9.8–9.9 on p. 191 and 10.5
 | 11 | Mathematical tools | [ch11-mathematical-tools.md](ch11-mathematical-tools.md) | 6458 | drafted |
 | 12 | Inventory risk and optimal quotes | [ch12-inventory-risk-and-optimal-quotes.md](ch12-inventory-risk-and-optimal-quotes.md) | 5924 | drafted |
 | 13 | Fill probability and quote placement | [ch13-fill-probability-and-quote-placement.md](ch13-fill-probability-and-quote-placement.md) | 7931 | drafted |
-| 14 | Adverse selection, signals and several assets | [ch14-adverse-selection-signals-and-several-assets.md](ch14-adverse-selection-signals-and-several-assets.md) | 0 | todo |
+| 14 | Adverse selection, signals and several assets | [ch14-adverse-selection-signals-and-several-assets.md](ch14-adverse-selection-signals-and-several-assets.md) | 8704 | drafted |
 | 15 | Optimal execution | [ch15-optimal-execution.md](ch15-optimal-execution.md) | 0 | todo |
 | 16 | Pricing liquidity | [ch16-pricing-liquidity.md](ch16-pricing-liquidity.md) | 0 | todo |
 | 17 | Fragmentation, routing and dark liquidity | [ch17-fragmentation-routing-and-dark-liquidity.md](ch17-fragmentation-routing-and-dark-liquidity.md) | 0 | todo |
@@ -121,6 +121,10 @@ A fill earns an immediate price concession and changes what the dealer can earn 
 ### 13. Fill probability and quote placement
 
 The value of a resting quote depends on what happens after both a fill and a miss. A measured fill rate depends on the submitted cohort, the time at risk and the volume with better priority. Conditional on those inputs, a dealer can choose a price, retain or surrender queue position, or switch to an immediate trade as a deadline approaches. A worked three-venue order shows how different amounts of opposing flow and different queue burdens determine the fastest passive split.
+
+### 14. Adverse selection, signals and several assets
+
+An arriving order can change the reference price immediately or change the drift a dealer earns on its remaining position. Comparing a fill with a miss under the same news identifies when to charge a markout and when to withdraw a side. A second asset offers a hedge only to the extent that its relationship with the first survives execution, funding and the time required for convergence. A joint inventory calculation then shows how one customer fill can change several quotes and how a costly hedge changes the path out of a position.
 
 ## Revision log
 
