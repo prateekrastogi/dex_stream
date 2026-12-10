@@ -2,6 +2,8 @@
 
 ## Abstract
 
+A dealer sells the right to trade immediately and at a known price. It earns the quoted concession only on the shares that reach its order and bears the risk of finding the next counterparty. Following cash and inventory through that transfer connects the economics of the spread to three measurable quantities: the probability of execution, the price change conditional on a fill and the cost of closing the resulting position. The same public bid can be profitable at the front of a queue and costly farther back. A model of optimal quotes assigns a value to one more share at each inventory, then compares that value with the concession and arrival rate on each available side. A fixed tick, scarce hedge liquidity, an approaching deadline or a client’s benchmark can change which action implements the model’s decision. Evidence from queues, parent orders, fragmented venues and stressed markets shows how to test that decision, including the orders that missed and the inventory still to be sold. The thesis reconciles the five books where their assumptions coincide and identifies the observations needed where they imply different trading decisions.
+
 ## Sources
 
 Citations use the book key followed by the chapter number or appendix letter and the printed page. L0 denotes the unnumbered introduction. G7A denotes the impact-estimation appendix to chapter 7.
@@ -43,28 +45,28 @@ Guéant’s printed p. 191 jumps to p. 210. Figures 9.8–9.9 on p. 191 and 10.5
 
 | Ch | Title | File | Words | Status |
 |---|---|---|---|---|
-| 1 | The market-making problem | [ch01-the-market-making-problem.md](ch01-the-market-making-problem.md) | 4428 | drafted |
-| 2 | Markets, orders and rules | [ch02-markets-orders-and-rules.md](ch02-markets-orders-and-rules.md) | 7236 | drafted |
-| 3 | Who trades and why | [ch03-who-trades-and-why.md](ch03-who-trades-and-why.md) | 4808 | drafted |
-| 4 | Liquidity and its suppliers | [ch04-liquidity-and-its-suppliers.md](ch04-liquidity-and-its-suppliers.md) | 4333 | drafted |
-| 5 | Prices and volatility | [ch05-prices-and-volatility.md](ch05-prices-and-volatility.md) | 4904 | drafted |
-| 6 | The limit order book | [ch06-the-limit-order-book.md](ch06-the-limit-order-book.md) | 8572 | drafted |
-| 7 | Order flow | [ch07-order-flow.md](ch07-order-flow.md) | 6494 | drafted |
-| 8 | Price impact | [ch08-price-impact.md](ch08-price-impact.md) | 7310 | drafted |
-| 9 | Why there is a spread | [ch09-why-there-is-a-spread.md](ch09-why-there-is-a-spread.md) | 8822 | drafted |
-| 10 | Whether market making pays | [ch10-whether-market-making-pays.md](ch10-whether-market-making-pays.md) | 6417 | drafted |
-| 11 | Mathematical tools | [ch11-mathematical-tools.md](ch11-mathematical-tools.md) | 6549 | drafted |
-| 12 | Inventory risk and optimal quotes | [ch12-inventory-risk-and-optimal-quotes.md](ch12-inventory-risk-and-optimal-quotes.md) | 5962 | drafted |
-| 13 | Fill probability and quote placement | [ch13-fill-probability-and-quote-placement.md](ch13-fill-probability-and-quote-placement.md) | 8008 | drafted |
-| 14 | Adverse selection, signals and several assets | [ch14-adverse-selection-signals-and-several-assets.md](ch14-adverse-selection-signals-and-several-assets.md) | 8810 | drafted |
-| 15 | Optimal execution | [ch15-optimal-execution.md](ch15-optimal-execution.md) | 8802 | drafted |
-| 16 | Pricing liquidity | [ch16-pricing-liquidity.md](ch16-pricing-liquidity.md) | 6405 | drafted |
-| 17 | Fragmentation, routing and dark liquidity | [ch17-fragmentation-routing-and-dark-liquidity.md](ch17-fragmentation-routing-and-dark-liquidity.md) | 6549 | drafted |
-| 18 | Market design | [ch18-market-design.md](ch18-market-design.md) | 7287 | drafted |
-| 19 | Stress, manipulation and stability | [ch19-stress-manipulation-and-stability.md](ch19-stress-manipulation-and-stability.md) | 6478 | drafted |
-| 20 | Measuring the business | [ch20-measuring-the-business.md](ch20-measuring-the-business.md) | 6631 | drafted |
-| 21 | The market maker end to end | [ch21-the-market-maker-end-to-end.md](ch21-the-market-maker-end-to-end.md) | 0 | todo |
-| 22 | What the five books add up to | [ch22-what-the-five-books-add-up-to.md](ch22-what-the-five-books-add-up-to.md) | 0 | todo |
+| 1 | The market-making problem | [ch01-the-market-making-problem.md](ch01-the-market-making-problem.md) | 2132 | drafted |
+| 2 | Markets, orders and rules | [ch02-markets-orders-and-rules.md](ch02-markets-orders-and-rules.md) | 3559 | drafted |
+| 3 | Who trades and why | [ch03-who-trades-and-why.md](ch03-who-trades-and-why.md) | 2310 | drafted |
+| 4 | Liquidity and its suppliers | [ch04-liquidity-and-its-suppliers.md](ch04-liquidity-and-its-suppliers.md) | 2096 | drafted |
+| 5 | Prices and volatility | [ch05-prices-and-volatility.md](ch05-prices-and-volatility.md) | 2433 | drafted |
+| 6 | The limit order book | [ch06-the-limit-order-book.md](ch06-the-limit-order-book.md) | 4444 | drafted |
+| 7 | Order flow | [ch07-order-flow.md](ch07-order-flow.md) | 4441 | drafted |
+| 8 | Price impact | [ch08-price-impact.md](ch08-price-impact.md) | 4380 | drafted |
+| 9 | Why there is a spread | [ch09-why-there-is-a-spread.md](ch09-why-there-is-a-spread.md) | 5270 | drafted |
+| 10 | Whether market making pays | [ch10-whether-market-making-pays.md](ch10-whether-market-making-pays.md) | 5081 | drafted |
+| 11 | Mathematical tools | [ch11-mathematical-tools.md](ch11-mathematical-tools.md) | 4886 | drafted |
+| 12 | Inventory risk and optimal quotes | [ch12-inventory-risk-and-optimal-quotes.md](ch12-inventory-risk-and-optimal-quotes.md) | 4763 | drafted |
+| 13 | Fill probability and quote placement | [ch13-fill-probability-and-quote-placement.md](ch13-fill-probability-and-quote-placement.md) | 5207 | drafted |
+| 14 | Adverse selection, signals and several assets | [ch14-adverse-selection-signals-and-several-assets.md](ch14-adverse-selection-signals-and-several-assets.md) | 6709 | drafted |
+| 15 | Optimal execution | [ch15-optimal-execution.md](ch15-optimal-execution.md) | 5444 | drafted |
+| 16 | Pricing liquidity | [ch16-pricing-liquidity.md](ch16-pricing-liquidity.md) | 3621 | drafted |
+| 17 | Fragmentation, routing and dark liquidity | [ch17-fragmentation-routing-and-dark-liquidity.md](ch17-fragmentation-routing-and-dark-liquidity.md) | 3700 | drafted |
+| 18 | Market design | [ch18-market-design.md](ch18-market-design.md) | 3694 | drafted |
+| 19 | Stress, manipulation and stability | [ch19-stress-manipulation-and-stability.md](ch19-stress-manipulation-and-stability.md) | 3120 | drafted |
+| 20 | Measuring the business | [ch20-measuring-the-business.md](ch20-measuring-the-business.md) | 4088 | drafted |
+| 21 | The market maker end to end | [ch21-the-market-maker-end-to-end.md](ch21-the-market-maker-end-to-end.md) | 2097 | drafted |
+| 22 | What the five books add up to | [ch22-what-the-five-books-add-up-to.md](ch22-what-the-five-books-add-up-to.md) | 1872 | drafted |
 
 Every source assignment fits chapters 1–20. The two synthesis chapters follow the source-based drafts. The notation, section-by-section comparison, and source coverage have separate indexes. [Notation](notation.md) · [Concordance](concordance.md) · [Coverage](coverage.md)
 
@@ -150,9 +152,18 @@ A price move can reveal news, reflect a financing constraint or attract trades t
 
 A favorable fill can conceal a costly order. Comparing the actual position with the position authorized at decision time reveals the effects of delay, partial execution and the benchmark the customer chose. Trade records, synchronized venue data and a history of comparable instructions then support estimates of what the next order might cost. The same care with exposure, selection and sampling is needed before attributing returns to a desk's skill or committing more capital to it.
 
+### 21. The market maker end to end
+
+A dealer buys at its bid and sells at its next ask, yet finishes the round trip with a cash loss. Following those two decisions links the inventory account to the price forecast, fill probability, queue priority and executable hedge. Comparing the realized cash with the alternatives available at the time identifies which assumption the next quote should revise.
+
+### 22. What the five books add up to
+
+Two dealers at the same bid can earn opposite returns because they face different sellers and different costs of exit. The common economic argument survives a change of venue, while its predictions for price, size and participation depend on how the next execution is allocated. Disagreements about volatility, impact and the benefits of speed point to different measurable outcomes. The chapter distinguishes questions that need better trading data from those that need the missing pages of Guéant.
+
 ## Revision log
 
 | When | Pass | Chapters | What changed |
 |---|---|---|---|
 | 2026-12-11 04:57 | 1 Accuracy | 1–20 | Reopened the cited book pages, Cartea scans and Guéant substitute documents. Corrected the queue rebate denominator, spread and adverse-selection conditions, liquidation calibration, option-hedge assumptions and measurement conventions. |
 | 2026-12-11 05:01 | 2 Completeness | 1–20 | Compared all 484 source-section rows and 713 chapter-note rows with their destinations. Expanded cross-references for material split between chapters, restored liquidation and queue-risk details, and distinguished the evidence for book depth from the observations used to infer it. |
+| 2026-12-11 05:20 | 3 Integration | 1–22 | Consolidated repeated explanations of inventory, queue priority, impact and benchmarks. Distinguished the client’s side from the aggressor’s side in spread accounting. Reconciled notation for ticks, midpoint jumps and trading rates, and wrote the two synthesis chapters and the abstract. |
