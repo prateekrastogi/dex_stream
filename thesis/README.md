@@ -47,7 +47,7 @@ Guéant’s printed p. 191 jumps to p. 210. Figures 9.8–9.9 on p. 191 and 10.5
 | 2 | Markets, orders and rules | [ch02-markets-orders-and-rules.md](ch02-markets-orders-and-rules.md) | 7160 | drafted |
 | 3 | Who trades and why | [ch03-who-trades-and-why.md](ch03-who-trades-and-why.md) | 4802 | drafted |
 | 4 | Liquidity and its suppliers | [ch04-liquidity-and-its-suppliers.md](ch04-liquidity-and-its-suppliers.md) | 4305 | drafted |
-| 5 | Prices and volatility | [ch05-prices-and-volatility.md](ch05-prices-and-volatility.md) | 0 | todo |
+| 5 | Prices and volatility | [ch05-prices-and-volatility.md](ch05-prices-and-volatility.md) | 4904 | drafted |
 | 6 | The limit order book | [ch06-the-limit-order-book.md](ch06-the-limit-order-book.md) | 0 | todo |
 | 7 | Order flow | [ch07-order-flow.md](ch07-order-flow.md) | 0 | todo |
 | 8 | Price impact | [ch08-price-impact.md](ch08-price-impact.md) | 0 | todo |
@@ -85,6 +85,10 @@ A trader can buy the same security to hedge an exposure, to speculate on a revis
 ### 4. Liquidity and its suppliers
 
 The quantity a dealer can trade depends on the price concession it accepts and how long it can wait. A negotiated bond purchase and a stock block sale identify who finds the counterparty, who carries inventory and who ultimately absorbs the risk. Displayed depth and turnover measure different stages of this process. Its benefits can reach an issuer raising capital and customers whose supplier uses a hedge to specialize in production.
+
+### 5. Prices and volatility
+
+Successive transaction prices can reverse because counterparties alternate even when fundamental value barely moves. A volatility signature asks how the variance per unit time changes with the sampling interval, while tail probabilities and clusters of activity describe risks that the variance alone misses. Daily regressions, intraday transitions and asynchronously observed hedges show which facts a dealer can use at the instant of quoting. The evidence constrains forecasts of returns more directly than it identifies fundamental value.
 
 ## Revision log
 

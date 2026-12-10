@@ -123,9 +123,9 @@ For Lehalle and Laruelle, entries use the most detailed numbered level in the co
 | H19.2 | Liquidity Dimensions | 398–400 | 4.3 |
 | H19.3 | The Who, How, and Why of Liquidity | 400–405 | 4.4 |
 | H19.4 | An Illustrative Example | 405–408 | 4.5 |
-| H20.1 | Fundamental Volatility | 411–413 | 5 |
-| H20.2 | Transitory Volatility | 413–414 | 5 |
-| H20.3 | Measuring Volatility and Its Components | 414–416 | 5 |
+| H20.1 | Fundamental Volatility | 411–413 | 5.1 |
+| H20.2 | Transitory Volatility | 413–414 | 5.1 |
+| H20.3 | Measuring Volatility and Its Components | 414–416 | 5.1 |
 | H21.1 | Transaction Cost Components | 421–422 | 20 |
 | H21.2 | Implicit Transaction Cost Estimation Methods | 422–423 | 20 |
 | H21.3 | Measuring Transaction Costs with Specified Price Benchmarks | 423–427 | 20 |
@@ -181,10 +181,10 @@ For Lehalle and Laruelle, entries use the most detailed numbered level in the co
 | B1.2 | The Ecology of Financial Markets | 10–14 | 3.3 |
 | B1.3 | The Risks of Market-Making | 14–17 | 1.3 |
 | B1.4 | The Liquidity Game | 18–20 | 4.6 |
-| B2.1 | The Random Walk Model | 23–28 | 5 |
-| B2.2 | Jumps and Intermittency in Financial Markets | 28–33 | 5 |
-| B2.3 | Why Do Prices Move? | 33–36 | 5 |
-| B2.4 | Summary and Outlook | 36–37 | 5 |
+| B2.1 | The Random Walk Model | 23–28 | 5.2 |
+| B2.2 | Jumps and Intermittency in Financial Markets | 28–33 | 5.3 |
+| B2.3 | Why Do Prices Move? | 33–36 | 5.6 |
+| B2.4 | Summary and Outlook | 36–37 | 5.6 |
 | B3.1 | The Mechanics of LOB Trading | 44–52 | 2.3 |
 | B3.2 | Practical Considerations | 52–57 | 2.3, 2.5 |
 | B4.1 | Summary Statistics | 59 | 6 |
@@ -221,7 +221,7 @@ For Lehalle and Laruelle, entries use the most detailed numbered level in the co
 | B9.1 | Point Processes | 164–166 | 7 |
 | B9.2 | Hawkes Processes | 166–173 | 7 |
 | B9.3 | Empirical Calibration of Hawkes Processes | 173–179 | 7 |
-| B9.4 | From Hawkes Processes to Price Statistics | 179–181 | 5 |
+| B9.4 | From Hawkes Processes to Price Statistics | 179–181 | 5.3 |
 | B9.5 | Generalised Hawkes Processes | 181–183 | 7 |
 | B9.6 | Conclusion and Open Issues | 183–185 | 7 |
 | B10.1 | Empirical Evidence | 188–189 | 7 |
@@ -274,10 +274,10 @@ For Lehalle and Laruelle, entries use the most detailed numbered level in the co
 | B19.4 | Impact Decay | 359–361 | 8 |
 | B19.5 | Absence of Price Manipulation | 361–362 | 19 |
 | B19.6 | Conclusion and Open Problems | 362–364 | 8 |
-| B20.1 | The Efficient-Market View | 366–368 | 5 |
+| B20.1 | The Efficient-Market View | 366–368 | 5.6 |
 | B20.2 | Order-Driven Prices | 368–372 | 8 |
 | B20.3 | A Self-Referential Model for Prices | 372–375 | 19 |
-| B20.4 | Conclusion | 375–376 | 5 |
+| B20.4 | Conclusion | 375–376 | 5.6 |
 | B21.1 | The Many Facets of Optimal Execution | 385–386 | 15 |
 | B21.2 | The Optimal Scheduling Problem | 386–393 | 15 |
 | B21.3 | Market Orders or Limit Orders? | 394–397 | 13 |
@@ -299,14 +299,14 @@ For Lehalle and Laruelle, entries use the most detailed numbered level in the co
 | C2.1 | Market Making | 30–39 | 9 |
 | C2.2 | Trading on an Informational Advantage | 39–42 | 9 |
 | C2.3 | Market Making with an Informational Disadvantage | 42–45 | 9 |
-| C3.1 | Introduction | 47–52 | 5 |
-| C3.2 | Asset Prices and Returns Intraday | 52–54 | 5 |
+| C3.1 | Introduction | 47–52 | 5.5 |
+| C3.2 | Asset Prices and Returns Intraday | 52–54 | 5.5 |
 | C3.3 | Interarrival Times | 54–56 | 7 |
 | C3.4 | Latency and Tick Size | 56–58 | 18 |
-| C3.5 | Non-Markovian Nature of Price Changes | 58–60 | 5 |
+| C3.5 | Non-Markovian Nature of Price Changes | 58–60 | 5.5 |
 | C3.6 | Market Fragmentation | 60–63 | 17 |
 | C3.7 | Empirics of Pairs Trading | 63–65 | 14 |
-| C4.1 | Daily Volume and Volatility | 67–69 | 5 |
+| C4.1 | Daily Volume and Volatility | 67–69 | 5.4 |
 | C4.2 | Intraday Activity | 69–74 | 7 |
 | C4.3 | Trading and Market Quality | 74–93 | 20 |
 | C4.4 | Messages and Cancellation Activity | 93–97 | 13 |
@@ -481,16 +481,16 @@ For Lehalle and Laruelle, entries use the most detailed numbered level in the co
 | LA.10 | Simple Linear Regression Model (section introduction) | 292–293 | 20 |
 | LA.10.1 | Model presentation | 293–295 | 20 |
 | LA.10.2 | Application to relation between spread and volatility | 295–298 | 20 |
-| LA.11.1 | Introduction to time series | 298–302 | 5 |
+| LA.11.1 | Introduction to time series | 298–302 | 5.4 |
 | LA.11.2 | Example of volume model | 302–304 | 15 |
 | LA.12 | Clusters of Liquidity (section introduction) | 304–305 | 7 |
 | LA.12.1 | Introduction to point processes | 305–308 | 7 |
 | LA.12.2 | One-dimensional Hawkes processes | 308–311 | 7 |
 | LA.12.3 | The propagator model | 311–316 | 8 |
-| LA.13.1 | Volatility and signature plot | 316–318 | 5 |
-| LA.13.2 | Correlation and Epps effect | 318 | 5 |
-| LA.14 | Averaging Effect (section introduction) | 318–319 | 5 |
-| LA.14.1 | Mean vs. path | 319 | 5 |
+| LA.13.1 | Volatility and signature plot | 316–318 | 5.2 |
+| LA.13.2 | Correlation and Epps effect | 318 | 5.4 |
+| LA.14 | Averaging Effect (section introduction) | 318–319 | 5.4 |
+| LA.14.1 | Mean vs. path | 319 | 5.4 |
 | LA.14.2 | Regression of average quantities vs. mean of the regressions | 319–321 | 20 |
 
 ## B. Note bullets
@@ -643,11 +643,11 @@ The source is the book chapter unless the note cites another chapter or one of t
 | H19.4 | Dealer specialization | H19 pp. 401–402 | 4.4 |
 | H19.5 | Resiliency through valuation | H19 pp. 402–404 | 4.5 |
 | H19.6 | Depth across markets | H19 pp. 405–408 | 4.5 |
-| H20.1 | Surprise changes value | H20 pp. 410–411 | 5 |
-| H20.2 | Exposure to shocks | H20 pp. 412–413 | 5 |
-| H20.3 | Temporary price pressure | H20 pp. 413–414 | 5 |
-| H20.4 | Comparable claims | H20 pp. 413–414 | 5 |
-| H20.5 | Roll’s decomposition | H20 p. 415 | 5 |
+| H20.1 | Surprise changes value | H20 pp. 410–411 | 5.1 |
+| H20.2 | Exposure to shocks | H20 pp. 412–413 | 5.1 |
+| H20.3 | Temporary price pressure | H20 pp. 413–414 | 5.1 |
+| H20.4 | Comparable claims | H20 pp. 413–414 | 5.1 |
+| H20.5 | Roll’s decomposition | H20 p. 415 | 5.1 |
 | H20.6 | Inferring the spread | H20 pp. 415–416 | 20 |
 | H21.1 | Signed cost estimate | H21 pp. 420–423 | 20 |
 | H21.2 | Effective versus realized | H21 pp. 424–426 | 20 |
@@ -722,13 +722,13 @@ The source is the book chapter unless the note cites another chapter or one of t
 | B1.5 | Impact-adjusted revenue | B1 p. 16 | 1.3 |
 | B1.6 | Rare adverse jumps | B1 pp. 16–17 | 9 |
 | B1.7 | Latent versus revealed | B1 pp. 18–19 | 4.6 |
-| B2.1 | Diffusion benchmark | B2 pp. 22–24 | 5 |
-| B2.2 | Volatility signature | B2 pp. 24–26 | 5 |
-| B2.3 | Microstructure noise | B2 pp. 26–28 | 5 |
-| B2.4 | Heavy tails | B2 pp. 29–30 | 5 |
-| B2.5 | Volatility memory | B2 pp. 30–31 | 5 |
-| B2.6 | Trading clock | B2 pp. 32–33 | 5 |
-| B2.7 | News and efficiency | B2 pp. 34–36 | 5 |
+| B2.1 | Diffusion benchmark | B2 pp. 22–24 | 5.2 |
+| B2.2 | Volatility signature | B2 pp. 24–26 | 5.2 |
+| B2.3 | Microstructure noise | B2 pp. 26–28 | 5.2 |
+| B2.4 | Heavy tails | B2 pp. 29–30 | 5.3 |
+| B2.5 | Volatility memory | B2 pp. 30–31 | 5.3 |
+| B2.6 | Trading clock | B2 pp. 32–33 | 5.3 |
+| B2.7 | News and efficiency | B2 pp. 34–36 | 5.6 |
 | B3.1 | Resting and crossing | B3 pp. 44–46 | 2.3 |
 | B3.2 | Price of immediacy | B3 pp. 43–46 | 4.3 |
 | B3.3 | Best quote geometry | B3 pp. 46–49 | 2.3 |
@@ -782,9 +782,9 @@ The source is the book chapter unless the note cites another chapter or one of t
 | B9.3 | Count dispersion | B9 pp. 165–175 | 7 |
 | B9.4 | Critical memory | B9 pp. 170–175 | 7 |
 | B9.5 | Estimating feedback | B9 pp. 175–179 | 7 |
-| B9.6 | Volatility clock | B9 pp. 179–181 | 5 |
+| B9.6 | Volatility clock | B9 pp. 179–181 | 5.3 |
 | B9.7 | Multiple event types | B9 pp. 181–182 | 7 |
-| B9.8 | Price feedback | B9 pp. 183–184 | 5 |
+| B9.8 | Price feedback | B9 pp. 183–184 | 5.3 |
 | B10.1 | Directional memory | B10 pp. 187–189 | 7 |
 | B10.2 | Depletion matters | B10 pp. 189–191 | 7 |
 | B10.3 | Efficiency paradox | B10 pp. 191–192 | 7 |
@@ -860,13 +860,13 @@ The source is the book chapter unless the note cites another chapter or one of t
 | B19.5 | Impact relaxation | B19 pp. 359–361 | 8 |
 | B19.6 | Reversal and cost | B19 pp. 361–362 | 19 |
 | B19.7 | Model limits | B19 pp. 362–364 | 8 |
-| B20.1 | Fundamental price puzzles | B20 pp. 366–368 | 5 |
+| B20.1 | Fundamental price puzzles | B20 pp. 366–368 | 5.6 |
 | B20.2 | Order-driven volatility | B20 pp. 368–369 | 8 |
-| B20.3 | Two efficiencies | B20 pp. 369–371 | 5 |
+| B20.3 | Two efficiencies | B20 pp. 369–371 | 5.6 |
 | B20.4 | Forecasting future flow | B20 pp. 371–372 | 3.5 |
 | B20.5 | Collective pricing errors | B20 pp. 372–374 | 19 |
 | B20.6 | Feedback threshold | B20 pp. 373–375 | 19 |
-| B20.7 | Interpreting unpredictability | B20 pp. 375–376 | 5 |
+| B20.7 | Interpreting unpredictability | B20 pp. 375–376 | 5.6 |
 | B21.1 | Execution objective | B21 p. 402 | 20 |
 | B21.2 | Equal marginal cost | B21 pp. 387–389 | 15 |
 | B21.3 | Risk front-loading | B21 p. 390 | 15 |
@@ -904,13 +904,13 @@ The source is the book chapter unless the note cites another chapter or one of t
 | C2.6 | Pricing trade direction | C2 pp. 42–45 | 9 |
 | C2.7 | Losing noise demand | C2 pp. 45–46 | 9 |
 | C3.1 | Reconstructing the book | C3 pp. 47–50 | 6 |
-| C3.2 | Flow versus forecast | C3 pp. 50–52 | 5 |
-| C3.3 | Depth-weighted prices | C3 pp. 53–54 | 5 |
+| C3.2 | Flow versus forecast | C3 pp. 50–52 | 5.5 |
+| C3.3 | Depth-weighted prices | C3 pp. 53–54 | 5.5 |
 | C3.4 | Quote-event timing | C3 pp. 54–55 | 7 |
 | C3.5 | Latency and reversals | C3 pp. 56–60 | 18 |
 | C3.6 | Routing across venues | C3 pp. 60–63 | 17 |
 | C3.7 | Extracting relative value | C3 pp. 63–65 | 14 |
-| C4.1 | Volume persistence | C4 pp. 67–69 | 5 |
+| C4.1 | Volume persistence | C4 pp. 67–69 | 5.4 |
 | C4.2 | Timing order flow | C4 pp. 69–74 | 7 |
 | C4.3 | Measuring execution cost | C4 pp. 75–79 | 20 |
 | C4.4 | Depth and volatility | C4 pp. 79–85 | 6 |
@@ -1201,14 +1201,14 @@ The source is the book chapter unless the note cites another chapter or one of t
 | LA.28 | Fit the line | LA pp. 292–294 | 20 |
 | LA.29 | Quantify uncertainty | LA pp. 294–295 | 20 |
 | LA.30 | Choose the scale | LA pp. 295–298 | 20 |
-| LA.31 | Estimate the trend | LA pp. 298–300 | 5 |
-| LA.32 | Recover seasonal factors | LA pp. 300–302 | 5 |
+| LA.31 | Estimate the trend | LA pp. 298–300 | 5.4 |
+| LA.32 | Recover seasonal factors | LA pp. 300–302 | 5.4 |
 | LA.33 | Calendar-specific volume | LA pp. 302–304 | 15 |
 | LA.34 | Event-time intensity | LA pp. 304–308 | 7 |
 | LA.35 | Self-exciting flow | LA pp. 308–311 | 7 |
 | LA.36 | Recover transient impact | LA pp. 311–313 | 8 |
 | LA.37 | Test across participants | LA pp. 313–316 | 8 |
-| LA.38 | Variance signature plot | LA pp. 316–318 | 5 |
-| LA.39 | Asynchronous covariance | LA pp. 318–319 | 5 |
-| LA.40 | Mean versus path | LA pp. 318–320 | 5 |
+| LA.38 | Variance signature plot | LA pp. 316–318 | 5.2 |
+| LA.39 | Asynchronous covariance | LA pp. 318–319 | 5.4 |
+| LA.40 | Mean versus path | LA pp. 318–320 | 5.4 |
 | LA.41 | Aggregation changes regression | LA pp. 319–321 | 20 |
