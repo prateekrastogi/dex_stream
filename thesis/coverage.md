@@ -8,12 +8,12 @@ For Lehalle and Laruelle, entries use the most detailed numbered level in the co
 
 | Section | Title | Printed pp. | Thesis § |
 |---|---|---|---|
-| H1.1 | Scope of the Book | 3 | 1 |
-| H1.2 | Objectives | 3–4 | 1 |
+| H1.1 | Scope of the Book | 3 | 1.1 |
+| H1.2 | Objectives | 3–4 | 1.6 |
 | H1.3 | Instruments and Markets | 4–5 | 2 |
-| H1.4 | A Brief Overview of Trading and Exchanges | 5–7 | 1 |
-| H1.5 | Key Recurrent Themes | 7–8 | 1 |
-| H1.6 | Outline of the Book | 8–9 | 1 |
+| H1.4 | A Brief Overview of Trading and Exchanges | 5–7 | 1.1 |
+| H1.5 | Key Recurrent Themes | 7–8 | 1.1 |
+| H1.6 | Outline of the Book | 8–9 | 1.6 |
 | H1.7 | An Important Disclaimer | 9–10 | 18 |
 | H2.1 | A Retail Trade in an NYSE-Listed Stock | 11–14 | 2 |
 | H2.2 | A Retail Trade in a Nasdaq Stock | 14–15 | 17 |
@@ -21,9 +21,9 @@ For Lehalle and Laruelle, entries use the most detailed numbered level in the co
 | H2.4 | An Institutional Trade in a Nasdaq Stock | 19–20 | 16 |
 | H2.5 | A Very Large Block Stock Trade | 20–22 | 16 |
 | H2.6 | Some Cash Commodity and Associated Futures Market Trades | 22–26 | 3 |
-| H2.7 | An Options Market Trade | 26–27 | 1 |
+| H2.7 | An Options Market Trade | 26–27 | 1.4 |
 | H2.8 | A Bond Market Trade | 28–29 | 4 |
-| H2.9 | A Foreign Exchange Trade | 29–30 | 1 |
+| H2.9 | A Foreign Exchange Trade | 29–30 | 1.2 |
 | H3.1 | Who Are the Players? | 32–34 | 2 |
 | H3.2 | Trade Facilitators | 34–38 | 2 |
 | H3.3 | Trading Instruments | 38–44 | 2 |
@@ -179,7 +179,7 @@ For Lehalle and Laruelle, entries use the most detailed numbered level in the co
 | H29.3 | The Debate Over Insider Trading | 591–597 | 19 |
 | B1.1 | The Rules of Trading | 6–10 | 2 |
 | B1.2 | The Ecology of Financial Markets | 10–14 | 3 |
-| B1.3 | The Risks of Market-Making | 14–17 | 1 |
+| B1.3 | The Risks of Market-Making | 14–17 | 1.3 |
 | B1.4 | The Liquidity Game | 18–20 | 4 |
 | B2.1 | The Random Walk Model | 23–28 | 5 |
 | B2.2 | Jumps and Intermittency in Financial Markets | 28–33 | 5 |
@@ -342,7 +342,7 @@ For Lehalle and Laruelle, entries use the most detailed numbered level in the co
 | C9.4 | Including Impact of Other Traders | 224–228 | 15 |
 | C9.5 | Utility Maximiser | 228–231 | 15 |
 | C9.7 | Exercises | 232–233 | 15 |
-| C10.1 | Introduction | 234–235 | 1 |
+| C10.1 | Introduction | 234–235 | 1.2 |
 | C10.2 | Market Making | 235–246 | 12 |
 | C10.3 | Utility Maximising Market Maker | 246–248 | 12 |
 | C10.4 | Market Making with Adverse Selection | 248–257 | 14 |
@@ -361,7 +361,7 @@ For Lehalle and Laruelle, entries use the most detailed numbered level in the co
 | CA.3 | Doubly Stochastic Poisson Processes | 302–305 | 11 |
 | CA.4 | Feynman–Kac and PDEs | 305–307 | 11 |
 | G1.1 | A brief history of Quantitative Finance | 3–9 | 16 |
-| G1.2 | Optimal execution and market making in the extended market microstructure literature | 10–13 | 1 |
+| G1.2 | Optimal execution and market making in the extended market microstructure literature | 10–13 | 1.6 |
 | G2.1 | Introduction | 15–17 | 2 |
 | G2.2 | Stock markets | 17–30 | 2 |
 | G2.3 | Bond markets | 30–34 | 2 |
@@ -407,7 +407,7 @@ For Lehalle and Laruelle, entries use the most detailed numbered level in the co
 | GA.3 | Certainty equivalent and indifference pricing | 247–250 | 11 |
 | GB.1 | Basic notions of convex analysis | 251–256 | 11 |
 | GB.2 | Calculus of variations | 257–264 | 11 |
-| L0 | Introduction | 1–31 | 1 |
+| L0 | Introduction | 1–31 | 1.5 |
 | L1.1.1 | The market share: A not so obvious liquidity metric | 33–39 | 17 |
 | L1.1.2 | Phase 1: First attempts of fragmentation | 39–50 | 17 |
 | L1.1.3 | Phase 2: Convergence towards a European offer | 50–54 | 17 |
@@ -499,11 +499,11 @@ The source is the book chapter unless the note cites another chapter or one of t
 
 | Note | Label | Source pages | Thesis § |
 |---|---|---|---|
-| H1.1 | Market design | H1 pp. 3–7 | 1 |
-| H1.2 | Cost of immediacy | H1 p. 5 | 1 |
+| H1.1 | Market design | H1 pp. 3–7 | 1.1 |
+| H1.2 | Cost of immediacy | H1 p. 5 | 1.1 |
 | H1.3 | Exposure grants options | H1 pp. 5–7 | 9 |
-| H1.4 | Adverse selection | H1 pp. 5–6 | 1 |
-| H1.5 | Relative trading gains | H1 pp. 6–8 | 1 |
+| H1.4 | Adverse selection | H1 pp. 5–6 | 1.4 |
+| H1.5 | Relative trading gains | H1 pp. 6–8 | 1.1 |
 | H1.6 | Order flow concentration | H1 pp. 6–8 | 17 |
 | H1.7 | Competitive entry | H1 pp. 7–8 | 10 |
 | H1.8 | Institutional safeguards | H1 p. 8 | 2 |
@@ -512,9 +512,9 @@ The source is the book chapter unless the note cites another chapter or one of t
 | H2.3 | Pricing illiquid size | H2 pp. 19–20 | 16 |
 | H2.4 | Placing a block | H2 pp. 21–22 | 16 |
 | H2.5 | Hedging physical inventory | H2 pp. 23–26 | 3 |
-| H2.6 | Stale option bid | H2 pp. 26–27 | 1 |
+| H2.6 | Stale option bid | H2 pp. 26–27 | 1.4 |
 | H2.7 | Negotiating bond yield | H2 pp. 28–29 | 4 |
-| H2.8 | Currency dealer markup | H2 pp. 29–30 | 1 |
+| H2.8 | Currency dealer markup | H2 pp. 29–30 | 1.2 |
 | H3.1 | Exchange services | H3 pp. 32–37 | 2 |
 | H3.2 | Matching and settlement | H3 pp. 34–38 | 2 |
 | H3.3 | Mutual guarantees | H3 pp. 36–42 | 2 |
@@ -592,7 +592,7 @@ The source is the book chapter unless the note cites another chapter or one of t
 | H12.4 | Limits to correction | H12 pp. 268–269 | 19 |
 | H12.5 | Impact per unit | H12 pp. 270–271 | 8 |
 | H12.6 | Round-trip discipline | H12 pp. 271–274 | 8 |
-| H13.1 | Selling immediacy | H13 pp. 278–281 | 1 |
+| H13.1 | Selling immediacy | H13 pp. 278–281 | 1.1 |
 | H13.2 | Attracting order flow | H13 pp. 280–283 | 10 |
 | H13.3 | Inventory feedback | H13 pp. 283–285 | 12 |
 | H13.4 | Two kinds of risk | H13 pp. 285–287 | 9 |
@@ -716,10 +716,10 @@ The source is the book chapter unless the note cites another chapter or one of t
 | H29.7 | Enforcement trade-off | H29 p. 595 | 19 |
 | H29.8 | Entrepreneurial incentives | H29 pp. 595–598 | 19 |
 | B1.1 | Clearing a batch | B1 pp. 5–8 | 2 |
-| B1.2 | Coordinating quotes | B1 pp. 8–11 | 1 |
+| B1.2 | Coordinating quotes | B1 pp. 8–11 | 1.1 |
 | B1.3 | What counts as information | B1 pp. 11–13 | 3 |
-| B1.4 | The risk in fills | B1 pp. 13–16 | 1 |
-| B1.5 | Impact-adjusted revenue | B1 p. 16 | 1 |
+| B1.4 | The risk in fills | B1 pp. 13–16 | 1.3 |
+| B1.5 | Impact-adjusted revenue | B1 p. 16 | 1.3 |
 | B1.6 | Rare adverse jumps | B1 pp. 16–17 | 9 |
 | B1.7 | Latent versus revealed | B1 pp. 18–19 | 4 |
 | B2.1 | Diffusion benchmark | B2 pp. 22–24 | 5 |
@@ -890,7 +890,7 @@ The source is the book chapter unless the note cites another chapter or one of t
 | BA.6 | Estimating event kernels | BA pp. 430–431 | 8 |
 | BA.7 | Bounded maker inventory | BA pp. 432–434 | 10 |
 | C1.1 | Asset claims | C1 pp. 17–18 | 2 |
-| C1.2 | Trading motives | C1 pp. 19–21 | 1 |
+| C1.2 | Trading motives | C1 pp. 19–21 | 1.4 |
 | C1.3 | Order instructions | C1 pp. 21–25 | 2 |
 | C1.4 | What feeds reveal | C1 pp. 21–24 | 6 |
 | C1.5 | Routing and fees | C1 pp. 23–26 | 17 |
@@ -956,7 +956,7 @@ The source is the book chapter unless the note cites another chapter or one of t
 | C9.6 | Choosing volume states | C9 pp. 219–224 | 15 |
 | C9.7 | Impact from others | C9 pp. 224–228 | 15 |
 | C9.8 | Utility and tracking | C9 pp. 228–231 | 15 |
-| C10.1 | Two-sided quoting | C10 pp. 234–235 | 1 |
+| C10.1 | Two-sided quoting | C10 pp. 234–235 | 1.2 |
 | C10.2 | Inventory-sensitive depths | C10 pp. 235–238 | 12 |
 | C10.3 | Solving across inventories | C10 pp. 237–241 | 12 |
 | C10.4 | Quoting the touch | C10 pp. 241–243 | 13 |
@@ -986,11 +986,11 @@ The source is the book chapter unless the note cites another chapter or one of t
 | CA.5 | Stochastic arrival rates | CA pp. 303–305 | 11 |
 | CA.6 | Backward valuation | CA pp. 305–307 | 11 |
 | G1.1 | Deriving a price | G1 pp. 3–5 | 16 |
-| G1.2 | Intermediating contingent risks | G1 pp. 5–7 | 1 |
+| G1.2 | Intermediating contingent risks | G1 pp. 5–7 | 1.1 |
 | G1.3 | Limits of replication | G1 pp. 7–9 | 16 |
 | G1.4 | How trading reveals value | G1 pp. 9–11 | 17 |
 | G1.5 | Execution under frictions | G1 pp. 11–13 | 15 |
-| G1.6 | From orders to quotes | G1 pp. 13–14 | 1 |
+| G1.6 | From orders to quotes | G1 pp. 13–14 | 1.6 |
 | G2.1 | Financing through exchange | G2 pp. 15–19 | 2 |
 | G2.2 | Fragmenting stock liquidity | G2 pp. 19–22 | 17 |
 | G2.3 | Walking displayed depth | G2 pp. 22–24 | 2 |
@@ -1085,7 +1085,7 @@ The source is the book chapter unless the note cites another chapter or one of t
 | GB.6 | Unique liquidation path | G3 pp. 49–50 | 15 |
 | GB.7 | Liquidation shadow price | GEX p. 7 | 11 |
 | GB.8 | Discrete optimality conditions | GLP pp. 21–22 | 11 |
-| L0.1 | Liquidity across horizons | L0 pp. 1–4 | 1 |
+| L0.1 | Liquidity across horizons | L0 pp. 1–4 | 1.5 |
 | L0.2 | Reconnecting competing venues | L0 pp. 4–13 | 17 |
 | L0.3 | Intermittent block liquidity | L0 pp. 7–9 | 17 |
 | L0.4 | Dealer versus book | L0 pp. 9–12 | 2 |

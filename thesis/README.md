@@ -43,7 +43,7 @@ Guéant’s printed p. 191 jumps to p. 210. Figures 9.8–9.9 on p. 191 and 10.5
 
 | Ch | Title | File | Words | Status |
 |---|---|---|---|---|
-| 1 | The market-making problem | [ch01-the-market-making-problem.md](ch01-the-market-making-problem.md) | 0 | todo |
+| 1 | The market-making problem | [ch01-the-market-making-problem.md](ch01-the-market-making-problem.md) | 4411 | drafted |
 | 2 | Markets, orders and rules | [ch02-markets-orders-and-rules.md](ch02-markets-orders-and-rules.md) | 0 | todo |
 | 3 | Who trades and why | [ch03-who-trades-and-why.md](ch03-who-trades-and-why.md) | 0 | todo |
 | 4 | Liquidity and its suppliers | [ch04-liquidity-and-its-suppliers.md](ch04-liquidity-and-its-suppliers.md) | 0 | todo |
@@ -69,6 +69,10 @@ Guéant’s printed p. 191 jumps to p. 210. Figures 9.8–9.9 on p. 191 and 10.5
 Every source assignment fits chapters 1–20. The two synthesis chapters follow the source-based drafts. The notation, section-by-section comparison, and source coverage have separate indexes. [Notation](notation.md) · [Concordance](concordance.md) · [Coverage](coverage.md)
 
 ## Chapter abstracts
+
+### 1. The market-making problem
+
+A dealer sells the customer a choice of time and side and acquires the problem of trading out of the resulting position. Following cash and shares through each fill separates the spread earned at the instant of execution from the subsequent change in inventory value. The customer’s reason for accepting the price and the quantity available for an unwind determine whether that concession pays for the service. These distinctions supply the accounting and the empirical questions for the later quoting models.
 
 ## Revision log
 
