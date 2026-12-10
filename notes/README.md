@@ -33,3 +33,31 @@
 | 27 | Floor Versus Automated Trading Systems | [ch27-floor-versus-automated-trading-systems.md](1-harris-trading-and-exchanges/ch27-floor-versus-automated-trading-systems.md) | 543–554 | done |
 | 28 | Bubbles, Crashes, and Circuit Breakers | [ch28-bubbles-crashes-and-circuit-breakers.md](1-harris-trading-and-exchanges/ch28-bubbles-crashes-and-circuit-breakers.md) | 555–583 | done |
 | 29 | Insider Trading | [ch29-insider-trading.md](1-harris-trading-and-exchanges/ch29-insider-trading.md) | 584–599 | done |
+
+## 2. Bouchaud et al. — Trades, Quotes and Prices
+
+| Ch | Title | Notes | Printed pp. | Status |
+|----|-------|-------|-------------|--------|
+| 1 | The Ecology of Financial Markets | [ch01-the-ecology-of-financial-markets.md](2-bouchaud-trades-quotes-prices/ch01-the-ecology-of-financial-markets.md) | 5–21 | done |
+| 2 | The Statistics of Price Changes: An Informal Primer | [ch02-the-statistics-of-price-changes-an-informal-primer.md](2-bouchaud-trades-quotes-prices/ch02-the-statistics-of-price-changes-an-informal-primer.md) | 22–39 | done |
+| 3 | Limit Order Books | [ch03-limit-order-books.md](2-bouchaud-trades-quotes-prices/ch03-limit-order-books.md) | 44–57 | done |
+| 4 | Empirical Properties of Limit Order Books | [ch04-empirical-properties-of-limit-order-books.md](2-bouchaud-trades-quotes-prices/ch04-empirical-properties-of-limit-order-books.md) | 58–74 | done |
+| 5 | Single-Queue Dynamics: Simple Models | [ch05-single-queue-dynamics-simple-models.md](2-bouchaud-trades-quotes-prices/ch05-single-queue-dynamics-simple-models.md) | 78–100 | done |
+| 6 | Single-Queue Dynamics for Large-Tick Stocks | [ch06-single-queue-dynamics-for-large-tick-stocks.md](2-bouchaud-trades-quotes-prices/ch06-single-queue-dynamics-for-large-tick-stocks.md) | 101–116 | done |
+| 7 | Joint-Queue Dynamics for Large-Tick Stocks | [ch07-joint-queue-dynamics-for-large-tick-stocks.md](2-bouchaud-trades-quotes-prices/ch07-joint-queue-dynamics-for-large-tick-stocks.md) | 117–133 | done |
+| 8 | The Santa Fe Model for Limit Order Books | [ch08-the-santa-fe-model-for-limit-order-books.md](2-bouchaud-trades-quotes-prices/ch08-the-santa-fe-model-for-limit-order-books.md) | 134–158 | done |
+| 9 | Time Clustering and Hawkes Processes | [ch09-time-clustering-and-hawkes-processes.md](2-bouchaud-trades-quotes-prices/ch09-time-clustering-and-hawkes-processes.md) | 163–186 | done |
+| 10 | Long-Range Persistence of Order Flow | [ch10-long-range-persistence-of-order-flow.md](2-bouchaud-trades-quotes-prices/ch10-long-range-persistence-of-order-flow.md) | 187–204 | done |
+| 11 | The Impact of Market Orders | [ch11-the-impact-of-market-orders.md](2-bouchaud-trades-quotes-prices/ch11-the-impact-of-market-orders.md) | 208–228 | done |
+| 12 | The Impact of Metaorders | [ch12-the-impact-of-metaorders.md](2-bouchaud-trades-quotes-prices/ch12-the-impact-of-metaorders.md) | 229–244 | done |
+| 13 | The Propagator Model | [ch13-the-propagator-model.md](2-bouchaud-trades-quotes-prices/ch13-the-propagator-model.md) | 249–269 | done |
+| 14 | Generalised Propagator Models | [ch14-generalised-propagator-models.md](2-bouchaud-trades-quotes-prices/ch14-generalised-propagator-models.md) | 270–286 | done |
+| 15 | The Kyle Model | [ch15-the-kyle-model.md](2-bouchaud-trades-quotes-prices/ch15-the-kyle-model.md) | 290–297 | done |
+| 16 | The Determinants of the Bid–Ask Spread | [ch16-the-determinants-of-the-bid-ask-spread.md](2-bouchaud-trades-quotes-prices/ch16-the-determinants-of-the-bid-ask-spread.md) | 298–318 | done |
+| 17 | The Profitability of Market-Making | [ch17-the-profitability-of-market-making.md](2-bouchaud-trades-quotes-prices/ch17-the-profitability-of-market-making.md) | 319–332 | done |
+| 18 | Latent Liquidity and Walrasian Auctions | [ch18-latent-liquidity-and-walrasian-auctions.md](2-bouchaud-trades-quotes-prices/ch18-latent-liquidity-and-walrasian-auctions.md) | 337–353 | done |
+| 19 | Impact Dynamics in a Continuous-Time Double Auction | [ch19-impact-dynamics-in-a-continuous-time-double-auction.md](2-bouchaud-trades-quotes-prices/ch19-impact-dynamics-in-a-continuous-time-double-auction.md) | 354–365 | done |
+| 20 | The Information Content of Prices | [ch20-the-information-content-of-prices.md](2-bouchaud-trades-quotes-prices/ch20-the-information-content-of-prices.md) | 366–379 | done |
+| 21 | Optimal Execution | [ch21-optimal-execution.md](2-bouchaud-trades-quotes-prices/ch21-optimal-execution.md) | 384–405 | done |
+| 22 | Market Fairness and Stability | [ch22-market-fairness-and-stability.md](2-bouchaud-trades-quotes-prices/ch22-market-fairness-and-stability.md) | 406–421 | done |
+| A | Appendix | [ch23-technical-appendix.md](2-bouchaud-trades-quotes-prices/ch23-technical-appendix.md) | 422–440 | done |
