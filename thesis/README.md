@@ -62,7 +62,7 @@ Guéant’s printed p. 191 jumps to p. 210. Figures 9.8–9.9 on p. 191 and 10.5
 | 17 | Fragmentation, routing and dark liquidity | [ch17-fragmentation-routing-and-dark-liquidity.md](ch17-fragmentation-routing-and-dark-liquidity.md) | 6451 | drafted |
 | 18 | Market design | [ch18-market-design.md](ch18-market-design.md) | 7175 | drafted |
 | 19 | Stress, manipulation and stability | [ch19-stress-manipulation-and-stability.md](ch19-stress-manipulation-and-stability.md) | 6357 | drafted |
-| 20 | Measuring the business | [ch20-measuring-the-business.md](ch20-measuring-the-business.md) | 0 | todo |
+| 20 | Measuring the business | [ch20-measuring-the-business.md](ch20-measuring-the-business.md) | 6561 | drafted |
 | 21 | The market maker end to end | [ch21-the-market-maker-end-to-end.md](ch21-the-market-maker-end-to-end.md) | 0 | todo |
 | 22 | What the five books add up to | [ch22-what-the-five-books-add-up-to.md](ch22-what-the-five-books-add-up-to.md) | 0 | todo |
 
@@ -145,6 +145,10 @@ A market rule determines what a dealer must concede for priority and what it ris
 ### 19. Stress, manipulation and stability
 
 A price move can reveal news, reflect a financing constraint or attract trades that make the original move appear justified. Following a suspected promotion to its final cash proceeds and a forced sale through the dealers who hedge it gives different tests for these explanations. The 1987 and 2010 dislocations show how executable depth can disappear while orders and trades continue arriving. A pause changes when and where participants can react, with consequences for the customer, the dealer and the clearing system.
+
+### 20. Measuring the business
+
+A favorable fill can conceal a costly order. Comparing the actual position with the position authorized at decision time reveals the effects of delay, partial execution and the benchmark the customer chose. Trade records, synchronized venue data and a history of comparable instructions then support estimates of what the next order might cost. The same care with exposure, selection and sampling is needed before attributing returns to a desk's skill or committing more capital to it.
 
 ## Revision log
 
