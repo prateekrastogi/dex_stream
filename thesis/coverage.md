@@ -17,7 +17,7 @@ For Lehalle and Laruelle, entries use the most detailed numbered level in the co
 | H1.7 | An Important Disclaimer | 9–10 | 18 |
 | H2.1 | A Retail Trade in an NYSE-Listed Stock | 11–14 | 2.2 |
 | H2.2 | A Retail Trade in a Nasdaq Stock | 14–15 | 17 |
-| H2.3 | An Institutional Trade in a NYSE Stock | 15–19 | 15 |
+| H2.3 | An Institutional Trade in a NYSE Stock | 15–19 | 15.1 |
 | H2.4 | An Institutional Trade in a Nasdaq Stock | 19–20 | 16 |
 | H2.5 | A Very Large Block Stock Trade | 20–22 | 16 |
 | H2.6 | Some Cash Commodity and Associated Futures Market Trades | 22–26 | 3.2 |
@@ -97,7 +97,7 @@ For Lehalle and Laruelle, entries use the most detailed numbered level in the co
 | H14.10 | Appendix: A Simple Glosten–Milgrom Model of the Adverse Selection Spread Component | 320–321 | 9.5 |
 | H15.1 | Statistical Definitions of Block Trades | 322–323 | 16 |
 | H15.2 | Block Trading Problems | 323–327 | 16 |
-| H15.3 | Sunshine Trading | 327–328 | 15 |
+| H15.3 | Sunshine Trading | 327–328 | 15.1 |
 | H15.4 | The Upstairs Market | 328–332 | 16 |
 | H15.5 | A Telling Statistic | 332–333 | 16 |
 | H15.6 | The Relation Between Block Markets and Regular Markets | 333–335 | 18 |
@@ -114,10 +114,10 @@ For Lehalle and Laruelle, entries use the most detailed numbered level in the co
 | H17.7 | Arbitrageurs, Dealers, and Brokers | 376–377 | 4.5 |
 | H17.8 | Competition Among Arbitrageurs and Equilibrium Arbitrage Spreads | 377–378 | 10.7 |
 | H18.1 | Market Versus Limit Orders | 381–382 | 13.1 |
-| H18.2 | The Order Exposure Decision | 382–383 | 15 |
-| H18.3 | The Benefits of Exposure | 383–384 | 15 |
-| H18.4 | The Costs of Exposure | 384–386 | 15 |
-| H18.5 | Defensive Strategies | 386–389 | 15 |
+| H18.2 | The Order Exposure Decision | 382–383 | 15.1 |
+| H18.3 | The Benefits of Exposure | 383–384 | 15.1 |
+| H18.4 | The Costs of Exposure | 384–386 | 15.1 |
+| H18.5 | Defensive Strategies | 386–389 | 15.1 |
 | H18.6 | How Markets Help Traders Control Exposure Costs | 389 | 18 |
 | H19.1 | The Search for Liquidity | 395–398 | 4.1 |
 | H19.2 | Liquidity Dimensions | 398–400 | 4.3 |
@@ -142,7 +142,7 @@ For Lehalle and Laruelle, entries use the most detailed numbered level in the co
 | H22.6 | The Sample Selection Bias | 470–475 | 20 |
 | H22.7 | Economic Approaches to Performance Prediction | 475–476 | 20 |
 | H23.1 | Price Indexes | 484–486 | 14.7 |
-| H23.2 | Index Funds | 486–487 | 15 |
+| H23.2 | Index Funds | 486–487 | 15.1 |
 | H23.3 | The Argument for Indexation | 487–489 | 20 |
 | H23.4 | Liquidity and Price Formation in Index Markets | 489–491 | 16 |
 | H23.5 | Index Products | 491–492 | 16 |
@@ -278,8 +278,8 @@ For Lehalle and Laruelle, entries use the most detailed numbered level in the co
 | B20.2 | Order-Driven Prices | 368–372 | 8.7 |
 | B20.3 | A Self-Referential Model for Prices | 372–375 | 19 |
 | B20.4 | Conclusion | 375–376 | 5.6 |
-| B21.1 | The Many Facets of Optimal Execution | 385–386 | 15 |
-| B21.2 | The Optimal Scheduling Problem | 386–393 | 15 |
+| B21.1 | The Many Facets of Optimal Execution | 385–386 | 15.2 |
+| B21.2 | The Optimal Scheduling Problem | 386–393 | 15.3 |
 | B21.3 | Market Orders or Limit Orders? | 394–397 | 13.1 |
 | B21.4 | Should I Stay or Should I Go? | 397–401 | 13.2 |
 | B21.5 | Conclusion | 402–403 | 20 |
@@ -317,31 +317,31 @@ For Lehalle and Laruelle, entries use the most detailed numbered level in the co
 | C5.4 | Control for Counting Processes | 113–121 | 11.5 |
 | C5.5 | Optimal Stopping | 121–127 | 11.5 |
 | C5.6 | Combined Stopping and Control | 127–129 | 11.5 |
-| C6.1 | Introduction | 132–133 | 15 |
-| C6.2 | The Model | 133–136 | 15 |
-| C6.3 | Liquidation without Penalties only Temporary Impact | 136–138 | 15 |
-| C6.4 | Optimal Acquisition with Terminal Penalty and Temporary Impact | 138–141 | 15 |
-| C6.5 | Liquidation with Permanent Price Impact | 141–146 | 15 |
-| C6.6 | Execution with Exponential Utility Maximiser | 146–148 | 15 |
-| C6.7 | Non-Linear Temporary Price Impact | 148–151 | 15 |
-| C6.9 | Exercises | 151–153 | 15 |
-| C7.1 | Introduction | 154 | 15 |
-| C7.2 | Optimal Acquisition with a Price Limiter | 154–162 | 15 |
-| C7.3 | Incorporating Order Flow | 162–170 | 15 |
+| C6.1 | Introduction | 132–133 | 15.3 |
+| C6.2 | The Model | 133–136 | 15.3 |
+| C6.3 | Liquidation without Penalties only Temporary Impact | 136–138 | 15.3 |
+| C6.4 | Optimal Acquisition with Terminal Penalty and Temporary Impact | 138–141 | 15.3 |
+| C6.5 | Liquidation with Permanent Price Impact | 141–146 | 15.3 |
+| C6.6 | Execution with Exponential Utility Maximiser | 146–148 | 15.3 |
+| C6.7 | Non-Linear Temporary Price Impact | 148–151 | 15.3 |
+| C6.9 | Exercises | 151–153 | 15.3 |
+| C7.1 | Introduction | 154 | 15.5 |
+| C7.2 | Optimal Acquisition with a Price Limiter | 154–162 | 15.5 |
+| C7.3 | Incorporating Order Flow | 162–170 | 15.5 |
 | C7.4 | Optimal Liquidation in Lit and Dark Markets | 170–176 | 17 |
-| C7.6 | Exercises | 176–177 | 15 |
+| C7.6 | Exercises | 176–177 | 15.5 |
 | C8.1 | Introduction | 178–179 | 13.3 |
 | C8.2 | Liquidation with Only Limit Orders | 179–186 | 13.4 |
 | C8.3 | Liquidation with Exponential Utility Maximiser | 186–189 | 13.5 |
-| C8.4 | Liquidation with Limit and Market Orders | 189–198 | 15 |
-| C8.5 | Liquidation with Limit and Market Orders Targeting Schedules | 198–200 | 15 |
+| C8.4 | Liquidation with Limit and Market Orders | 189–198 | 15.6 |
+| C8.5 | Liquidation with Limit and Market Orders Targeting Schedules | 198–200 | 15.6 |
 | C8.7 | Exercises | 201–202 | 13.4, 13.5 |
-| C9.1 | Introduction | 203–205 | 15 |
-| C9.2 | Targeting Percentage of Market’s Speed of Trading | 205–216 | 15 |
-| C9.3 | Percentage of Cumulative Volume | 216–224 | 15 |
-| C9.4 | Including Impact of Other Traders | 224–228 | 15 |
-| C9.5 | Utility Maximiser | 228–231 | 15 |
-| C9.7 | Exercises | 232–233 | 15 |
+| C9.1 | Introduction | 203–205 | 15.8 |
+| C9.2 | Targeting Percentage of Market’s Speed of Trading | 205–216 | 15.8 |
+| C9.3 | Percentage of Cumulative Volume | 216–224 | 15.8 |
+| C9.4 | Including Impact of Other Traders | 224–228 | 15.8 |
+| C9.5 | Utility Maximiser | 228–231 | 15.8 |
+| C9.7 | Exercises | 232–233 | 15.8 |
 | C10.1 | Introduction | 234–235 | 1.2 |
 | C10.2 | Market Making | 235–246 | 12.2, 12.5 |
 | C10.3 | Utility Maximising Market Maker | 246–248 | 12.2, 12.3 |
@@ -366,19 +366,19 @@ For Lehalle and Laruelle, entries use the most detailed numbered level in the co
 | G2.2 | Stock markets | 17–30 | 2.1 |
 | G2.3 | Bond markets | 30–34 | 2.7 |
 | G2.4 | Conclusion | 35 | 17 |
-| G3.1 | Introduction | 39–41 | 15 |
-| G3.2 | A generalized Almgren-Chriss model in continuous time | 41–58 | 15 |
-| G3.3 | The model in discrete time | 58–63 | 15 |
-| G4.1 | Introduction: the different types of orders | 65–67 | 15 |
-| G4.2 | Target Close orders | 67–73 | 15 |
-| G4.3 | POV orders | 74–78 | 15 |
-| G4.4 | VWAP orders | 79–89 | 15 |
-| G5.1 | A more complex price dynamics | 91–94 | 15 |
-| G5.2 | Adding participation constraints | 94–98 | 15 |
-| G5.3 | Portfolio liquidation | 98–104 | 15 |
+| G3.1 | Introduction | 39–41 | 15.3 |
+| G3.2 | A generalized Almgren-Chriss model in continuous time | 41–58 | 15.3 |
+| G3.3 | The model in discrete time | 58–63 | 15.4 |
+| G4.1 | Introduction: the different types of orders | 65–67 | 15.2 |
+| G4.2 | Target Close orders | 67–73 | 15.9 |
+| G4.3 | POV orders | 74–78 | 15.8 |
+| G4.4 | VWAP orders | 79–89 | 15.9 |
+| G5.1 | A more complex price dynamics | 91–94 | 15.5 |
+| G5.2 | Adding participation constraints | 94–98 | 15.4 |
+| G5.3 | Portfolio liquidation | 98–104 | 15.4 |
 | G6.1 | The case of single-stock portfolios | 107–113 | 11.7 |
 | G6.2 | The case of multi-asset portfolios | 113–119 | 11.7 |
-| G7.1 | Overview of the literature | 121–126 | 15 |
+| G7.1 | Overview of the literature | 121–126 | 15.5 |
 | G7.2 | Optimal execution models in practice | 127–137 | 13.7 |
 | G7A | Appendix to Chapter 7: Market impact estimation | 138–144 | 8.2, 8.3 |
 | G8.1 | Introduction | 147–149 | 16 |
@@ -422,9 +422,9 @@ For Lehalle and Laruelle, entries use the most detailed numbered level in the co
 | L1.4 | Can We See in the Dark? (section introduction) | 102 | 17 |
 | L1.4.1 | Mechanism of dark liquidity pools | 102–104 | 17 |
 | L1.4.2 | In-depth analysis of dark liquidity | 105–115 | 17 |
-| L2.1 | From Intraday Market Share to Volume Curves: Some Stationarity Issues (section introduction) | 117–119 | 15 |
+| L2.1 | From Intraday Market Share to Volume Curves: Some Stationarity Issues (section introduction) | 117–119 | 15.7 |
 | L2.1.1 | Inventory-driven investors need fixing auctions | 119–129 | 18 |
-| L2.1.2 | Timing is money: Investors’ optimal trading rate | 129–139 | 15 |
+| L2.1.2 | Timing is money: Investors’ optimal trading rate | 129–139 | 15.7 |
 | L2.1.3 | Fragmentation and the evolution of intraday volume patterns | 139–143 | 17 |
 | L2.2 | The Four Main Liquidity Variables: Traded Volumes, Bid–Ask Spread, Volatility and Quoted Quantities | 143–148 | 4.3 |
 | L2.3 | Does More Liquidity Guarantee a Better Market Share? A Little Story About the European Bid–Ask Spread (section introduction) | 148–150 | 18 |
@@ -442,7 +442,7 @@ For Lehalle and Laruelle, entries use the most detailed numbered level in the co
 | L2.6 | Beyond Equity Markets | 189–191 | 2.7 |
 | L3.1 | Organizing a Trading Structure to Answer a Fragmented Landscape (section introduction) | 193–194 | 20 |
 | L3.1.1 | Main inputs of trading tools | 194–197 | 20 |
-| L3.1.2 | Components of trading algorithms | 197–198 | 15 |
+| L3.1.2 | Components of trading algorithms | 197–198 | 15.2 |
 | L3.1.3 | Main outputs of an automated trading system | 198–203 | 20 |
 | L3.2 | Market Impact Measurements: Understanding the Price Formation Process from the Viewpoint of One Investor (section introduction) | 203–204 | 8.2, 8.3 |
 | L3.2.1 | Market impact over the trading period | 204–209 | 8.2, 8.3 |
@@ -451,7 +451,7 @@ For Lehalle and Laruelle, entries use the most detailed numbered level in the co
 | L3.3.1 | Information reaching orderbooks | 217–219 | 6.7 |
 | L3.3.2 | Understanding via conditioning | 219–226 | 6.7 |
 | L3.3.3 | Conclusion on orderbook dynamics | 226–227 | 6.7 |
-| L3.4.1 | Algorithmic trading: Adapting trading style to investors’ needs | 227–233 | 15 |
+| L3.4.1 | Algorithmic trading: Adapting trading style to investors’ needs | 227–233 | 15.2 |
 | L3.4.2 | Liquidity-seeking algorithms are no longer nice to have | 233–244 | 17 |
 | L3.4.3 | Conclusion on optimal trading | 244–246 | 20 |
 | LA.1 | From Entropy to FEI (Fragmentation Efficiency Index) | 247–250 | 17 |
@@ -467,10 +467,10 @@ For Lehalle and Laruelle, entries use the most detailed numbered level in the co
 | LA.5.1 | A market depth-oriented model | 262–263 | 19 |
 | LA.5.2 | Impact of the Flash Crash on our model | 263–266 | 19 |
 | LA.6 | Harris Model: Underlying Continuous Spread Discretized by Tick | 266–273 | 18 |
-| LA.7 | Optimal Trade Scheduling (section introduction) | 273–275 | 15 |
-| LA.7.1 | The trading model | 275–276 | 15 |
-| LA.7.2 | Towards a mean–variance optimal trade scheduling | 276–281 | 15 |
-| LA.7.3 | A Simple Stochastic Control Framework | 281–284 | 15 |
+| LA.7 | Optimal Trade Scheduling (section introduction) | 273–275 | 15.2 |
+| LA.7.1 | The trading model | 275–276 | 15.3 |
+| LA.7.2 | Towards a mean–variance optimal trade scheduling | 276–281 | 15.3 |
+| LA.7.3 | A Simple Stochastic Control Framework | 281–284 | 15.5 |
 | LA.8 | Estimation of Proportion and its Confidence Intervals (section introduction) | 284–286 | 20 |
 | LA.8.1 | Application to the estimation of the market share of venues on an asset | 286 | 20 |
 | LA.8.2 | Aggregation or application to the market share on an index | 286–287 | 20 |
@@ -482,7 +482,7 @@ For Lehalle and Laruelle, entries use the most detailed numbered level in the co
 | LA.10.1 | Model presentation | 293–295 | 20 |
 | LA.10.2 | Application to relation between spread and volatility | 295–298 | 20 |
 | LA.11.1 | Introduction to time series | 298–302 | 5.4 |
-| LA.11.2 | Example of volume model | 302–304 | 15 |
+| LA.11.2 | Example of volume model | 302–304 | 15.7 |
 | LA.12 | Clusters of Liquidity (section introduction) | 304–305 | 7.3 |
 | LA.12.1 | Introduction to point processes | 305–308 | 7.2, 7.3 |
 | LA.12.2 | One-dimensional Hawkes processes | 308–311 | 7.2 |
@@ -508,7 +508,7 @@ The source is the book chapter unless the note cites another chapter or one of t
 | H1.7 | Competitive entry | H1 pp. 7–8 | 10.7 |
 | H1.8 | Institutional safeguards | H1 p. 8 | 2.8 |
 | H2.1 | Retail order routing | H2 pp. 11–15 | 2.2 |
-| H2.2 | Working liquid size | H2 pp. 16–19 | 15 |
+| H2.2 | Working liquid size | H2 pp. 16–19 | 15.1 |
 | H2.3 | Pricing illiquid size | H2 pp. 19–20 | 16 |
 | H2.4 | Placing a block | H2 pp. 21–22 | 16 |
 | H2.5 | Hedging physical inventory | H2 pp. 23–26 | 3.2 |
@@ -580,7 +580,7 @@ The source is the book chapter unless the note cites another chapter or one of t
 | H10.7 | Limits to efficiency | H10 pp. 238–240 | 3.4 |
 | H10.8 | Disclosure changes both | H10 pp. 241–242 | 18 |
 | H11.1 | Orders as information | H11 pp. 245–247 | 3.5 |
-| H11.2 | Exposure versus search | H11 pp. 247–248 | 15 |
+| H11.2 | Exposure versus search | H11 pp. 247–248 | 15.1 |
 | H11.3 | Matching a quote | H11 pp. 248–250 | 13.2 |
 | H11.4 | Hidden market costs | H11 pp. 250–251 | 18 |
 | H11.5 | Forecasting future orders | H11 pp. 251–254 | 3.5 |
@@ -609,7 +609,7 @@ The source is the book chapter unless the note cites another chapter or one of t
 | H14.7 | Information and financing | H14 pp. 314–317 | 9.8 |
 | H14.8 | Glosten–Milgrom quotes | H14 pp. 320–321 | 9.5 |
 | H15.1 | Latent trading interest | H15 pp. 322–324 | 4.2 |
-| H15.2 | Cost of exposure | H15 pp. 324–325 | 15 |
+| H15.2 | Cost of exposure | H15 pp. 324–325 | 15.1 |
 | H15.3 | Credible full size | H15 pp. 325–328 | 16 |
 | H15.4 | Auditing the motive | H15 pp. 326–332 | 16 |
 | H15.5 | Positioning versus assembling | H15 pp. 328–331 | 16 |
@@ -632,10 +632,10 @@ The source is the book chapter unless the note cites another chapter or one of t
 | H17.8 | Price of intermediation | H17 pp. 375–378 | 4.5 |
 | H18.1 | Price versus completion | H18 pp. 380–382 | 13.1 |
 | H18.2 | Side-specific liquidity | H18 p. 382 | 4.4 |
-| H18.3 | Who initiates search | H18 pp. 382–384 | 15 |
-| H18.4 | What exposure reveals | H18 pp. 384–386 | 15 |
-| H18.5 | Choosing the audience | H18 pp. 386–387 | 15 |
-| H18.6 | Risks of deception | H18 pp. 387–389 | 15 |
+| H18.3 | Who initiates search | H18 pp. 382–384 | 15.1 |
+| H18.4 | What exposure reveals | H18 pp. 384–386 | 15.1 |
+| H18.5 | Choosing the audience | H18 pp. 386–387 | 15.1 |
+| H18.6 | Risks of deception | H18 pp. 387–389 | 15.1 |
 | H18.7 | Rules for exposure | H18 pp. 389–391 | 18 |
 | H19.1 | Bilateral search | H19 pp. 395–398 | 4.1 |
 | H19.2 | Three dimensions | H19 pp. 398–399 | 4.3 |
@@ -655,7 +655,7 @@ The source is the book chapter unless the note cites another chapter or one of t
 | H21.4 | Benchmark incentives | H21 pp. 425–433 | 20 |
 | H21.5 | Inferring components | H21 pp. 433–435 | 20 |
 | H21.6 | Opportunity cost | H21 pp. 434–437 | 20 |
-| H21.7 | Choosing urgency | H21 pp. 436–438 | 15 |
+| H21.7 | Choosing urgency | H21 pp. 436–438 | 15.1 |
 | H21.8 | Predicting feasible size | H21 pp. 438–440 | 20 |
 | H22.1 | Measure investment returns | H22 pp. 445–448 | 20 |
 | H22.2 | Attribute the result | H22 pp. 447–452 | 20 |
@@ -667,7 +667,7 @@ The source is the book chapter unless the note cites another chapter or one of t
 | H22.8 | Comparative advantage | H22 pp. 475–480 | 20 |
 | H23.1 | Separating common risk | H23 pp. 484–485 | 14.7 |
 | H23.2 | Weights imply holdings | H23 pp. 485–486 | 14.7 |
-| H23.3 | Tracking costs | H23 pp. 486–487 | 15 |
+| H23.3 | Tracking costs | H23 pp. 486–487 | 15.1 |
 | H23.4 | Arithmetic of indexing | H23 pp. 488–489 | 20 |
 | H23.5 | Why baskets trade cheaply | H23 pp. 489–491 | 16 |
 | H23.6 | Choosing the vehicle | H23 pp. 491–492 | 16 |
@@ -792,7 +792,7 @@ The source is the book chapter unless the note cites another chapter or one of t
 | B10.5 | Metaorder splitting | B10 pp. 195–197 | 7.5 |
 | B10.6 | Splitting versus herding | B10 pp. 197–198 | 7.5 |
 | B10.7 | Latent liquidity | B10 pp. 199–200 | 4.6 |
-| B10.8 | Execution benchmarks | B10 pp. 200–202 | 15 |
+| B10.8 | Execution benchmarks | B10 pp. 200–202 | 15.2 |
 | B11.1 | Counterfactual impact | B11 pp. 208–213 | 8.1 |
 | B11.2 | Signed response | B11 pp. 213–216 | 8.1 |
 | B11.3 | Response and causation | B11 pp. 215–216 | 8.1 |
@@ -868,10 +868,10 @@ The source is the book chapter unless the note cites another chapter or one of t
 | B20.6 | Feedback threshold | B20 pp. 373–375 | 19 |
 | B20.7 | Interpreting unpredictability | B20 pp. 375–376 | 5.6 |
 | B21.1 | Execution objective | B21 p. 402 | 20 |
-| B21.2 | Equal marginal cost | B21 pp. 387–389 | 15 |
-| B21.3 | Risk front-loading | B21 p. 390 | 15 |
-| B21.4 | Trading before alpha | B21 pp. 391–393 | 15 |
-| B21.5 | Fast execution limit | B21 p. 393 | 15 |
+| B21.2 | Equal marginal cost | B21 pp. 387–389 | 15.3 |
+| B21.3 | Risk front-loading | B21 p. 390 | 15.3 |
+| B21.4 | Trading before alpha | B21 pp. 391–393 | 15.5 |
+| B21.5 | Fast execution limit | B21 p. 393 | 15.3 |
 | B21.6 | Cross or post | B21 pp. 394–397 | 13.1 |
 | B21.7 | Queue decision | B21 pp. 397–399 | 13.2 |
 | B21.8 | Price of priority | B21 pp. 399–402 | 13.2 |
@@ -928,34 +928,34 @@ The source is the book chapter unless the note cites another chapter or one of t
 | C5.8 | Joint timing and control | C5 pp. 127–129 | 11.5 |
 | C6.1 | Implementation shortfall | C6 pp. 132–136 | 20 |
 | C6.2 | Two impact channels | C6 pp. 133–135 | 8.8 |
-| C6.3 | Constant sale speed | C6 pp. 136–138 | 15 |
-| C6.4 | Finite terminal block | C6 pp. 139–141 | 15 |
-| C6.5 | Inventory-averse liquidation | C6 pp. 141–145 | 15 |
-| C6.6 | Front-loading sales | C6 pp. 143–146 | 15 |
-| C6.7 | Utility equivalence | C6 pp. 146–148 | 15 |
-| C6.8 | Nonlinear book costs | C6 pp. 148–151 | 15 |
-| C7.1 | Price-triggered purchase | C7 pp. 154–156 | 15 |
-| C7.2 | Approaching the ceiling | C7 pp. 156–162 | 15 |
+| C6.3 | Constant sale speed | C6 pp. 136–138 | 15.3 |
+| C6.4 | Finite terminal block | C6 pp. 139–141 | 15.3 |
+| C6.5 | Inventory-averse liquidation | C6 pp. 141–145 | 15.3 |
+| C6.6 | Front-loading sales | C6 pp. 143–146 | 15.3 |
+| C6.7 | Utility equivalence | C6 pp. 146–148 | 15.3 |
+| C6.8 | Nonlinear book costs | C6 pp. 148–151 | 15.3 |
+| C7.1 | Price-triggered purchase | C7 pp. 154–156 | 15.5 |
+| C7.2 | Approaching the ceiling | C7 pp. 156–162 | 15.5 |
 | C7.3 | Forecasting external flow | C7 pp. 163–164 | 7.8 |
-| C7.4 | Adjusting the schedule | C7 pp. 164–170 | 15 |
-| C7.5 | Restricting trade direction | C7 pp. 166–168 | 15 |
+| C7.4 | Adjusting the schedule | C7 pp. 164–170 | 15.5 |
+| C7.5 | Restricting trade direction | C7 pp. 166–168 | 15.5 |
 | C7.6 | Pricing uncertain crosses | C7 pp. 170–172 | 17 |
 | C7.7 | Full dark fills | C7 pp. 172–176 | 17 |
 | C8.1 | Depth controls fills | C8 pp. 178–180 | 13.3 |
 | C8.2 | Pricing remaining inventory | C8 pp. 180–182 | 13.4 |
 | C8.3 | Solving the recursion | C8 pp. 182–185 | 13.4 |
 | C8.4 | Risk-averse posting | C8 pp. 186–189 | 13.5 |
-| C8.5 | Crossing or waiting | C8 pp. 189–192 | 15 |
-| C8.6 | Deadline and urgency | C8 pp. 191–196 | 15 |
-| C8.7 | Tracking a schedule | C8 pp. 198–200 | 15 |
-| C9.1 | Participation and VWAP | C9 pp. 203–205 | 15 |
-| C9.2 | Targeting flow rate | C9 pp. 206–207 | 15 |
-| C9.3 | Forecast-adjusted participation | C9 pp. 207–214 | 15 |
-| C9.4 | Forecasting bursts | C9 pp. 210–216 | 15 |
-| C9.5 | Targeting cumulative volume | C9 pp. 217–224 | 15 |
-| C9.6 | Choosing volume states | C9 pp. 219–224 | 15 |
-| C9.7 | Impact from others | C9 pp. 224–228 | 15 |
-| C9.8 | Utility and tracking | C9 pp. 228–231 | 15 |
+| C8.5 | Crossing or waiting | C8 pp. 189–192 | 15.6 |
+| C8.6 | Deadline and urgency | C8 pp. 191–196 | 15.6 |
+| C8.7 | Tracking a schedule | C8 pp. 198–200 | 15.6 |
+| C9.1 | Participation and VWAP | C9 pp. 203–205 | 15.8 |
+| C9.2 | Targeting flow rate | C9 pp. 206–207 | 15.8 |
+| C9.3 | Forecast-adjusted participation | C9 pp. 207–214 | 15.8 |
+| C9.4 | Forecasting bursts | C9 pp. 210–216 | 15.8 |
+| C9.5 | Targeting cumulative volume | C9 pp. 217–224 | 15.8 |
+| C9.6 | Choosing volume states | C9 pp. 219–224 | 15.8 |
+| C9.7 | Impact from others | C9 pp. 224–228 | 15.8 |
+| C9.8 | Utility and tracking | C9 pp. 228–231 | 15.8 |
 | C10.1 | Two-sided quoting | C10 pp. 234–235 | 1.2 |
 | C10.2 | Inventory-sensitive depths | C10 pp. 235–238 | 12.2 |
 | C10.3 | Solving across inventories | C10 pp. 237–241 | 12.2 |
@@ -989,7 +989,7 @@ The source is the book chapter unless the note cites another chapter or one of t
 | G1.2 | Intermediating contingent risks | G1 pp. 5–7 | 1.1 |
 | G1.3 | Limits of replication | G1 pp. 7–9 | 16 |
 | G1.4 | How trading reveals value | G1 pp. 9–11 | 17 |
-| G1.5 | Execution under frictions | G1 pp. 11–13 | 15 |
+| G1.5 | Execution under frictions | G1 pp. 11–13 | 15.2 |
 | G1.6 | From orders to quotes | G1 pp. 13–14 | 1.6 |
 | G2.1 | Financing through exchange | G2 pp. 15–19 | 2.1 |
 | G2.2 | Fragmenting stock liquidity | G2 pp. 19–22 | 17 |
@@ -998,37 +998,37 @@ The source is the book chapter unless the note cites another chapter or one of t
 | G2.5 | Hiding trading interest | G2 pp. 28–30 | 17 |
 | G2.6 | Intermediating scarce trades | G2 pp. 30–32 | 4.2 |
 | G2.7 | Requesting firm quotes | G2 pp. 32–35 | 2.7 |
-| G3.1 | Scheduling costly trades | G3 pp. 39–43 | 15 |
+| G3.1 | Scheduling costly trades | G3 pp. 39–43 | 15.3 |
 | G3.2 | Excluding dynamic arbitrage | G3 pp. 44–46 | 8.8 |
-| G3.3 | Cost of waiting | G3 pp. 47–49 | 15 |
-| G3.4 | Characterising the optimum | G3 pp. 49–53 | 15 |
-| G3.5 | Quadratic-cost schedule | G3 pp. 53–55 | 15 |
-| G3.6 | When adaptation helps | G3 pp. 55–58 | 15 |
-| G3.7 | Trading in slices | G3 pp. 58–63 | 15 |
+| G3.3 | Cost of waiting | G3 pp. 47–49 | 15.3 |
+| G3.4 | Characterising the optimum | G3 pp. 49–53 | 15.3 |
+| G3.5 | Quadratic-cost schedule | G3 pp. 53–55 | 15.3 |
+| G3.6 | When adaptation helps | G3 pp. 55–58 | 15.3 |
+| G3.7 | Trading in slices | G3 pp. 58–63 | 15.4 |
 | G4.1 | Benchmark sets exposure | G4 pp. 65–67 | 20 |
-| G4.2 | Trading the close | G4 pp. 68–73 | 15 |
-| G4.3 | Choosing participation | G4 pp. 74–78 | 15 |
-| G4.4 | Matching traded volume | G4 pp. 79–82 | 15 |
-| G4.5 | Moving the benchmark | G4 pp. 80–83 | 15 |
-| G4.6 | Forecasting volume shape | G4 pp. 83–87 | 15 |
-| G4.7 | Weighting uncertain volume | G4 pp. 87–89 | 15 |
-| G5.1 | Shifting inventory targets | G5 pp. 91–94 | 15 |
-| G5.2 | Capping participation | G5 pp. 94–97 | 15 |
-| G5.3 | Minimum trade sizes | G5 pp. 97–98 | 15 |
-| G5.4 | Joint portfolio liquidation | G5 pp. 98–101 | 15 |
-| G5.5 | Coupling the schedules | G5 pp. 101–102 | 15 |
+| G4.2 | Trading the close | G4 pp. 68–73 | 15.9 |
+| G4.3 | Choosing participation | G4 pp. 74–78 | 15.8 |
+| G4.4 | Matching traded volume | G4 pp. 79–82 | 15.9 |
+| G4.5 | Moving the benchmark | G4 pp. 80–83 | 15.9 |
+| G4.6 | Forecasting volume shape | G4 pp. 83–87 | 15.9 |
+| G4.7 | Weighting uncertain volume | G4 pp. 87–89 | 15.9 |
+| G5.1 | Shifting inventory targets | G5 pp. 91–94 | 15.5 |
+| G5.2 | Capping participation | G5 pp. 94–97 | 15.4 |
+| G5.3 | Minimum trade sizes | G5 pp. 97–98 | 15.4 |
+| G5.4 | Joint portfolio liquidation | G5 pp. 98–101 | 15.4 |
+| G5.5 | Coupling the schedules | G5 pp. 101–102 | 15.4 |
 | G5.6 | Hedging execution risk | G5 pp. 102–105 | 14.7 |
 | G6.1 | Shooting the endpoints | G6 pp. 107–108 | 11.7 |
 | G6.2 | Scalar bisection | G6 pp. 108–109 | 11.7 |
-| G6.3 | Schedule sensitivity | G6 pp. 110–113 | 15 |
+| G6.3 | Schedule sensitivity | G6 pp. 110–113 | 15.4 |
 | G6.4 | Coupled portfolio equations | G6 pp. 113–115 | 11.7 |
 | G6.5 | Smooth dual descent | G6 pp. 115–116 | 11.7 |
 | G6.6 | Hedging through liquidation | G6 pp. 116–118 | 14.7 |
-| G6.7 | Correlation uncertainty | G6 pp. 118–119 | 15 |
-| G7.1 | Adaptive liquidation | G7 pp. 121–123 | 15 |
+| G6.7 | Correlation uncertainty | G6 pp. 118–119 | 15.4 |
+| G7.1 | Adaptive liquidation | G7 pp. 121–123 | 15.5 |
 | G7.2 | Transient impact | G7 pp. 123–124 | 8.8 |
 | G7.3 | Execution uncertainty | G7 pp. 124–126 | 13.7 |
-| G7.4 | Trading envelopes | G7 pp. 127–129 | 15 |
+| G7.4 | Trading envelopes | G7 pp. 127–129 | 15.2 |
 | G7.5 | Static placement | G7 pp. 129–131 | 13.7 |
 | G7.6 | Dynamic placement | G7 pp. 132–134 | 13.7 |
 | G7.7 | Tactical value function | G7 pp. 134–135 | 13.7 |
@@ -1082,7 +1082,7 @@ The source is the book chapter unless the note cites another chapter or one of t
 | GB.3 | Legendre–Fenchel transform | BV pp. 91–94 | 11.6 |
 | GB.4 | Hard participation caps | G5 p. 96 | 11.6 |
 | GB.5 | Bolza endpoint conditions | ROC p. 208 | 11.6 |
-| GB.6 | Unique liquidation path | G3 pp. 49–50 | 15 |
+| GB.6 | Unique liquidation path | G3 pp. 49–50 | 15.3 |
 | GB.7 | Liquidation shadow price | GEX p. 7 | 11.6 |
 | GB.8 | Discrete optimality conditions | GLP pp. 21–22 | 11.7 |
 | L0.1 | Liquidity across horizons | L0 pp. 1–4 | 1.5 |
@@ -1100,7 +1100,7 @@ The source is the book chapter unless the note cites another chapter or one of t
 | L1.5 | Normalized share dispersion | L1 pp. 50–53 | 17 |
 | L1.6 | Operators versus pools | L1 pp. 53–56 | 17 |
 | L1.7 | Two turnover effects | L1 pp. 56–62 | 17 |
-| L1.8 | Time then venue | L1 pp. 62–65 | 15 |
+| L1.8 | Time then venue | L1 pp. 62–65 | 15.6 |
 | L1.9 | Aggregate accessible depth | L1 pp. 65–68 | 17 |
 | L1.10 | Reconstruct routing decisions | L1 pp. 66–69 | 20 |
 | L1.11 | Mirrored liquidity | L1 pp. 69–71 | 17 |
@@ -1123,9 +1123,9 @@ The source is the book chapter unless the note cites another chapter or one of t
 | L2.1 | Benchmarks concentrate flow | L2 pp. 117–121 | 18 |
 | L2.2 | Auction price selection | L2 pp. 121–123 | 18 |
 | L2.3 | Commitment near fixing | L2 pp. 123–129 | 18 |
-| L2.4 | Follow the benchmark clock | L2 pp. 129–133 | 15 |
-| L2.5 | Condition on news | L2 pp. 133–138 | 15 |
-| L2.6 | Separate expiry days | L2 pp. 137–143 | 15 |
+| L2.4 | Follow the benchmark clock | L2 pp. 129–133 | 15.7 |
+| L2.5 | Condition on news | L2 pp. 133–138 | 15.7 |
+| L2.6 | Separate expiry days | L2 pp. 137–143 | 15.7 |
 | L2.7 | Venue access is timed | L2 pp. 139–142 | 17 |
 | L2.8 | Distinguish stock and flow | L2 pp. 143–144 | 4.3 |
 | L2.9 | Risk per trade | L2 pp. 144–145 | 9.7 |
@@ -1150,8 +1150,8 @@ The source is the book chapter unless the note cites another chapter or one of t
 | L2.28 | Dealer markets and reporting | L2 pp. 190–191 | 2.7 |
 | L3.1 | Preserve venue identity | L3 pp. 193–196 | 20 |
 | L3.2 | Calibrate by context | L3 pp. 195–197 | 20 |
-| L3.3 | Separate trading decisions | L3 pp. 197–199 | 15 |
-| L3.4 | Coordinate portfolio risk | L3 pp. 198–201 | 15 |
+| L3.3 | Separate trading decisions | L3 pp. 197–199 | 15.2 |
+| L3.4 | Coordinate portfolio risk | L3 pp. 198–201 | 15.2 |
 | L3.5 | Attribute execution shortfall | L3 pp. 200–202 | 20 |
 | L3.6 | Compare similar trades | L3 pp. 202–203 | 20 |
 | L3.7 | Align execution clocks | L3 pp. 203–206 | 8.3 |
@@ -1163,8 +1163,8 @@ The source is the book chapter unless the note cites another chapter or one of t
 | L3.13 | Condition on queues | L3 pp. 222–224 | 6.7 |
 | L3.14 | Promotion stabilizes depth | L3 pp. 224–225 | 6.7 |
 | L3.15 | Reinitialize after repricing | L3 pp. 225–227 | 6.7 |
-| L3.16 | Match benchmark to risk | L3 pp. 227–230 | 15 |
-| L3.17 | Strategic trading envelopes | L3 pp. 231–233 | 15 |
+| L3.16 | Match benchmark to risk | L3 pp. 227–230 | 15.2 |
+| L3.17 | Strategic trading envelopes | L3 pp. 231–233 | 15.2 |
 | L3.18 | Aggressive routing | L3 pp. 233–236 | 17 |
 | L3.19 | Fees versus ticks | L3 pp. 236–238 | 18 |
 | L3.20 | Latency and duplication | L3 pp. 238–239 | 17 |
@@ -1187,12 +1187,12 @@ The source is the book chapter unless the note cites another chapter or one of t
 | LA.14 | Recover latent spread | LA pp. 266–269 | 18 |
 | LA.15 | Estimate rounding costs | LA pp. 268–271 | 18 |
 | LA.16 | Re-bin after a cut | LA pp. 270–273 | 18 |
-| LA.17 | Two execution clocks | LA pp. 273–274 | 15 |
-| LA.18 | Model trading cost | LA pp. 274–276 | 15 |
-| LA.19 | Equalize marginal impact | LA pp. 276–277 | 15 |
-| LA.20 | Price inventory exposure | LA pp. 277–280 | 15 |
-| LA.21 | Anticipate outside flow | LA pp. 281–282 | 15 |
-| LA.22 | Feedback trading rate | LA pp. 282–284 | 15 |
+| LA.17 | Two execution clocks | LA pp. 273–274 | 15.2 |
+| LA.18 | Model trading cost | LA pp. 274–276 | 15.3 |
+| LA.19 | Equalize marginal impact | LA pp. 276–277 | 15.3 |
+| LA.20 | Price inventory exposure | LA pp. 277–280 | 15.3 |
+| LA.21 | Anticipate outside flow | LA pp. 281–282 | 15.5 |
+| LA.22 | Feedback trading rate | LA pp. 282–284 | 15.5 |
 | LA.23 | Estimate a proportion | LA pp. 284–286 | 20 |
 | LA.24 | Account for overlap | LA pp. 286–288 | 20 |
 | LA.25 | Measure turnover concentration | LA pp. 288–289 | 10.7 |
@@ -1203,7 +1203,7 @@ The source is the book chapter unless the note cites another chapter or one of t
 | LA.30 | Choose the scale | LA pp. 295–298 | 20 |
 | LA.31 | Estimate the trend | LA pp. 298–300 | 5.4 |
 | LA.32 | Recover seasonal factors | LA pp. 300–302 | 5.4 |
-| LA.33 | Calendar-specific volume | LA pp. 302–304 | 15 |
+| LA.33 | Calendar-specific volume | LA pp. 302–304 | 15.7 |
 | LA.34 | Event-time intensity | LA pp. 304–308 | 7.3 |
 | LA.35 | Self-exciting flow | LA pp. 308–311 | 7.2 |
 | LA.36 | Recover transient impact | LA pp. 311–313 | 8.4 |

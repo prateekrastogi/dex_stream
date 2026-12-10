@@ -57,7 +57,7 @@ Guéant’s printed p. 191 jumps to p. 210. Figures 9.8–9.9 on p. 191 and 10.5
 | 12 | Inventory risk and optimal quotes | [ch12-inventory-risk-and-optimal-quotes.md](ch12-inventory-risk-and-optimal-quotes.md) | 5924 | drafted |
 | 13 | Fill probability and quote placement | [ch13-fill-probability-and-quote-placement.md](ch13-fill-probability-and-quote-placement.md) | 7931 | drafted |
 | 14 | Adverse selection, signals and several assets | [ch14-adverse-selection-signals-and-several-assets.md](ch14-adverse-selection-signals-and-several-assets.md) | 8704 | drafted |
-| 15 | Optimal execution | [ch15-optimal-execution.md](ch15-optimal-execution.md) | 0 | todo |
+| 15 | Optimal execution | [ch15-optimal-execution.md](ch15-optimal-execution.md) | 8543 | drafted |
 | 16 | Pricing liquidity | [ch16-pricing-liquidity.md](ch16-pricing-liquidity.md) | 0 | todo |
 | 17 | Fragmentation, routing and dark liquidity | [ch17-fragmentation-routing-and-dark-liquidity.md](ch17-fragmentation-routing-and-dark-liquidity.md) | 0 | todo |
 | 18 | Market design | [ch18-market-design.md](ch18-market-design.md) | 0 | todo |
@@ -125,6 +125,10 @@ The value of a resting quote depends on what happens after both a fill and a mis
 ### 14. Adverse selection, signals and several assets
 
 An arriving order can change the reference price immediately or change the drift a dealer earns on its remaining position. Comparing a fill with a miss under the same news identifies when to charge a markout and when to withdraw a side. A second asset offers a hedge only to the extent that its relationship with the first survives execution, funding and the time required for convergence. A joint inventory calculation then shows how one customer fill can change several quotes and how a costly hedge changes the path out of a position.
+
+### 15. Optimal execution
+
+A committed parent order forces a dealer to balance the price impact of demanding liquidity against the risk of keeping the remaining position open. A schedule trades off those costs under the client’s benchmark, time horizon, risk tolerance and feasible trading speeds. A price signal, an unexpected change in volume or a missed passive fill can alter the next decision while the parent mandate stays fixed. Comparing arrival, close and average-price instructions explains why the same market move can reward one execution desk and penalize another.
 
 ## Revision log
 
