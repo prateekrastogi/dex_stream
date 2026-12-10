@@ -75,7 +75,7 @@ For Lehalle and Laruelle, entries use the most detailed numbered level in the co
 | H11.4 | Manipulation of Stop Orders | 256 | 19 |
 | H12.1 | A Long-Side Bluff | 259–265 | 19 |
 | H12.2 | The Fundamentals of Bluffing | 265–270 | 19 |
-| H12.3 | Bluffers Discipline Liquidity Providers | 270–273 | 8 |
+| H12.3 | Bluffers Discipline Liquidity Providers | 270–273 | 8.8 |
 | H13.1 | Who Are Dealers? | 279–280 | 4.4 |
 | H13.2 | Dealer Quotations | 280–281 | 4.4 |
 | H13.3 | Trading with Dealers | 281–282 | 4.4 |
@@ -229,25 +229,25 @@ For Lehalle and Laruelle, entries use the most detailed numbered level in the co
 | B10.3 | Order-Sign Imbalance | 191–193 | 7.4 |
 | B10.4 | Mathematical Models for Persistent Order Flows | 193–198 | 7.4, 7.5 |
 | B10.5 | Liquidity Rationing and Order-Splitting | 198–201 | 7.5 |
-| B11.1 | What Is Price Impact? | 208–210 | 8 |
-| B11.2 | Observed Impact, Reaction Impact and Prediction Impact | 210–212 | 8 |
-| B11.3 | The Lag-1 Impact of Market Orders | 212–222 | 8 |
-| B11.4 | Order-Flow Imbalance and Aggregate Impact | 222–224 | 8 |
-| B11.5 | Conclusion | 224–226 | 8 |
-| B12.1 | Metaorders and Child Orders | 230 | 8 |
-| B12.2 | Measuring the Impact of a Metaorder | 230–233 | 8 |
-| B12.3 | The Square-Root Law | 233–240 | 8 |
-| B12.4 | Impact Decay | 240 | 8 |
-| B12.5 | Impact Path and Slippage Costs | 240–241 | 8 |
-| B12.6 | Conclusion | 241–243 | 8 |
-| B13.1 | A Simple Propagator Model | 249–251 | 8 |
-| B13.2 | A Model of Transient Impact and Long-Range Resilience | 251–258 | 8 |
-| B13.3 | History-Dependent Impact Models | 259–261 | 8 |
-| B13.4 | More on the Propagator Model | 261–267 | 8 |
-| B14.1 | Price Micro-Mechanics | 270 | 8 |
-| B14.2 | Limitations of the Propagator Model | 270–272 | 8 |
-| B14.3 | Two Types of Market Orders | 272–275 | 8 |
-| B14.4 | A Six-Event Propagator Model | 275–282 | 8 |
+| B11.1 | What Is Price Impact? | 208–210 | 8.1 |
+| B11.2 | Observed Impact, Reaction Impact and Prediction Impact | 210–212 | 8.1 |
+| B11.3 | The Lag-1 Impact of Market Orders | 212–222 | 8.1 |
+| B11.4 | Order-Flow Imbalance and Aggregate Impact | 222–224 | 8.1 |
+| B11.5 | Conclusion | 224–226 | 8.1 |
+| B12.1 | Metaorders and Child Orders | 230 | 8.2 |
+| B12.2 | Measuring the Impact of a Metaorder | 230–233 | 8.2 |
+| B12.3 | The Square-Root Law | 233–240 | 8.2 |
+| B12.4 | Impact Decay | 240 | 8.3 |
+| B12.5 | Impact Path and Slippage Costs | 240–241 | 8.2 |
+| B12.6 | Conclusion | 241–243 | 8.3 |
+| B13.1 | A Simple Propagator Model | 249–251 | 8.4 |
+| B13.2 | A Model of Transient Impact and Long-Range Resilience | 251–258 | 8.4 |
+| B13.3 | History-Dependent Impact Models | 259–261 | 8.4 |
+| B13.4 | More on the Propagator Model | 261–267 | 8.4, 8.5 |
+| B14.1 | Price Micro-Mechanics | 270 | 8.5 |
+| B14.2 | Limitations of the Propagator Model | 270–272 | 8.5 |
+| B14.3 | Two Types of Market Orders | 272–275 | 8.5 |
+| B14.4 | A Six-Event Propagator Model | 275–282 | 8.5 |
 | B14.5 | Other Generalisations | 282–284 | 14 |
 | B15.1 | Model Set-Up | 290–292 | 9 |
 | B15.2 | Linear Impact | 292–293 | 9 |
@@ -263,19 +263,19 @@ For Lehalle and Laruelle, entries use the most detailed numbered level in the co
 | B17.3 | Large-Tick Stocks | 327–329 | 10 |
 | B17.4 | Conclusion | 329–331 | 10 |
 | B18.1 | More than Meets the Eye | 337–338 | 4.6 |
-| B18.2 | A Dynamic Theory for Supply and Demand Curves | 338–343 | 8 |
-| B18.3 | Infrequent Auctions | 343–345 | 8 |
-| B18.4 | Frequent Auctions | 345–348 | 8 |
-| B18.5 | From Linear to Square-Root Impact | 348–350 | 8 |
-| B18.6 | Conclusion | 350–353 | 8 |
-| B19.1 | A Reaction-Diffusion Model | 354–356 | 8 |
-| B19.2 | A Metaorder in an Equilibrated Market | 356–358 | 8 |
-| B19.3 | Square-Root Impact of Metaorders | 358–359 | 8 |
-| B19.4 | Impact Decay | 359–361 | 8 |
+| B18.2 | A Dynamic Theory for Supply and Demand Curves | 338–343 | 8.6 |
+| B18.3 | Infrequent Auctions | 343–345 | 8.6 |
+| B18.4 | Frequent Auctions | 345–348 | 8.6 |
+| B18.5 | From Linear to Square-Root Impact | 348–350 | 8.6 |
+| B18.6 | Conclusion | 350–353 | 8.6 |
+| B19.1 | A Reaction-Diffusion Model | 354–356 | 8.7 |
+| B19.2 | A Metaorder in an Equilibrated Market | 356–358 | 8.7 |
+| B19.3 | Square-Root Impact of Metaorders | 358–359 | 8.7 |
+| B19.4 | Impact Decay | 359–361 | 8.7 |
 | B19.5 | Absence of Price Manipulation | 361–362 | 19 |
-| B19.6 | Conclusion and Open Problems | 362–364 | 8 |
+| B19.6 | Conclusion and Open Problems | 362–364 | 8.7 |
 | B20.1 | The Efficient-Market View | 366–368 | 5.6 |
-| B20.2 | Order-Driven Prices | 368–372 | 8 |
+| B20.2 | Order-Driven Prices | 368–372 | 8.7 |
 | B20.3 | A Self-Referential Model for Prices | 372–375 | 19 |
 | B20.4 | Conclusion | 375–376 | 5.6 |
 | B21.1 | The Many Facets of Optimal Execution | 385–386 | 15 |
@@ -288,8 +288,8 @@ For Lehalle and Laruelle, entries use the most detailed numbered level in the co
 | B22.3 | Conclusion: In Prices We Trust? | 418–419 | 19 |
 | BA.1 | Description of the NASDAQ Data | 422–423 | 20 |
 | BA.2 | Laplace Transforms and CLT | 423–428 | 11 |
-| BA.3 | A Propagator Model with Volume Fluctuations | 428–430 | 8 |
-| BA.4 | TIM and HDIM | 430–431 | 8 |
+| BA.3 | A Propagator Model with Volume Fluctuations | 428–430 | 8.4 |
+| BA.4 | TIM and HDIM | 430–431 | 8.5 |
 | BA.5 | An Alternative Market-Making Strategy | 432–434 | 10 |
 | BA.6 | Acronyms, Conventions and Symbols | 434–440 | 11 |
 | C1.1 | Electronic markets and how they function | 17–19 | 2.1 |
@@ -380,7 +380,7 @@ For Lehalle and Laruelle, entries use the most detailed numbered level in the co
 | G6.2 | The case of multi-asset portfolios | 113–119 | 11 |
 | G7.1 | Overview of the literature | 121–126 | 15 |
 | G7.2 | Optimal execution models in practice | 127–137 | 13 |
-| G7A | Appendix to Chapter 7: Market impact estimation | 138–144 | 8 |
+| G7A | Appendix to Chapter 7: Market impact estimation | 138–144 | 8.2, 8.3 |
 | G8.1 | Introduction | 147–149 | 16 |
 | G8.2 | General definition of block trade prices and risk-liquidity premia | 149–152 | 16 |
 | G8.3 | The specific case of single-stock portfolios | 152–161 | 16 |
@@ -444,9 +444,9 @@ For Lehalle and Laruelle, entries use the most detailed numbered level in the co
 | L3.1.1 | Main inputs of trading tools | 194–197 | 20 |
 | L3.1.2 | Components of trading algorithms | 197–198 | 15 |
 | L3.1.3 | Main outputs of an automated trading system | 198–203 | 20 |
-| L3.2 | Market Impact Measurements: Understanding the Price Formation Process from the Viewpoint of One Investor (section introduction) | 203–204 | 8 |
-| L3.2.1 | Market impact over the trading period | 204–209 | 8 |
-| L3.2.2 | Market impact on a longer horizon: Price anticipation and permanent market impact | 209–215 | 8 |
+| L3.2 | Market Impact Measurements: Understanding the Price Formation Process from the Viewpoint of One Investor (section introduction) | 203–204 | 8.2, 8.3 |
+| L3.2.1 | Market impact over the trading period | 204–209 | 8.2, 8.3 |
+| L3.2.2 | Market impact on a longer horizon: Price anticipation and permanent market impact | 209–215 | 8.3 |
 | L3.3 | The Price Formation Process and Orderbooks Dynamics (section introduction) | 215–217 | 6.7 |
 | L3.3.1 | Information reaching orderbooks | 217–219 | 6.7 |
 | L3.3.2 | Understanding via conditioning | 219–226 | 6.7 |
@@ -486,7 +486,7 @@ For Lehalle and Laruelle, entries use the most detailed numbered level in the co
 | LA.12 | Clusters of Liquidity (section introduction) | 304–305 | 7.3 |
 | LA.12.1 | Introduction to point processes | 305–308 | 7.2, 7.3 |
 | LA.12.2 | One-dimensional Hawkes processes | 308–311 | 7.2 |
-| LA.12.3 | The propagator model | 311–316 | 8 |
+| LA.12.3 | The propagator model | 311–316 | 8.4, 8.5 |
 | LA.13.1 | Volatility and signature plot | 316–318 | 5.2 |
 | LA.13.2 | Correlation and Epps effect | 318 | 5.4 |
 | LA.14 | Averaging Effect (section introduction) | 318–319 | 5.4 |
@@ -590,8 +590,8 @@ The source is the book chapter unless the note cites another chapter or one of t
 | H12.2 | Cash after liquidation | H12 pp. 260–264 | 19 |
 | H12.3 | Evidence of intent | H12 pp. 265–270 | 19 |
 | H12.4 | Limits to correction | H12 pp. 268–269 | 19 |
-| H12.5 | Impact per unit | H12 pp. 270–271 | 8 |
-| H12.6 | Round-trip discipline | H12 pp. 271–274 | 8 |
+| H12.5 | Impact per unit | H12 pp. 270–271 | 8.8 |
+| H12.6 | Round-trip discipline | H12 pp. 271–274 | 8.8 |
 | H13.1 | Selling immediacy | H13 pp. 278–281 | 1.1 |
 | H13.2 | Attracting order flow | H13 pp. 280–283 | 10 |
 | H13.3 | Inventory feedback | H13 pp. 283–285 | 12 |
@@ -793,37 +793,37 @@ The source is the book chapter unless the note cites another chapter or one of t
 | B10.6 | Splitting versus herding | B10 pp. 197–198 | 7.5 |
 | B10.7 | Latent liquidity | B10 pp. 199–200 | 4.6 |
 | B10.8 | Execution benchmarks | B10 pp. 200–202 | 15 |
-| B11.1 | Counterfactual impact | B11 pp. 208–213 | 8 |
-| B11.2 | Signed response | B11 pp. 213–216 | 8 |
-| B11.3 | Response and causation | B11 pp. 215–216 | 8 |
-| B11.4 | Selective liquidity taking | B11 pp. 216–220 | 8 |
-| B11.5 | Quote depletion | B11 pp. 218–220 | 8 |
-| B11.6 | Asymmetric liquidity | B11 pp. 220–222 | 8 |
-| B11.7 | Aggregate scaling | B11 pp. 222–224 | 8 |
-| B11.8 | Horizon-dependent liquidity | B11 pp. 223–225 | 8 |
-| B12.1 | Identify the parent | B12 pp. 229–233 | 8 |
-| B12.2 | Peak impact | B12 pp. 234–237 | 8 |
-| B12.3 | Validity window | B12 pp. 237–239 | 8 |
+| B11.1 | Counterfactual impact | B11 pp. 208–213 | 8.1 |
+| B11.2 | Signed response | B11 pp. 213–216 | 8.1 |
+| B11.3 | Response and causation | B11 pp. 215–216 | 8.1 |
+| B11.4 | Selective liquidity taking | B11 pp. 216–220 | 8.1 |
+| B11.5 | Quote depletion | B11 pp. 218–220 | 8.1 |
+| B11.6 | Asymmetric liquidity | B11 pp. 220–222 | 8.1 |
+| B11.7 | Aggregate scaling | B11 pp. 222–224 | 8.1 |
+| B11.8 | Horizon-dependent liquidity | B11 pp. 223–225 | 8.1 |
+| B12.1 | Identify the parent | B12 pp. 229–233 | 8.2 |
+| B12.2 | Peak impact | B12 pp. 234–237 | 8.2 |
+| B12.3 | Validity window | B12 pp. 237–239 | 8.2 |
 | B12.4 | Selection biases | B12 pp. 238–239 | 20 |
-| B12.5 | Within-order path | B12 pp. 239–241 | 8 |
+| B12.5 | Within-order path | B12 pp. 239–241 | 8.2 |
 | B12.6 | Slippage cost | B12 p. 241 | 20 |
-| B12.7 | Decay after completion | B12 pp. 239–240 | 8 |
-| B12.8 | Testing explanations | B12 pp. 241–243 | 8 |
-| B13.1 | Transient impact | B13 pp. 249–253 | 8 |
-| B13.2 | Recovering the kernel | B13 pp. 253–255 | 8 |
-| B13.3 | Diffusion condition | B13 pp. 256–258 | 8 |
-| B13.4 | Surprise impact | B13 pp. 259–261 | 8 |
-| B13.5 | Omitted book events | B13 pp. 261–263 | 8 |
-| B13.6 | Aggregate imbalance | B13 pp. 263–264 | 8 |
-| B13.7 | Metaorder limitation | B13 pp. 264–265 | 8 |
-| B13.8 | Fair pricing | B13 pp. 265–267 | 8 |
-| B14.1 | Feedback diagnostic | B14 pp. 270–272 | 8 |
-| B14.2 | Separate trade types | B14 pp. 272–276 | 8 |
-| B14.3 | Six event types | B14 pp. 276–280 | 8 |
-| B14.4 | Flow compensation | B14 p. 279 | 8 |
-| B14.5 | Large-tick constraint | B14 pp. 280–281 | 8 |
-| B14.6 | History-dependent gaps | B14 pp. 281–282 | 8 |
-| B14.7 | Equivalence condition | B14 pp. 281–282 | 8 |
+| B12.7 | Decay after completion | B12 pp. 239–240 | 8.3 |
+| B12.8 | Testing explanations | B12 pp. 241–243 | 8.3 |
+| B13.1 | Transient impact | B13 pp. 249–253 | 8.4 |
+| B13.2 | Recovering the kernel | B13 pp. 253–255 | 8.4 |
+| B13.3 | Diffusion condition | B13 pp. 256–258 | 8.4 |
+| B13.4 | Surprise impact | B13 pp. 259–261 | 8.4 |
+| B13.5 | Omitted book events | B13 pp. 261–263 | 8.5 |
+| B13.6 | Aggregate imbalance | B13 pp. 263–264 | 8.4 |
+| B13.7 | Metaorder limitation | B13 pp. 264–265 | 8.4 |
+| B13.8 | Fair pricing | B13 pp. 265–267 | 8.4 |
+| B14.1 | Feedback diagnostic | B14 pp. 270–272 | 8.5 |
+| B14.2 | Separate trade types | B14 pp. 272–276 | 8.5 |
+| B14.3 | Six event types | B14 pp. 276–280 | 8.5 |
+| B14.4 | Flow compensation | B14 p. 279 | 8.5 |
+| B14.5 | Large-tick constraint | B14 pp. 280–281 | 8.5 |
+| B14.6 | History-dependent gaps | B14 pp. 281–282 | 8.5 |
+| B14.7 | Equivalence condition | B14 pp. 281–282 | 8.5 |
 | B14.8 | Ownership and cross-impact | B14 pp. 283–285 | 14 |
 | B15.1 | Auction equilibrium | B15 pp. 290–291 | 9 |
 | B15.2 | Optimal order | B15 pp. 291–292 | 9 |
@@ -834,7 +834,7 @@ The source is the book chapter unless the note cites another chapter or one of t
 | B16.1 | Conditional break-even | B16 pp. 298–301 | 9 |
 | B16.2 | Information and liquidity | B16 pp. 301–304 | 9 |
 | B16.3 | Learning from executions | B16 pp. 305–306 | 9 |
-| B16.4 | Fair parent pricing | B16 pp. 306–308 | 8 |
+| B16.4 | Fair parent pricing | B16 pp. 306–308 | 8.4 |
 | B16.5 | Transaction-price surprise | B16 pp. 308–310 | 9 |
 | B16.6 | Testable response | B16 pp. 310–313 | 9 |
 | B16.7 | Volatility per trade | B16 pp. 310–315 | 9 |
@@ -846,22 +846,22 @@ The source is the book chapter unless the note cites another chapter or one of t
 | B17.6 | Queue priority | B17 pp. 327–329 | 13 |
 | B17.7 | Rebates and rank | B17 pp. 328–330 | 10 |
 | B18.1 | Latent intentions | B18 pp. 337–338 | 4.6 |
-| B18.2 | Auction clearing | B18 pp. 338–341 | 8 |
-| B18.3 | Evolving intentions | B18 pp. 340–343 | 8 |
-| B18.4 | Infrequent clearing | B18 pp. 343–345 | 8 |
-| B18.5 | Frequent clearing | B18 pp. 345–348 | 8 |
-| B18.6 | Finite turnover | B18 p. 348 | 8 |
-| B18.7 | Impact crossover | B18 pp. 348–350 | 8 |
-| B18.8 | Observable shape | B18 pp. 350–352 | 8 |
-| B19.1 | Clearing by subtraction | B19 pp. 354–355 | 8 |
-| B19.2 | Local latent depth | B19 pp. 355–357 | 8 |
-| B19.3 | Nonlinear price path | B19 pp. 356–357 | 8 |
-| B19.4 | Rate regimes | B19 pp. 358–359 | 8 |
-| B19.5 | Impact relaxation | B19 pp. 359–361 | 8 |
+| B18.2 | Auction clearing | B18 pp. 338–341 | 8.6 |
+| B18.3 | Evolving intentions | B18 pp. 340–343 | 8.6 |
+| B18.4 | Infrequent clearing | B18 pp. 343–345 | 8.6 |
+| B18.5 | Frequent clearing | B18 pp. 345–348 | 8.6 |
+| B18.6 | Finite turnover | B18 p. 348 | 8.6 |
+| B18.7 | Impact crossover | B18 pp. 348–350 | 8.6 |
+| B18.8 | Observable shape | B18 pp. 350–352 | 8.6 |
+| B19.1 | Clearing by subtraction | B19 pp. 354–355 | 8.7 |
+| B19.2 | Local latent depth | B19 pp. 355–357 | 8.7 |
+| B19.3 | Nonlinear price path | B19 pp. 356–357 | 8.7 |
+| B19.4 | Rate regimes | B19 pp. 358–359 | 8.7 |
+| B19.5 | Impact relaxation | B19 pp. 359–361 | 8.7 |
 | B19.6 | Reversal and cost | B19 pp. 361–362 | 19 |
-| B19.7 | Model limits | B19 pp. 362–364 | 8 |
+| B19.7 | Model limits | B19 pp. 362–364 | 8.7 |
 | B20.1 | Fundamental price puzzles | B20 pp. 366–368 | 5.6 |
-| B20.2 | Order-driven volatility | B20 pp. 368–369 | 8 |
+| B20.2 | Order-driven volatility | B20 pp. 368–369 | 8.7 |
 | B20.3 | Two efficiencies | B20 pp. 369–371 | 5.6 |
 | B20.4 | Forecasting future flow | B20 pp. 371–372 | 3.5 |
 | B20.5 | Collective pricing errors | B20 pp. 372–374 | 19 |
@@ -886,8 +886,8 @@ The source is the book chapter unless the note cites another chapter or one of t
 | BA.2 | First-passage transforms | BA pp. 423–426 | 11 |
 | BA.3 | Gaussian limit | BA pp. 426–427 | 11 |
 | BA.4 | Heavy-tail diagnostic | BA pp. 427–428 | 11 |
-| BA.5 | Volume surprises | BA pp. 428–430 | 8 |
-| BA.6 | Estimating event kernels | BA pp. 430–431 | 8 |
+| BA.5 | Volume surprises | BA pp. 428–430 | 8.4 |
+| BA.6 | Estimating event kernels | BA pp. 430–431 | 8.5 |
 | BA.7 | Bounded maker inventory | BA pp. 432–434 | 10 |
 | C1.1 | Asset claims | C1 pp. 17–18 | 2.1 |
 | C1.2 | Trading motives | C1 pp. 19–21 | 1.4 |
@@ -898,7 +898,7 @@ The source is the book chapter unless the note cites another chapter or one of t
 | C1.7 | Depth-weighted microprice | C1 pp. 27–29 | 7.6 |
 | C2.1 | Sharing inventory risk | C2 pp. 31–34 | 9 |
 | C2.2 | Charging for immediacy | C2 pp. 34–36 | 9 |
-| C2.3 | Detecting temporary impact | C2 pp. 37–38 | 8 |
+| C2.3 | Detecting temporary impact | C2 pp. 37–38 | 8.8 |
 | C2.4 | Choosing quote depth | C2 pp. 38–39 | 13 |
 | C2.5 | Concealing informed demand | C2 pp. 39–42 | 9 |
 | C2.6 | Pricing trade direction | C2 pp. 42–45 | 9 |
@@ -914,8 +914,8 @@ The source is the book chapter unless the note cites another chapter or one of t
 | C4.2 | Timing order flow | C4 pp. 69–74 | 7.1 |
 | C4.3 | Measuring execution cost | C4 pp. 75–79 | 20 |
 | C4.4 | Depth and volatility | C4 pp. 79–85 | 6.2 |
-| C4.5 | Interpreting sweep impact | C4 pp. 85–89 | 8 |
-| C4.6 | Calibrating price impact | C4 pp. 89–93 | 8 |
+| C4.5 | Interpreting sweep impact | C4 pp. 85–89 | 8.1 |
+| C4.6 | Calibrating price impact | C4 pp. 89–93 | 8.1 |
 | C4.7 | Estimating fill probability | C4 pp. 93–97 | 13 |
 | C4.8 | Hidden liquidity | C4 pp. 97–98 | 17 |
 | C5.1 | Execution as control | C5 pp. 102–104 | 11 |
@@ -927,7 +927,7 @@ The source is the book chapter unless the note cites another chapter or one of t
 | C5.7 | Finding stopping boundaries | C5 pp. 121–126 | 11 |
 | C5.8 | Joint timing and control | C5 pp. 127–129 | 11 |
 | C6.1 | Implementation shortfall | C6 pp. 132–136 | 20 |
-| C6.2 | Two impact channels | C6 pp. 133–135 | 8 |
+| C6.2 | Two impact channels | C6 pp. 133–135 | 8.8 |
 | C6.3 | Constant sale speed | C6 pp. 136–138 | 15 |
 | C6.4 | Finite terminal block | C6 pp. 139–141 | 15 |
 | C6.5 | Inventory-averse liquidation | C6 pp. 141–145 | 15 |
@@ -999,7 +999,7 @@ The source is the book chapter unless the note cites another chapter or one of t
 | G2.6 | Intermediating scarce trades | G2 pp. 30–32 | 4.2 |
 | G2.7 | Requesting firm quotes | G2 pp. 32–35 | 2.7 |
 | G3.1 | Scheduling costly trades | G3 pp. 39–43 | 15 |
-| G3.2 | Excluding dynamic arbitrage | G3 pp. 44–46 | 8 |
+| G3.2 | Excluding dynamic arbitrage | G3 pp. 44–46 | 8.8 |
 | G3.3 | Cost of waiting | G3 pp. 47–49 | 15 |
 | G3.4 | Characterising the optimum | G3 pp. 49–53 | 15 |
 | G3.5 | Quadratic-cost schedule | G3 pp. 53–55 | 15 |
@@ -1026,7 +1026,7 @@ The source is the book chapter unless the note cites another chapter or one of t
 | G6.6 | Hedging through liquidation | G6 pp. 116–118 | 14 |
 | G6.7 | Correlation uncertainty | G6 pp. 118–119 | 15 |
 | G7.1 | Adaptive liquidation | G7 pp. 121–123 | 15 |
-| G7.2 | Transient impact | G7 pp. 123–124 | 8 |
+| G7.2 | Transient impact | G7 pp. 123–124 | 8.8 |
 | G7.3 | Execution uncertainty | G7 pp. 124–126 | 13 |
 | G7.4 | Trading envelopes | G7 pp. 127–129 | 15 |
 | G7.5 | Static placement | G7 pp. 129–131 | 13 |
@@ -1034,11 +1034,11 @@ The source is the book chapter unless the note cites another chapter or one of t
 | G7.7 | Tactical value function | G7 pp. 134–135 | 13 |
 | G7.8 | Practical queue priority | G7 pp. 135–137 | 13 |
 | G7A.1 | Choose the observation | G7A pp. 138–139 | 20 |
-| G7A.2 | Separate order flow | G7A pp. 139–141 | 8 |
-| G7A.3 | Aggregate imbalance | G7A pp. 139–140 | 8 |
-| G7A.4 | Identify parent trades | G7A pp. 140–142 | 8 |
+| G7A.2 | Separate order flow | G7A pp. 139–141 | 8.2 |
+| G7A.3 | Aggregate imbalance | G7A pp. 139–140 | 8.2 |
+| G7A.4 | Identify parent trades | G7A pp. 140–142 | 8.2, 8.3 |
 | G7A.5 | Fit execution costs | G7A pp. 141–143 | 20 |
-| G7A.6 | Impact versus persistence | G7A pp. 142–144 | 8 |
+| G7A.6 | Impact versus persistence | G7A pp. 142–144 | 8.2, 8.3 |
 | G7A.7 | Calibrate for scheduling | G7A pp. 143–144 | 20 |
 | G8.1 | Dealer’s reservation bid | G8 pp. 147–150 | 16 |
 | G8.2 | Price the inventory | G8 pp. 149–151 | 16 |
@@ -1154,10 +1154,10 @@ The source is the book chapter unless the note cites another chapter or one of t
 | L3.4 | Coordinate portfolio risk | L3 pp. 198–201 | 15 |
 | L3.5 | Attribute execution shortfall | L3 pp. 200–202 | 20 |
 | L3.6 | Compare similar trades | L3 pp. 202–203 | 20 |
-| L3.7 | Align execution clocks | L3 pp. 203–206 | 8 |
-| L3.8 | Fit an impact surface | L3 pp. 206–209 | 8 |
-| L3.9 | Identify portfolio information | L3 pp. 209–212 | 8 |
-| L3.10 | Remove subsequent trading | L3 pp. 212–215 | 8 |
+| L3.7 | Align execution clocks | L3 pp. 203–206 | 8.3 |
+| L3.8 | Fit an impact surface | L3 pp. 206–209 | 8.2 |
+| L3.9 | Identify portfolio information | L3 pp. 209–212 | 8.3 |
+| L3.10 | Remove subsequent trading | L3 pp. 212–215 | 8.3 |
 | L3.11 | Identify observable events | L3 pp. 215–219 | 6.7 |
 | L3.12 | Estimate event intensities | L3 pp. 220–222 | 6.7 |
 | L3.13 | Condition on queues | L3 pp. 222–224 | 6.7 |
@@ -1206,8 +1206,8 @@ The source is the book chapter unless the note cites another chapter or one of t
 | LA.33 | Calendar-specific volume | LA pp. 302–304 | 15 |
 | LA.34 | Event-time intensity | LA pp. 304–308 | 7.3 |
 | LA.35 | Self-exciting flow | LA pp. 308–311 | 7.2 |
-| LA.36 | Recover transient impact | LA pp. 311–313 | 8 |
-| LA.37 | Test across participants | LA pp. 313–316 | 8 |
+| LA.36 | Recover transient impact | LA pp. 311–313 | 8.4 |
+| LA.37 | Test across participants | LA pp. 313–316 | 8.5 |
 | LA.38 | Variance signature plot | LA pp. 316–318 | 5.2 |
 | LA.39 | Asynchronous covariance | LA pp. 318–319 | 5.4 |
 | LA.40 | Mean versus path | LA pp. 318–320 | 5.4 |
