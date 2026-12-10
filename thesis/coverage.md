@@ -10,12 +10,12 @@ For Lehalle and Laruelle, entries use the most detailed numbered level in the co
 |---|---|---|---|
 | H1.1 | Scope of the Book | 3 | 1.1 |
 | H1.2 | Objectives | 3–4 | 1.6 |
-| H1.3 | Instruments and Markets | 4–5 | 2 |
+| H1.3 | Instruments and Markets | 4–5 | 2.1 |
 | H1.4 | A Brief Overview of Trading and Exchanges | 5–7 | 1.1 |
 | H1.5 | Key Recurrent Themes | 7–8 | 1.1 |
 | H1.6 | Outline of the Book | 8–9 | 1.6 |
 | H1.7 | An Important Disclaimer | 9–10 | 18 |
-| H2.1 | A Retail Trade in an NYSE-Listed Stock | 11–14 | 2 |
+| H2.1 | A Retail Trade in an NYSE-Listed Stock | 11–14 | 2.2 |
 | H2.2 | A Retail Trade in a Nasdaq Stock | 14–15 | 17 |
 | H2.3 | An Institutional Trade in a NYSE Stock | 15–19 | 15 |
 | H2.4 | An Institutional Trade in a Nasdaq Stock | 19–20 | 16 |
@@ -24,33 +24,33 @@ For Lehalle and Laruelle, entries use the most detailed numbered level in the co
 | H2.7 | An Options Market Trade | 26–27 | 1.4 |
 | H2.8 | A Bond Market Trade | 28–29 | 4 |
 | H2.9 | A Foreign Exchange Trade | 29–30 | 1.2 |
-| H3.1 | Who Are the Players? | 32–34 | 2 |
-| H3.2 | Trade Facilitators | 34–38 | 2 |
-| H3.3 | Trading Instruments | 38–44 | 2 |
+| H3.1 | Who Are the Players? | 32–34 | 2.8 |
+| H3.2 | Trade Facilitators | 34–38 | 2.8 |
+| H3.3 | Trading Instruments | 38–44 | 2.1 |
 | H3.4 | Where Are the Trading Markets? | 44–59 | 17 |
 | H3.5 | Market Regulation | 59–66 | 18 |
-| H4.1 | What Are Orders, and Why Do People Use Them? | 68–69 | 2 |
-| H4.2 | Some Important Terms | 69–71 | 2 |
-| H4.3 | Market Orders | 71–73 | 2 |
+| H4.1 | What Are Orders, and Why Do People Use Them? | 68–69 | 2.2 |
+| H4.2 | Some Important Terms | 69–71 | 2.3 |
+| H4.3 | Market Orders | 71–73 | 2.3 |
 | H4.4 | Limit Orders | 73–78 | 13 |
-| H4.5 | Stop Orders | 78–80 | 2 |
-| H4.6 | Market-If-Touched Orders | 80 | 2 |
-| H4.7 | Tick-Sensitive Orders | 81 | 2 |
-| H4.8 | Market-Not-Held Orders | 82 | 2 |
-| H4.9 | Validity and Expiration Instructions | 82–83 | 2 |
-| H4.10 | Quantity Instructions | 83–84 | 2 |
-| H4.11 | Other Order Instructions | 84–86 | 2 |
-| H5.1 | Overview | 89–90 | 2 |
-| H5.2 | Trading Sessions | 90–92 | 2 |
-| H5.3 | Execution Systems | 92–96 | 2 |
-| H5.4 | Market Information Systems | 97–110 | 2 |
-| H6.1 | Oral Auctions | 112–116 | 2 |
-| H6.2 | Rule-Based Order-Matching Systems | 116–120 | 2 |
-| H6.3 | The Uniform Pricing Rule and Single Price Auctions | 120–125 | 2 |
-| H6.4 | The Discriminatory Pricing Rule and Continuous Two-Sided Auctions | 126–132 | 2 |
+| H4.5 | Stop Orders | 78–80 | 2.2 |
+| H4.6 | Market-If-Touched Orders | 80 | 2.2 |
+| H4.7 | Tick-Sensitive Orders | 81 | 2.2 |
+| H4.8 | Market-Not-Held Orders | 82 | 2.2 |
+| H4.9 | Validity and Expiration Instructions | 82–83 | 2.2 |
+| H4.10 | Quantity Instructions | 83–84 | 2.2 |
+| H4.11 | Other Order Instructions | 84–86 | 2.2 |
+| H5.1 | Overview | 89–90 | 2.4 |
+| H5.2 | Trading Sessions | 90–92 | 2.4 |
+| H5.3 | Execution Systems | 92–96 | 2.4 |
+| H5.4 | Market Information Systems | 97–110 | 2.6 |
+| H6.1 | Oral Auctions | 112–116 | 2.4 |
+| H6.2 | Rule-Based Order-Matching Systems | 116–120 | 2.5 |
+| H6.3 | The Uniform Pricing Rule and Single Price Auctions | 120–125 | 2.5 |
+| H6.4 | The Discriminatory Pricing Rule and Continuous Two-Sided Auctions | 126–132 | 2.5 |
 | H6.5 | The Derivative Pricing Rule and Crossing Networks | 132–137 | 17 |
-| H7.1 | What Brokers Do | 139–147 | 2 |
-| H7.2 | The Structure of a Brokerage Firm | 147–150 | 2 |
+| H7.1 | What Brokers Do | 139–147 | 2.8 |
+| H7.2 | The Structure of a Brokerage Firm | 147–150 | 2.8 |
 | H7.3 | Broker Profitability | 150–159 | 10 |
 | H7.4 | The Principal–Agent Problem | 159–163 | 20 |
 | H7.5 | Dishonest Brokers | 163–172 | 19 |
@@ -177,7 +177,7 @@ For Lehalle and Laruelle, entries use the most detailed numbered level in the co
 | H29.1 | Inside Information and Insider Trading | 584–588 | 19 |
 | H29.2 | Practical Judicial Issues | 588–591 | 19 |
 | H29.3 | The Debate Over Insider Trading | 591–597 | 19 |
-| B1.1 | The Rules of Trading | 6–10 | 2 |
+| B1.1 | The Rules of Trading | 6–10 | 2.4, 2.5 |
 | B1.2 | The Ecology of Financial Markets | 10–14 | 3 |
 | B1.3 | The Risks of Market-Making | 14–17 | 1.3 |
 | B1.4 | The Liquidity Game | 18–20 | 4 |
@@ -185,8 +185,8 @@ For Lehalle and Laruelle, entries use the most detailed numbered level in the co
 | B2.2 | Jumps and Intermittency in Financial Markets | 28–33 | 5 |
 | B2.3 | Why Do Prices Move? | 33–36 | 5 |
 | B2.4 | Summary and Outlook | 36–37 | 5 |
-| B3.1 | The Mechanics of LOB Trading | 44–52 | 2 |
-| B3.2 | Practical Considerations | 52–57 | 2 |
+| B3.1 | The Mechanics of LOB Trading | 44–52 | 2.3 |
+| B3.2 | Practical Considerations | 52–57 | 2.3, 2.5 |
 | B4.1 | Summary Statistics | 59 | 6 |
 | B4.2 | Intra-day Patterns | 59–62 | 6 |
 | B4.3 | The Spread Distribution | 62–63 | 6 |
@@ -292,9 +292,9 @@ For Lehalle and Laruelle, entries use the most detailed numbered level in the co
 | BA.4 | TIM and HDIM | 430–431 | 8 |
 | BA.5 | An Alternative Market-Making Strategy | 432–434 | 10 |
 | BA.6 | Acronyms, Conventions and Symbols | 434–440 | 11 |
-| C1.1 | Electronic markets and how they function | 17–19 | 2 |
+| C1.1 | Electronic markets and how they function | 17–19 | 2.1 |
 | C1.2 | Classifying Market Participants | 19–21 | 3 |
-| C1.3 | Trading in Electronic Markets | 21–24 | 2 |
+| C1.3 | Trading in Electronic Markets | 21–24 | 2.2 |
 | C1.4 | The Limit Order Book | 24–29 | 6 |
 | C2.1 | Market Making | 30–39 | 9 |
 | C2.2 | Trading on an Informational Advantage | 39–42 | 9 |
@@ -362,9 +362,9 @@ For Lehalle and Laruelle, entries use the most detailed numbered level in the co
 | CA.4 | Feynman–Kac and PDEs | 305–307 | 11 |
 | G1.1 | A brief history of Quantitative Finance | 3–9 | 16 |
 | G1.2 | Optimal execution and market making in the extended market microstructure literature | 10–13 | 1.6 |
-| G2.1 | Introduction | 15–17 | 2 |
-| G2.2 | Stock markets | 17–30 | 2 |
-| G2.3 | Bond markets | 30–34 | 2 |
+| G2.1 | Introduction | 15–17 | 2.1 |
+| G2.2 | Stock markets | 17–30 | 2.1 |
+| G2.3 | Bond markets | 30–34 | 2.7 |
 | G2.4 | Conclusion | 35 | 17 |
 | G3.1 | Introduction | 39–41 | 15 |
 | G3.2 | A generalized Almgren-Chriss model in continuous time | 41–58 | 15 |
@@ -439,7 +439,7 @@ For Lehalle and Laruelle, entries use the most detailed numbered level in the co
 | L2.5.1 | The Spanish experiment | 170–177 | 19 |
 | L2.5.2 | The Flash Crash (May 6, 2010) in NY: How far are we from systemic risk? | 177–186 | 19 |
 | L2.5.3 | From Systemic Risk To Circuit Breakers | 187–189 | 19 |
-| L2.6 | Beyond Equity Markets | 189–191 | 2 |
+| L2.6 | Beyond Equity Markets | 189–191 | 2.7 |
 | L3.1 | Organizing a Trading Structure to Answer a Fragmented Landscape (section introduction) | 193–194 | 20 |
 | L3.1.1 | Main inputs of trading tools | 194–197 | 20 |
 | L3.1.2 | Components of trading algorithms | 197–198 | 15 |
@@ -506,8 +506,8 @@ The source is the book chapter unless the note cites another chapter or one of t
 | H1.5 | Relative trading gains | H1 pp. 6–8 | 1.1 |
 | H1.6 | Order flow concentration | H1 pp. 6–8 | 17 |
 | H1.7 | Competitive entry | H1 pp. 7–8 | 10 |
-| H1.8 | Institutional safeguards | H1 p. 8 | 2 |
-| H2.1 | Retail order routing | H2 pp. 11–15 | 2 |
+| H1.8 | Institutional safeguards | H1 p. 8 | 2.8 |
+| H2.1 | Retail order routing | H2 pp. 11–15 | 2.2 |
 | H2.2 | Working liquid size | H2 pp. 16–19 | 15 |
 | H2.3 | Pricing illiquid size | H2 pp. 19–20 | 16 |
 | H2.4 | Placing a block | H2 pp. 21–22 | 16 |
@@ -515,41 +515,41 @@ The source is the book chapter unless the note cites another chapter or one of t
 | H2.6 | Stale option bid | H2 pp. 26–27 | 1.4 |
 | H2.7 | Negotiating bond yield | H2 pp. 28–29 | 4 |
 | H2.8 | Currency dealer markup | H2 pp. 29–30 | 1.2 |
-| H3.1 | Exchange services | H3 pp. 32–37 | 2 |
-| H3.2 | Matching and settlement | H3 pp. 34–38 | 2 |
-| H3.3 | Mutual guarantees | H3 pp. 36–42 | 2 |
-| H3.4 | Rights being traded | H3 pp. 38–43 | 2 |
+| H3.1 | Exchange services | H3 pp. 32–37 | 2.8 |
+| H3.2 | Matching and settlement | H3 pp. 34–38 | 2.8 |
+| H3.3 | Mutual guarantees | H3 pp. 36–42 | 2.8 |
+| H3.4 | Rights being traded | H3 pp. 38–43 | 2.1 |
 | H3.5 | Liquidity needs concentration | H3 pp. 39–58 | 4 |
 | H3.6 | Competing trading venues | H3 pp. 48–54 | 17 |
 | H3.7 | Volume depends on intermediation | H3 pp. 48–57 | 20 |
 | H3.8 | Regulatory incentives | H3 pp. 59–66 | 18 |
-| H4.1 | Instructions outlive decisions | H4 pp. 68–70 | 2 |
-| H4.2 | Immediacy has depth | H4 pp. 70–73 | 2 |
+| H4.1 | Instructions outlive decisions | H4 pp. 68–70 | 2.2 |
+| H4.2 | Immediacy has depth | H4 pp. 70–73 | 2.3 |
 | H4.3 | Limit placement | H4 pp. 73–74 | 13 |
 | H4.4 | Free trading option | H4 pp. 75–77 | 9 |
-| H4.5 | Trigger direction matters | H4 pp. 78–80 | 2 |
-| H4.6 | Delegating trade timing | H4 pp. 81–82 | 2 |
-| H4.7 | Validity and quantity | H4 pp. 83–84 | 2 |
+| H4.5 | Trigger direction matters | H4 pp. 78–80 | 2.2 |
+| H4.6 | Delegating trade timing | H4 pp. 81–82 | 2.2 |
+| H4.7 | Validity and quantity | H4 pp. 83–84 | 2.2 |
 | H4.8 | Displayed versus available | H4 pp. 84–85 | 6 |
-| H5.1 | Timing concentrates liquidity | H5 pp. 89–92 | 2 |
-| H5.2 | Dealer execution | H5 pp. 92–93 | 2 |
-| H5.3 | Order-driven execution | H5 pp. 94–95 | 2 |
+| H5.1 | Timing concentrates liquidity | H5 pp. 89–92 | 2.4 |
+| H5.2 | Dealer execution | H5 pp. 92–93 | 2.4 |
+| H5.3 | Order-driven execution | H5 pp. 94–95 | 2.4 |
 | H5.4 | Brokered search | H5 pp. 95–96 | 4 |
-| H5.5 | Transparency redistributes information | H5 pp. 97–102 | 2 |
+| H5.5 | Transparency redistributes information | H5 pp. 97–102 | 2.6 |
 | H5.6 | Routing changes competition | H5 pp. 102–105 | 17 |
-| H5.7 | Presentation determines commitment | H5 pp. 106–108 | 2 |
+| H5.7 | Presentation determines commitment | H5 pp. 106–108 | 2.6 |
 | H5.8 | Order book exposure | H5 pp. 109–110 | 13 |
 | H6.1 | Open outcry | H6 pp. 112–115 | 18 |
 | H6.2 | Ranking tied orders | H6 pp. 115–118 | 18 |
-| H6.3 | Matching precedes pricing | H6 pp. 116–119 | 2 |
-| H6.4 | Uniform clearing price | H6 pp. 120–125 | 2 |
-| H6.5 | Discriminatory pricing | H6 pp. 125–130 | 2 |
+| H6.3 | Matching precedes pricing | H6 pp. 116–119 | 2.5 |
+| H6.4 | Uniform clearing price | H6 pp. 120–125 | 2.5 |
+| H6.5 | Discriminatory pricing | H6 pp. 125–130 | 2.5 |
 | H6.6 | Surplus versus volume | H6 pp. 123–132 | 18 |
 | H6.7 | Crossing imports prices | H6 pp. 132–134 | 17 |
 | H6.8 | Benchmark design | H6 pp. 134–136 | 18 |
-| H7.1 | Brokers economize on search | H7 pp. 139–146 | 2 |
-| H7.2 | Credit scales through intermediaries | H7 pp. 141–143 | 2 |
-| H7.3 | Execution needs custody | H7 pp. 147–150 | 2 |
+| H7.1 | Brokers economize on search | H7 pp. 139–146 | 2.8 |
+| H7.2 | Credit scales through intermediaries | H7 pp. 141–143 | 2.8 |
+| H7.3 | Execution needs custody | H7 pp. 147–150 | 2.8 |
 | H7.4 | Broker compensation | H7 pp. 151–158 | 10 |
 | H7.5 | Soft-dollar incentives | H7 pp. 153–154 | 20 |
 | H7.6 | Measurable execution quality | H7 pp. 159–163 | 20 |
@@ -715,7 +715,7 @@ The source is the book chapter unless the note cites another chapter or one of t
 | H29.6 | Price discovery benefit | H29 pp. 594–595 | 19 |
 | H29.7 | Enforcement trade-off | H29 p. 595 | 19 |
 | H29.8 | Entrepreneurial incentives | H29 pp. 595–598 | 19 |
-| B1.1 | Clearing a batch | B1 pp. 5–8 | 2 |
+| B1.1 | Clearing a batch | B1 pp. 5–8 | 2.5 |
 | B1.2 | Coordinating quotes | B1 pp. 8–11 | 1.1 |
 | B1.3 | What counts as information | B1 pp. 11–13 | 3 |
 | B1.4 | The risk in fills | B1 pp. 13–16 | 1.3 |
@@ -729,14 +729,14 @@ The source is the book chapter unless the note cites another chapter or one of t
 | B2.5 | Volatility memory | B2 pp. 30–31 | 5 |
 | B2.6 | Trading clock | B2 pp. 32–33 | 5 |
 | B2.7 | News and efficiency | B2 pp. 34–36 | 5 |
-| B3.1 | Resting and crossing | B3 pp. 44–46 | 2 |
+| B3.1 | Resting and crossing | B3 pp. 44–46 | 2.3 |
 | B3.2 | Price of immediacy | B3 pp. 43–46 | 4 |
-| B3.3 | Best quote geometry | B3 pp. 46–49 | 2 |
+| B3.3 | Best quote geometry | B3 pp. 46–49 | 2.3 |
 | B3.4 | Relative depth | B3 pp. 50–51 | 6 |
-| B3.5 | Quote changes | B3 pp. 51–54 | 2 |
+| B3.5 | Quote changes | B3 pp. 51–54 | 2.3 |
 | B3.6 | Queue incentives | B3 p. 54 | 18 |
-| B3.7 | Conditional execution | B3 pp. 54–55 | 2 |
-| B3.8 | Call auctions | B3 pp. 55–56 | 2 |
+| B3.7 | Conditional execution | B3 pp. 54–55 | 2.2 |
+| B3.8 | Call auctions | B3 pp. 55–56 | 2.4 |
 | B4.1 | Visible liquidity | B4 pp. 58–60 | 4 |
 | B4.2 | Intraday seasonality | B4 pp. 59–62 | 6 |
 | B4.3 | Spread floor | B4 pp. 62–70 | 6 |
@@ -889,9 +889,9 @@ The source is the book chapter unless the note cites another chapter or one of t
 | BA.5 | Volume surprises | BA pp. 428–430 | 8 |
 | BA.6 | Estimating event kernels | BA pp. 430–431 | 8 |
 | BA.7 | Bounded maker inventory | BA pp. 432–434 | 10 |
-| C1.1 | Asset claims | C1 pp. 17–18 | 2 |
+| C1.1 | Asset claims | C1 pp. 17–18 | 2.1 |
 | C1.2 | Trading motives | C1 pp. 19–21 | 1.4 |
-| C1.3 | Order instructions | C1 pp. 21–25 | 2 |
+| C1.3 | Order instructions | C1 pp. 21–25 | 2.2 |
 | C1.4 | What feeds reveal | C1 pp. 21–24 | 6 |
 | C1.5 | Routing and fees | C1 pp. 23–26 | 17 |
 | C1.6 | Spread and depth | C1 pp. 24–27 | 6 |
@@ -991,13 +991,13 @@ The source is the book chapter unless the note cites another chapter or one of t
 | G1.4 | How trading reveals value | G1 pp. 9–11 | 17 |
 | G1.5 | Execution under frictions | G1 pp. 11–13 | 15 |
 | G1.6 | From orders to quotes | G1 pp. 13–14 | 1.6 |
-| G2.1 | Financing through exchange | G2 pp. 15–19 | 2 |
+| G2.1 | Financing through exchange | G2 pp. 15–19 | 2.1 |
 | G2.2 | Fragmenting stock liquidity | G2 pp. 19–22 | 17 |
-| G2.3 | Walking displayed depth | G2 pp. 22–24 | 2 |
+| G2.3 | Walking displayed depth | G2 pp. 22–24 | 2.3 |
 | G2.4 | Paying for priority | G2 pp. 25–28 | 18 |
 | G2.5 | Hiding trading interest | G2 pp. 28–30 | 17 |
 | G2.6 | Intermediating scarce trades | G2 pp. 30–32 | 4 |
-| G2.7 | Requesting firm quotes | G2 pp. 32–35 | 2 |
+| G2.7 | Requesting firm quotes | G2 pp. 32–35 | 2.7 |
 | G3.1 | Scheduling costly trades | G3 pp. 39–43 | 15 |
 | G3.2 | Excluding dynamic arbitrage | G3 pp. 44–46 | 8 |
 | G3.3 | Cost of waiting | G3 pp. 47–49 | 15 |
@@ -1088,7 +1088,7 @@ The source is the book chapter unless the note cites another chapter or one of t
 | L0.1 | Liquidity across horizons | L0 pp. 1–4 | 1.5 |
 | L0.2 | Reconnecting competing venues | L0 pp. 4–13 | 17 |
 | L0.3 | Intermittent block liquidity | L0 pp. 7–9 | 17 |
-| L0.4 | Dealer versus book | L0 pp. 9–12 | 2 |
+| L0.4 | Dealer versus book | L0 pp. 9–12 | 2.7 |
 | L0.5 | Investor-specific execution | L0 pp. 17–21 | 20 |
 | L0.6 | Latency changes liquidity | L0 pp. 21–25 | 13 |
 | L0.7 | Overlapping market roles | L0 pp. 25–27 | 18 |
@@ -1145,9 +1145,9 @@ The source is the book chapter unless the note cites another chapter or one of t
 | L2.23 | Fragmented stress response | L2 pp. 180–183 | 19 |
 | L2.24 | Outages expose dependence | L2 pp. 183–186 | 19 |
 | L2.25 | Coordinate trading halts | L2 pp. 187–189 | 19 |
-| L2.26 | Futures liquidity | L2 pp. 189–190 | 2 |
-| L2.27 | Option market structure | L2 p. 190 | 2 |
-| L2.28 | Dealer markets and reporting | L2 pp. 190–191 | 2 |
+| L2.26 | Futures liquidity | L2 pp. 189–190 | 2.7 |
+| L2.27 | Option market structure | L2 p. 190 | 2.7 |
+| L2.28 | Dealer markets and reporting | L2 pp. 190–191 | 2.7 |
 | L3.1 | Preserve venue identity | L3 pp. 193–196 | 20 |
 | L3.2 | Calibrate by context | L3 pp. 195–197 | 20 |
 | L3.3 | Separate trading decisions | L3 pp. 197–199 | 15 |

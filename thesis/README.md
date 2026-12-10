@@ -44,7 +44,7 @@ Guéant’s printed p. 191 jumps to p. 210. Figures 9.8–9.9 on p. 191 and 10.5
 | Ch | Title | File | Words | Status |
 |---|---|---|---|---|
 | 1 | The market-making problem | [ch01-the-market-making-problem.md](ch01-the-market-making-problem.md) | 4411 | drafted |
-| 2 | Markets, orders and rules | [ch02-markets-orders-and-rules.md](ch02-markets-orders-and-rules.md) | 0 | todo |
+| 2 | Markets, orders and rules | [ch02-markets-orders-and-rules.md](ch02-markets-orders-and-rules.md) | 7160 | drafted |
 | 3 | Who trades and why | [ch03-who-trades-and-why.md](ch03-who-trades-and-why.md) | 0 | todo |
 | 4 | Liquidity and its suppliers | [ch04-liquidity-and-its-suppliers.md](ch04-liquidity-and-its-suppliers.md) | 0 | todo |
 | 5 | Prices and volatility | [ch05-prices-and-volatility.md](ch05-prices-and-volatility.md) | 0 | todo |
@@ -73,6 +73,10 @@ Every source assignment fits chapters 1–20. The two synthesis chapters follow 
 ### 1. The market-making problem
 
 A dealer sells the customer a choice of time and side and acquires the problem of trading out of the resulting position. Following cash and shares through each fill separates the spread earned at the instant of execution from the subsequent change in inventory value. The customer’s reason for accepting the price and the quantity available for an unwind determine whether that concession pays for the service. These distinctions supply the accounting and the empirical questions for the later quoting models.
+
+### 2. Markets, orders and rules
+
+An order gives a broker or matching engine authority over price, quantity, timing and the fate of its remainder. Working the same instructions through a continuous book and a batch auction shows how priority and pricing determine both fills and the surplus traders realize. A bond request for quotes changes what the dealer knows before responding and how much an indication commits it to trade. The chapter follows the resulting trade through clearing and settlement, establishing which observations and obligations can enter a model of executions.
 
 ## Revision log
 
