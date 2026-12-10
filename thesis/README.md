@@ -48,7 +48,7 @@ Guéant’s printed p. 191 jumps to p. 210. Figures 9.8–9.9 on p. 191 and 10.5
 | 3 | Who trades and why | [ch03-who-trades-and-why.md](ch03-who-trades-and-why.md) | 4802 | drafted |
 | 4 | Liquidity and its suppliers | [ch04-liquidity-and-its-suppliers.md](ch04-liquidity-and-its-suppliers.md) | 4305 | drafted |
 | 5 | Prices and volatility | [ch05-prices-and-volatility.md](ch05-prices-and-volatility.md) | 4904 | drafted |
-| 6 | The limit order book | [ch06-the-limit-order-book.md](ch06-the-limit-order-book.md) | 0 | todo |
+| 6 | The limit order book | [ch06-the-limit-order-book.md](ch06-the-limit-order-book.md) | 8506 | drafted |
 | 7 | Order flow | [ch07-order-flow.md](ch07-order-flow.md) | 0 | todo |
 | 8 | Price impact | [ch08-price-impact.md](ch08-price-impact.md) | 0 | todo |
 | 9 | Why there is a spread | [ch09-why-there-is-a-spread.md](ch09-why-there-is-a-spread.md) | 0 | todo |
@@ -89,6 +89,10 @@ The quantity a dealer can trade depends on the price concession it accepts and h
 ### 5. Prices and volatility
 
 Successive transaction prices can reverse because counterparties alternate even when fundamental value barely moves. A volatility signature asks how the variance per unit time changes with the sampling interval, while tail probabilities and clusters of activity describe risks that the variance alone misses. Daily regressions, intraday transitions and asynchronously observed hedges show which facts a dealer can use at the instant of quoting. The evidence constrains forecasts of returns more directly than it identifies fundamental value.
+
+### 6. The limit order book
+
+A feed can reveal which order canceled, only that a price level lost shares, or simply that a trade took place. Each observation supports a different account of the quantity in front of a resting dealer. Starting with one queue, the chapter derives the conditions for finite depth and finite mean time to depletion, then follows the two sides as they compete to set the next price. A calibrated model of the whole book shows why matching the spread distribution still leaves the profitability of quoting unresolved.
 
 ## Revision log
 

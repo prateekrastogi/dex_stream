@@ -187,37 +187,37 @@ For Lehalle and Laruelle, entries use the most detailed numbered level in the co
 | B2.4 | Summary and Outlook | 36–37 | 5.6 |
 | B3.1 | The Mechanics of LOB Trading | 44–52 | 2.3 |
 | B3.2 | Practical Considerations | 52–57 | 2.3, 2.5 |
-| B4.1 | Summary Statistics | 59 | 6 |
-| B4.2 | Intra-day Patterns | 59–62 | 6 |
-| B4.3 | The Spread Distribution | 62–63 | 6 |
-| B4.4 | Order Arrivals and Cancellations | 63–66 | 6 |
-| B4.5 | Order Size Distributions | 66 | 6 |
-| B4.6 | Volume at the Best Quotes | 66–68 | 6 |
-| B4.7 | Volume Profiles | 68–69 | 6 |
+| B4.1 | Summary Statistics | 59 | 6.2 |
+| B4.2 | Intra-day Patterns | 59–62 | 6.2 |
+| B4.3 | The Spread Distribution | 62–63 | 6.2 |
+| B4.4 | Order Arrivals and Cancellations | 63–66 | 6.2 |
+| B4.5 | Order Size Distributions | 66 | 6.2 |
+| B4.6 | Volume at the Best Quotes | 66–68 | 6.2 |
+| B4.7 | Volume Profiles | 68–69 | 6.2 |
 | B4.8 | Tick-Size Effects | 69–71 | 18 |
-| B5.1 | The Case for Stochastic Models | 79–80 | 6 |
-| B5.2 | Modelling an Order Queue | 80 | 6 |
-| B5.3 | The Simplest Model: Constant Cancellation Rate | 80–89 | 6 |
-| B5.4 | A More Complex Model: Linear Cancellation Rate | 89–98 | 6 |
-| B5.5 | Conclusion | 98–99 | 6 |
-| B6.1 | Price-Changing Events | 102–104 | 6 |
-| B6.2 | The Fokker–Planck Equation | 104–107 | 6 |
-| B6.3 | Sweeping Market Orders | 107–110 | 6 |
-| B6.4 | Analysing Empirical Data | 110–115 | 6 |
-| B6.5 | Conclusion | 115–116 | 6 |
+| B5.1 | The Case for Stochastic Models | 79–80 | 6.3 |
+| B5.2 | Modelling an Order Queue | 80 | 6.3 |
+| B5.3 | The Simplest Model: Constant Cancellation Rate | 80–89 | 6.3 |
+| B5.4 | A More Complex Model: Linear Cancellation Rate | 89–98 | 6.4 |
+| B5.5 | Conclusion | 98–99 | 6.4 |
+| B6.1 | Price-Changing Events | 102–104 | 6.5 |
+| B6.2 | The Fokker–Planck Equation | 104–107 | 6.5 |
+| B6.3 | Sweeping Market Orders | 107–110 | 6.5 |
+| B6.4 | Analysing Empirical Data | 110–115 | 6.5 |
+| B6.5 | Conclusion | 115–116 | 6.5 |
 | B7.1 | The Race to the Bottom | 118–119 | 7 |
 | B7.2 | Empirical Results | 119–120 | 7 |
-| B7.3 | Independent Queues | 120–127 | 6 |
-| B7.4 | The Coupled Dynamics of the Best Queues | 127–130 | 6 |
-| B7.5 | What Happens After a Race Ends? | 130–131 | 6 |
-| B8.1 | The Challenges of Modelling LOBs | 135–136 | 6 |
-| B8.2 | The Santa Fe Model | 136–137 | 6 |
-| B8.3 | Basic Intuitions | 137–139 | 6 |
-| B8.4 | Parameter Estimation | 139–141 | 6 |
-| B8.5 | Model Simulations | 141–148 | 6 |
-| B8.6 | Some Analytical Results | 148–152 | 6 |
-| B8.7 | The Continuum, Diffusive-Price Limit | 152–154 | 6 |
-| B8.8 | Conclusion: Weaknesses of the Santa Fe Model | 154–156 | 6 |
+| B7.3 | Independent Queues | 120–127 | 6.6 |
+| B7.4 | The Coupled Dynamics of the Best Queues | 127–130 | 6.6 |
+| B7.5 | What Happens After a Race Ends? | 130–131 | 6.6 |
+| B8.1 | The Challenges of Modelling LOBs | 135–136 | 6.8 |
+| B8.2 | The Santa Fe Model | 136–137 | 6.8 |
+| B8.3 | Basic Intuitions | 137–139 | 6.8 |
+| B8.4 | Parameter Estimation | 139–141 | 6.9 |
+| B8.5 | Model Simulations | 141–148 | 6.9 |
+| B8.6 | Some Analytical Results | 148–152 | 6.8 |
+| B8.7 | The Continuum, Diffusive-Price Limit | 152–154 | 6.8 |
+| B8.8 | Conclusion: Weaknesses of the Santa Fe Model | 154–156 | 6.9 |
 | B9.1 | Point Processes | 164–166 | 7 |
 | B9.2 | Hawkes Processes | 166–173 | 7 |
 | B9.3 | Empirical Calibration of Hawkes Processes | 173–179 | 7 |
@@ -295,7 +295,7 @@ For Lehalle and Laruelle, entries use the most detailed numbered level in the co
 | C1.1 | Electronic markets and how they function | 17–19 | 2.1 |
 | C1.2 | Classifying Market Participants | 19–21 | 3.1 |
 | C1.3 | Trading in Electronic Markets | 21–24 | 2.2 |
-| C1.4 | The Limit Order Book | 24–29 | 6 |
+| C1.4 | The Limit Order Book | 24–29 | 6.1 |
 | C2.1 | Market Making | 30–39 | 9 |
 | C2.2 | Trading on an Informational Advantage | 39–42 | 9 |
 | C2.3 | Market Making with an Informational Disadvantage | 42–45 | 9 |
@@ -447,10 +447,10 @@ For Lehalle and Laruelle, entries use the most detailed numbered level in the co
 | L3.2 | Market Impact Measurements: Understanding the Price Formation Process from the Viewpoint of One Investor (section introduction) | 203–204 | 8 |
 | L3.2.1 | Market impact over the trading period | 204–209 | 8 |
 | L3.2.2 | Market impact on a longer horizon: Price anticipation and permanent market impact | 209–215 | 8 |
-| L3.3 | The Price Formation Process and Orderbooks Dynamics (section introduction) | 215–217 | 6 |
-| L3.3.1 | Information reaching orderbooks | 217–219 | 6 |
-| L3.3.2 | Understanding via conditioning | 219–226 | 6 |
-| L3.3.3 | Conclusion on orderbook dynamics | 226–227 | 6 |
+| L3.3 | The Price Formation Process and Orderbooks Dynamics (section introduction) | 215–217 | 6.7 |
+| L3.3.1 | Information reaching orderbooks | 217–219 | 6.7 |
+| L3.3.2 | Understanding via conditioning | 219–226 | 6.7 |
+| L3.3.3 | Conclusion on orderbook dynamics | 226–227 | 6.7 |
 | L3.4.1 | Algorithmic trading: Adapting trading style to investors’ needs | 227–233 | 15 |
 | L3.4.2 | Liquidity-seeking algorithms are no longer nice to have | 233–244 | 17 |
 | L3.4.3 | Conclusion on optimal trading | 244–246 | 20 |
@@ -530,7 +530,7 @@ The source is the book chapter unless the note cites another chapter or one of t
 | H4.5 | Trigger direction matters | H4 pp. 78–80 | 2.2 |
 | H4.6 | Delegating trade timing | H4 pp. 81–82 | 2.2 |
 | H4.7 | Validity and quantity | H4 pp. 83–84 | 2.2 |
-| H4.8 | Displayed versus available | H4 pp. 84–85 | 6 |
+| H4.8 | Displayed versus available | H4 pp. 84–85 | 6.1 |
 | H5.1 | Timing concentrates liquidity | H5 pp. 89–92 | 2.4 |
 | H5.2 | Dealer execution | H5 pp. 92–93 | 2.4 |
 | H5.3 | Order-driven execution | H5 pp. 94–95 | 2.4 |
@@ -732,51 +732,51 @@ The source is the book chapter unless the note cites another chapter or one of t
 | B3.1 | Resting and crossing | B3 pp. 44–46 | 2.3 |
 | B3.2 | Price of immediacy | B3 pp. 43–46 | 4.3 |
 | B3.3 | Best quote geometry | B3 pp. 46–49 | 2.3 |
-| B3.4 | Relative depth | B3 pp. 50–51 | 6 |
+| B3.4 | Relative depth | B3 pp. 50–51 | 6.2 |
 | B3.5 | Quote changes | B3 pp. 51–54 | 2.3 |
 | B3.6 | Queue incentives | B3 p. 54 | 18 |
 | B3.7 | Conditional execution | B3 pp. 54–55 | 2.2 |
 | B3.8 | Call auctions | B3 pp. 55–56 | 2.4 |
 | B4.1 | Visible liquidity | B4 pp. 58–60 | 4.3 |
-| B4.2 | Intraday seasonality | B4 pp. 59–62 | 6 |
-| B4.3 | Spread floor | B4 pp. 62–70 | 6 |
+| B4.2 | Intraday seasonality | B4 pp. 59–62 | 6.2 |
+| B4.3 | Spread floor | B4 pp. 62–70 | 6.2 |
 | B4.4 | Pretrade selection | B4 pp. 63–68 | 13 |
-| B4.5 | Placement and cancellation | B4 pp. 64–66 | 6 |
-| B4.6 | Size distributions | B4 pp. 66–68 | 6 |
-| B4.7 | Depth profiles | B4 pp. 68–70 | 6 |
+| B4.5 | Placement and cancellation | B4 pp. 64–66 | 6.2 |
+| B4.6 | Size distributions | B4 pp. 66–68 | 6.2 |
+| B4.7 | Depth profiles | B4 pp. 68–70 | 6.2 |
 | B4.8 | Queue consumption | B4 pp. 70–72 | 18 |
-| B5.1 | Single price queue | B5 pp. 77–81 | 6 |
-| B5.2 | Stationary depth | B5 pp. 81–83 | 6 |
-| B5.3 | Depletion clock | B5 pp. 83–86 | 6 |
-| B5.4 | Critical excursions | B5 pp. 86–87 | 6 |
-| B5.5 | Continuum limit | B5 pp. 87–89 | 6 |
-| B5.6 | Per-order cancellation | B5 pp. 89–94 | 6 |
-| B5.7 | Rare empty queues | B5 pp. 92–97 | 6 |
-| B5.8 | Rare-event accuracy | B5 pp. 95–98 | 6 |
-| B6.1 | One-tick boundary | B6 pp. 101–103 | 6 |
-| B6.2 | Conditional diffusion | B6 pp. 102–105 | 6 |
-| B6.3 | Boundary flow | B6 pp. 103–105 | 6 |
-| B6.4 | Equilibrium approximation | B6 pp. 106–107 | 6 |
-| B6.5 | Sweeping orders | B6 pp. 108–110 | 6 |
-| B6.6 | Event-time calibration | B6 pp. 110–113 | 6 |
-| B6.7 | Depletion evidence | B6 pp. 111–114 | 6 |
-| B6.8 | Model limits | B6 pp. 113–116 | 6 |
+| B5.1 | Single price queue | B5 pp. 77–81 | 6.3 |
+| B5.2 | Stationary depth | B5 pp. 81–83 | 6.3 |
+| B5.3 | Depletion clock | B5 pp. 83–86 | 6.4 |
+| B5.4 | Critical excursions | B5 pp. 86–87 | 6.4 |
+| B5.5 | Continuum limit | B5 pp. 87–89 | 6.3 |
+| B5.6 | Per-order cancellation | B5 pp. 89–94 | 6.4 |
+| B5.7 | Rare empty queues | B5 pp. 92–97 | 6.4 |
+| B5.8 | Rare-event accuracy | B5 pp. 95–98 | 6.4 |
+| B6.1 | One-tick boundary | B6 pp. 101–103 | 6.5 |
+| B6.2 | Conditional diffusion | B6 pp. 102–105 | 6.5 |
+| B6.3 | Boundary flow | B6 pp. 103–105 | 6.5 |
+| B6.4 | Equilibrium approximation | B6 pp. 106–107 | 6.5 |
+| B6.5 | Sweeping orders | B6 pp. 108–110 | 6.5 |
+| B6.6 | Event-time calibration | B6 pp. 110–113 | 6.5 |
+| B6.7 | Depletion evidence | B6 pp. 111–114 | 6.5 |
+| B6.8 | Model limits | B6 pp. 113–116 | 6.5 |
 | B7.1 | Queue imbalance | B7 pp. 117–120 | 7 |
-| B7.2 | Independent race | B7 pp. 120–121 | 6 |
-| B7.3 | Diffusive benchmark | B7 pp. 121–123 | 6 |
-| B7.4 | Correlated shocks | B7 pp. 123–126 | 6 |
-| B7.5 | Restoring drift | B7 pp. 126–127 | 6 |
-| B7.6 | Joint dynamics | B7 pp. 127–129 | 6 |
-| B7.7 | Calibrated flow | B7 pp. 128–130 | 6 |
+| B7.2 | Independent race | B7 pp. 120–121 | 6.6 |
+| B7.3 | Diffusive benchmark | B7 pp. 121–123 | 6.6 |
+| B7.4 | Correlated shocks | B7 pp. 123–126 | 6.6 |
+| B7.5 | Restoring drift | B7 pp. 126–127 | 6.6 |
+| B7.6 | Joint dynamics | B7 pp. 127–129 | 6.6 |
+| B7.7 | Calibrated flow | B7 pp. 128–130 | 6.6 |
 | B7.8 | After depletion | B7 pp. 130–131 | 7 |
-| B8.1 | Lattice order flow | B8 pp. 134–137 | 6 |
-| B8.2 | Depth regimes | B8 pp. 137–139 | 6 |
-| B8.3 | Calibrated spread | B8 pp. 139–145 | 6 |
-| B8.4 | Volatility errors | B8 pp. 145–147 | 6 |
+| B8.1 | Lattice order flow | B8 pp. 134–137 | 6.8 |
+| B8.2 | Depth regimes | B8 pp. 137–139 | 6.8 |
+| B8.3 | Calibrated spread | B8 pp. 139–145 | 6.9 |
+| B8.4 | Volatility errors | B8 pp. 145–147 | 6.9 |
 | B8.5 | Maker profits | B8 pp. 146–148 | 10 |
-| B8.6 | Gap dynamics | B8 pp. 148–151 | 6 |
-| B8.7 | Spread scaling | B8 pp. 151–152 | 6 |
-| B8.8 | Surviving liquidity | B8 pp. 152–156 | 6 |
+| B8.6 | Gap dynamics | B8 pp. 148–151 | 6.8 |
+| B8.7 | Spread scaling | B8 pp. 151–152 | 6.8 |
+| B8.8 | Surviving liquidity | B8 pp. 152–156 | 6.8 |
 | B9.1 | Self-exciting intensity | B9 pp. 163–167 | 7 |
 | B9.2 | Branching stability | B9 pp. 167–173 | 7 |
 | B9.3 | Count dispersion | B9 pp. 165–175 | 7 |
@@ -892,9 +892,9 @@ The source is the book chapter unless the note cites another chapter or one of t
 | C1.1 | Asset claims | C1 pp. 17–18 | 2.1 |
 | C1.2 | Trading motives | C1 pp. 19–21 | 1.4 |
 | C1.3 | Order instructions | C1 pp. 21–25 | 2.2 |
-| C1.4 | What feeds reveal | C1 pp. 21–24 | 6 |
+| C1.4 | What feeds reveal | C1 pp. 21–24 | 6.1 |
 | C1.5 | Routing and fees | C1 pp. 23–26 | 17 |
-| C1.6 | Spread and depth | C1 pp. 24–27 | 6 |
+| C1.6 | Spread and depth | C1 pp. 24–27 | 6.1 |
 | C1.7 | Depth-weighted microprice | C1 pp. 27–29 | 7 |
 | C2.1 | Sharing inventory risk | C2 pp. 31–34 | 9 |
 | C2.2 | Charging for immediacy | C2 pp. 34–36 | 9 |
@@ -903,7 +903,7 @@ The source is the book chapter unless the note cites another chapter or one of t
 | C2.5 | Concealing informed demand | C2 pp. 39–42 | 9 |
 | C2.6 | Pricing trade direction | C2 pp. 42–45 | 9 |
 | C2.7 | Losing noise demand | C2 pp. 45–46 | 9 |
-| C3.1 | Reconstructing the book | C3 pp. 47–50 | 6 |
+| C3.1 | Reconstructing the book | C3 pp. 47–50 | 6.1 |
 | C3.2 | Flow versus forecast | C3 pp. 50–52 | 5.5 |
 | C3.3 | Depth-weighted prices | C3 pp. 53–54 | 5.5 |
 | C3.4 | Quote-event timing | C3 pp. 54–55 | 7 |
@@ -913,7 +913,7 @@ The source is the book chapter unless the note cites another chapter or one of t
 | C4.1 | Volume persistence | C4 pp. 67–69 | 5.4 |
 | C4.2 | Timing order flow | C4 pp. 69–74 | 7 |
 | C4.3 | Measuring execution cost | C4 pp. 75–79 | 20 |
-| C4.4 | Depth and volatility | C4 pp. 79–85 | 6 |
+| C4.4 | Depth and volatility | C4 pp. 79–85 | 6.2 |
 | C4.5 | Interpreting sweep impact | C4 pp. 85–89 | 8 |
 | C4.6 | Calibrating price impact | C4 pp. 89–93 | 8 |
 | C4.7 | Estimating fill probability | C4 pp. 93–97 | 13 |
@@ -1158,11 +1158,11 @@ The source is the book chapter unless the note cites another chapter or one of t
 | L3.8 | Fit an impact surface | L3 pp. 206–209 | 8 |
 | L3.9 | Identify portfolio information | L3 pp. 209–212 | 8 |
 | L3.10 | Remove subsequent trading | L3 pp. 212–215 | 8 |
-| L3.11 | Identify observable events | L3 pp. 215–219 | 6 |
-| L3.12 | Estimate event intensities | L3 pp. 220–222 | 6 |
-| L3.13 | Condition on queues | L3 pp. 222–224 | 6 |
-| L3.14 | Promotion stabilizes depth | L3 pp. 224–225 | 6 |
-| L3.15 | Reinitialize after repricing | L3 pp. 225–227 | 6 |
+| L3.11 | Identify observable events | L3 pp. 215–219 | 6.7 |
+| L3.12 | Estimate event intensities | L3 pp. 220–222 | 6.7 |
+| L3.13 | Condition on queues | L3 pp. 222–224 | 6.7 |
+| L3.14 | Promotion stabilizes depth | L3 pp. 224–225 | 6.7 |
+| L3.15 | Reinitialize after repricing | L3 pp. 225–227 | 6.7 |
 | L3.16 | Match benchmark to risk | L3 pp. 227–230 | 15 |
 | L3.17 | Strategic trading envelopes | L3 pp. 231–233 | 15 |
 | L3.18 | Aggressive routing | L3 pp. 233–236 | 17 |
