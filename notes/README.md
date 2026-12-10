@@ -100,3 +100,13 @@ The printed folio jumps from 191 to 210 between PDF pages 216 and 217. For block
 | 11 | Market making models: from Avellaneda-Stoikov to Guéant-Lehalle, and beyond | [ch11-market-making-models.md](4-gueant-market-liquidity/ch11-market-making-models.md) | 217–242 | blocked: PDF pp. 220–302 render blank and yield no text. The chapter boundaries within those pages cannot be recovered from this copy |
 | A | Mathematical economics | [ch12-mathematical-economics.md](4-gueant-market-liquidity/ch12-mathematical-economics.md) | 245–250 | blocked: PDF pp. 220–302 render blank and yield no text. The chapter boundaries within those pages cannot be recovered from this copy |
 | B | Convex analysis and variational calculus | [ch13-convex-analysis-and-variational-calculus.md](4-gueant-market-liquidity/ch13-convex-analysis-and-variational-calculus.md) | 251–264 | blocked: PDF pp. 220–302 render blank and yield no text. The chapter boundaries within those pages cannot be recovered from this copy |
+
+## 5. Lehalle and Laruelle — Market Microstructure in Practice, 2nd ed.
+
+| Ch | Title | Notes | Printed pp. | Status |
+|----|-------|-------|-------------|--------|
+| 0 | Introduction | [ch00-introduction.md](5-lehalle-microstructure-in-practice/ch00-introduction.md) | 1–31 | done |
+| 1 | Monitoring the Fragmentation at Any Scale | [ch01-monitoring-the-fragmentation-at-any-scale.md](5-lehalle-microstructure-in-practice/ch01-monitoring-the-fragmentation-at-any-scale.md) | 33–115 | done |
+| 2 | Understanding the Stakes and the Roots of Fragmentation | [ch02-understanding-the-stakes-and-the-roots-of-fragmentation.md](5-lehalle-microstructure-in-practice/ch02-understanding-the-stakes-and-the-roots-of-fragmentation.md) | 117–191 | done |
+| 3 | Optimal Organizations for Optimal Trading | [ch03-optimal-organizations-for-optimal-trading.md](5-lehalle-microstructure-in-practice/ch03-optimal-organizations-for-optimal-trading.md) | 193–246 | done |
+| A | Quantitative Appendix | [ch04-quantitative-appendix.md](5-lehalle-microstructure-in-practice/ch04-quantitative-appendix.md) | 247–321 | done |
