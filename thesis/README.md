@@ -58,7 +58,7 @@ Guéant’s printed p. 191 jumps to p. 210. Figures 9.8–9.9 on p. 191 and 10.5
 | 13 | Fill probability and quote placement | [ch13-fill-probability-and-quote-placement.md](ch13-fill-probability-and-quote-placement.md) | 7931 | drafted |
 | 14 | Adverse selection, signals and several assets | [ch14-adverse-selection-signals-and-several-assets.md](ch14-adverse-selection-signals-and-several-assets.md) | 8704 | drafted |
 | 15 | Optimal execution | [ch15-optimal-execution.md](ch15-optimal-execution.md) | 8543 | drafted |
-| 16 | Pricing liquidity | [ch16-pricing-liquidity.md](ch16-pricing-liquidity.md) | 0 | todo |
+| 16 | Pricing liquidity | [ch16-pricing-liquidity.md](ch16-pricing-liquidity.md) | 6273 | drafted |
 | 17 | Fragmentation, routing and dark liquidity | [ch17-fragmentation-routing-and-dark-liquidity.md](ch17-fragmentation-routing-and-dark-liquidity.md) | 0 | todo |
 | 18 | Market design | [ch18-market-design.md](ch18-market-design.md) | 0 | todo |
 | 19 | Stress, manipulation and stability | [ch19-stress-manipulation-and-stability.md](ch19-stress-manipulation-and-stability.md) | 0 | todo |
@@ -129,6 +129,10 @@ An arriving order can change the reference price immediately or change the drift
 ### 15. Optimal execution
 
 A committed parent order forces a dealer to balance the price impact of demanding liquidity against the risk of keeping the remaining position open. A schedule trades off those costs under the client’s benchmark, time horizon, risk tolerance and feasible trading speeds. A price signal, an unexpected change in volume or a missed passive fill can alter the next decision while the parent mandate stays fixed. Comparing arrival, close and average-price instructions explains why the same market move can reward one execution desk and penalize another.
+
+### 16. Pricing liquidity
+
+A block’s value depends on the shares a dealer must actually warehouse and the cost and risk of selling them. The same valuation of residual inventory prices a guaranteed average execution and distinguishes two options with identical cash payoffs but different delivery requirements. An accelerated repurchase also gives the dealer a choice of settlement date. Working through these contracts shows where standard replication fails and why a dealer must quote the size, benchmark and settlement terms together.
 
 ## Revision log
 

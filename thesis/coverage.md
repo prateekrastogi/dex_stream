@@ -18,8 +18,8 @@ For Lehalle and Laruelle, entries use the most detailed numbered level in the co
 | H2.1 | A Retail Trade in an NYSE-Listed Stock | 11–14 | 2.2 |
 | H2.2 | A Retail Trade in a Nasdaq Stock | 14–15 | 17 |
 | H2.3 | An Institutional Trade in a NYSE Stock | 15–19 | 15.1 |
-| H2.4 | An Institutional Trade in a Nasdaq Stock | 19–20 | 16 |
-| H2.5 | A Very Large Block Stock Trade | 20–22 | 16 |
+| H2.4 | An Institutional Trade in a Nasdaq Stock | 19–20 | 16.1 |
+| H2.5 | A Very Large Block Stock Trade | 20–22 | 16.1 |
 | H2.6 | Some Cash Commodity and Associated Futures Market Trades | 22–26 | 3.2 |
 | H2.7 | An Options Market Trade | 26–27 | 1.4 |
 | H2.8 | A Bond Market Trade | 28–29 | 4.2 |
@@ -95,11 +95,11 @@ For Lehalle and Laruelle, entries use the most detailed numbered level in the co
 | H14.5 | Spreads When Public Traders Compete with Dealers | 310–311 | 9.8 |
 | H14.6 | Cross-Sectional Spread Predictions | 311–317 | 9.8 |
 | H14.10 | Appendix: A Simple Glosten–Milgrom Model of the Adverse Selection Spread Component | 320–321 | 9.5 |
-| H15.1 | Statistical Definitions of Block Trades | 322–323 | 16 |
-| H15.2 | Block Trading Problems | 323–327 | 16 |
+| H15.1 | Statistical Definitions of Block Trades | 322–323 | 16.1 |
+| H15.2 | Block Trading Problems | 323–327 | 16.1 |
 | H15.3 | Sunshine Trading | 327–328 | 15.1 |
-| H15.4 | The Upstairs Market | 328–332 | 16 |
-| H15.5 | A Telling Statistic | 332–333 | 16 |
+| H15.4 | The Upstairs Market | 328–332 | 16.1 |
+| H15.5 | A Telling Statistic | 332–333 | 16.1 |
 | H15.6 | The Relation Between Block Markets and Regular Markets | 333–335 | 18 |
 | H16.1 | Value Traders Supply Liquidity | 338–340 | 4.5 |
 | H16.2 | The Outside Spread and Its Determinants | 340–344 | 9.3 |
@@ -144,8 +144,8 @@ For Lehalle and Laruelle, entries use the most detailed numbered level in the co
 | H23.1 | Price Indexes | 484–486 | 14.7 |
 | H23.2 | Index Funds | 486–487 | 15.1 |
 | H23.3 | The Argument for Indexation | 487–489 | 20 |
-| H23.4 | Liquidity and Price Formation in Index Markets | 489–491 | 16 |
-| H23.5 | Index Products | 491–492 | 16 |
+| H23.4 | Liquidity and Price Formation in Index Markets | 489–491 | 16.2 |
+| H23.5 | Index Products | 491–492 | 16.2 |
 | H24.1 | Overview | 495–496 | 4.4 |
 | H24.2 | Specialists as Dealers | 496–500 | 18 |
 | H24.3 | Specialists as Brokers | 500–501 | 4.4 |
@@ -360,7 +360,7 @@ For Lehalle and Laruelle, entries use the most detailed numbered level in the co
 | CA.2 | Jump Processes | 299–302 | 11.3 |
 | CA.3 | Doubly Stochastic Poisson Processes | 302–305 | 11.3 |
 | CA.4 | Feynman–Kac and PDEs | 305–307 | 11.3 |
-| G1.1 | A brief history of Quantitative Finance | 3–9 | 16 |
+| G1.1 | A brief history of Quantitative Finance | 3–9 | 16.5 |
 | G1.2 | Optimal execution and market making in the extended market microstructure literature | 10–13 | 1.6 |
 | G2.1 | Introduction | 15–17 | 2.1 |
 | G2.2 | Stock markets | 17–30 | 2.1 |
@@ -381,22 +381,22 @@ For Lehalle and Laruelle, entries use the most detailed numbered level in the co
 | G7.1 | Overview of the literature | 121–126 | 15.5 |
 | G7.2 | Optimal execution models in practice | 127–137 | 13.7 |
 | G7A | Appendix to Chapter 7: Market impact estimation | 138–144 | 8.2, 8.3 |
-| G8.1 | Introduction | 147–149 | 16 |
-| G8.2 | General definition of block trade prices and risk-liquidity premia | 149–152 | 16 |
-| G8.3 | The specific case of single-stock portfolios | 152–161 | 16 |
-| G8.4 | A simpler case with POV liquidation | 162–164 | 16 |
-| G8.5 | Guaranteed VWAP contracts | 164–166 | 16 |
-| G8.6 | Conclusion | 166–167 | 16 |
-| G9.1 | Introduction | 169–174 | 16 |
-| G9.2 | The model in continuous time | 174–182 | 16 |
-| G9.3 | The model in discrete time | 182–184 | 16 |
-| G9.4 | Numerical examples | 185–192 | 16 |
-| G9.5 | Conclusion | 193–194 | 16 |
-| G10.1 | Introduction | 195–196 | 16 |
-| G10.2 | The model | 197–202 | 16 |
-| G10.3 | Optimal management of an ASR contract | 203–205 | 16 |
-| G10.4 | Numerical methods and examples | 206–213 | 16 |
-| G10.5 | Conclusion | 214 | 16 |
+| G8.1 | Introduction | 147–149 | 16.3 |
+| G8.2 | General definition of block trade prices and risk-liquidity premia | 149–152 | 16.3 |
+| G8.3 | The specific case of single-stock portfolios | 152–161 | 16.3 |
+| G8.4 | A simpler case with POV liquidation | 162–164 | 16.4 |
+| G8.5 | Guaranteed VWAP contracts | 164–166 | 16.4 |
+| G8.6 | Conclusion | 166–167 | 16.4 |
+| G9.1 | Introduction | 169–174 | 16.5 |
+| G9.2 | The model in continuous time | 174–182 | 16.5 |
+| G9.3 | The model in discrete time | 182–184 | 16.6 |
+| G9.4 | Numerical examples | 185–192 | 16.6; unreadable; see 16.6 (GPU) |
+| G9.5 | Conclusion | 193–194 | unreadable; see 16.6 (GPU) |
+| G10.1 | Introduction | 195–196 | unreadable; see 16.7 (GASR, GPR) |
+| G10.2 | The model | 197–202 | unreadable; see 16.7 (GASR, GPR) |
+| G10.3 | Optimal management of an ASR contract | 203–205 | unreadable; see 16.7 (GASR, GPR) |
+| G10.4 | Numerical methods and examples | 206–213 | 16.8; unreadable; see 16.7 (GASR), 16.8 (GASR, GPR) |
+| G10.5 | Conclusion | 214 | unreadable; see 16.8 (GASR, GPR) |
 | G11.1 | Introduction | 218–220 | unreadable; see 12.1 (GOM) |
 | G11.2 | The Avellaneda-Stoikov model | 221–229 | unreadable; see 12.3 (GLF) |
 | G11.3 | Generalization of the Avellaneda-Stoikov model | 230–236 | unreadable; see 14.6 (GOM) |
@@ -509,8 +509,8 @@ The source is the book chapter unless the note cites another chapter or one of t
 | H1.8 | Institutional safeguards | H1 p. 8 | 2.8 |
 | H2.1 | Retail order routing | H2 pp. 11–15 | 2.2 |
 | H2.2 | Working liquid size | H2 pp. 16–19 | 15.1 |
-| H2.3 | Pricing illiquid size | H2 pp. 19–20 | 16 |
-| H2.4 | Placing a block | H2 pp. 21–22 | 16 |
+| H2.3 | Pricing illiquid size | H2 pp. 19–20 | 16.1 |
+| H2.4 | Placing a block | H2 pp. 21–22 | 16.1 |
 | H2.5 | Hedging physical inventory | H2 pp. 23–26 | 3.2 |
 | H2.6 | Stale option bid | H2 pp. 26–27 | 1.4 |
 | H2.7 | Negotiating bond yield | H2 pp. 28–29 | 4.2 |
@@ -610,12 +610,12 @@ The source is the book chapter unless the note cites another chapter or one of t
 | H14.8 | Glosten–Milgrom quotes | H14 pp. 320–321 | 9.5 |
 | H15.1 | Latent trading interest | H15 pp. 322–324 | 4.2 |
 | H15.2 | Cost of exposure | H15 pp. 324–325 | 15.1 |
-| H15.3 | Credible full size | H15 pp. 325–328 | 16 |
-| H15.4 | Auditing the motive | H15 pp. 326–332 | 16 |
-| H15.5 | Positioning versus assembling | H15 pp. 328–331 | 16 |
-| H15.6 | Why sellers initiate | H15 pp. 332–333 | 16 |
+| H15.3 | Credible full size | H15 pp. 325–328 | 16.1 |
+| H15.4 | Auditing the motive | H15 pp. 326–332 | 16.1 |
+| H15.5 | Positioning versus assembling | H15 pp. 328–331 | 16.1 |
+| H15.6 | Why sellers initiate | H15 pp. 332–333 | 16.1 |
 | H15.7 | Protecting standing orders | H15 pp. 333–334 | 18 |
-| H15.8 | Futures block transfers | H15 pp. 334–335 | 16 |
+| H15.8 | Futures block transfers | H15 pp. 334–335 | 16.1 |
 | H16.1 | Price without news | H16 pp. 338–339 | 4.5 |
 | H16.2 | Depth behind quotes | H16 pp. 339–340 | 4.5 |
 | H16.3 | Winner’s curse | H16 pp. 340–343 | 9.3 |
@@ -624,7 +624,7 @@ The source is the book chapter unless the note cites another chapter or one of t
 | H16.6 | Whose information wins | H16 pp. 345–346 | 3.3 |
 | H17.1 | Trading the basis | H17 pp. 347–350 | 14.3 |
 | H17.2 | Economic convergence | H17 pp. 350–354 | 14.3 |
-| H17.3 | Dynamic replication | H17 pp. 354–355 | 16 |
+| H17.3 | Dynamic replication | H17 pp. 354–355 | 16.5 |
 | H17.4 | Contingent relative value | H17 pp. 358–365 | 14.3 |
 | H17.5 | Executing the legs | H17 pp. 364–368 | 14.4 |
 | H17.6 | Staying power | H17 pp. 368–374 | 14.4 |
@@ -669,8 +669,8 @@ The source is the book chapter unless the note cites another chapter or one of t
 | H23.2 | Weights imply holdings | H23 pp. 485–486 | 14.7 |
 | H23.3 | Tracking costs | H23 pp. 486–487 | 15.1 |
 | H23.4 | Arithmetic of indexing | H23 pp. 488–489 | 20 |
-| H23.5 | Why baskets trade cheaply | H23 pp. 489–491 | 16 |
-| H23.6 | Choosing the vehicle | H23 pp. 491–492 | 16 |
+| H23.5 | Why baskets trade cheaply | H23 pp. 489–491 | 16.2 |
+| H23.6 | Choosing the vehicle | H23 pp. 491–492 | 16.2 |
 | H24.1 | Designated intermediary | H24 pp. 494–501 | 4.4 |
 | H24.2 | Affirmative obligation | H24 pp. 497–498 | 18 |
 | H24.3 | Negative obligation | H24 pp. 498–500 | 18 |
@@ -985,9 +985,9 @@ The source is the book chapter unless the note cites another chapter or one of t
 | CA.4 | Taking jump differences | CA pp. 301–302 | 11.3 |
 | CA.5 | Stochastic arrival rates | CA pp. 303–305 | 11.3 |
 | CA.6 | Backward valuation | CA pp. 305–307 | 11.3 |
-| G1.1 | Deriving a price | G1 pp. 3–5 | 16 |
+| G1.1 | Deriving a price | G1 pp. 3–5 | 16.5 |
 | G1.2 | Intermediating contingent risks | G1 pp. 5–7 | 1.1 |
-| G1.3 | Limits of replication | G1 pp. 7–9 | 16 |
+| G1.3 | Limits of replication | G1 pp. 7–9 | 16.5 |
 | G1.4 | How trading reveals value | G1 pp. 9–11 | 17 |
 | G1.5 | Execution under frictions | G1 pp. 11–13 | 15.2 |
 | G1.6 | From orders to quotes | G1 pp. 13–14 | 1.6 |
@@ -1040,29 +1040,29 @@ The source is the book chapter unless the note cites another chapter or one of t
 | G7A.5 | Fit execution costs | G7A pp. 141–143 | 20 |
 | G7A.6 | Impact versus persistence | G7A pp. 142–144 | 8.2, 8.3 |
 | G7A.7 | Calibrate for scheduling | G7A pp. 143–144 | 20 |
-| G8.1 | Dealer’s reservation bid | G8 pp. 147–150 | 16 |
-| G8.2 | Price the inventory | G8 pp. 149–151 | 16 |
-| G8.3 | Remove the deadline | G8 pp. 151–153 | 16 |
-| G8.4 | Stationary liquidity premium | G8 pp. 154–161 | 16 |
-| G8.5 | Nonlinear size discount | G8 pp. 158–161 | 16 |
-| G8.6 | Constant participation | G8 pp. 162–164 | 16 |
-| G8.7 | Guaranteed VWAP | G8 pp. 164–167 | 16 |
-| G9.1 | Hedge feedback | G9 pp. 169–173 | 16 |
-| G9.2 | Finite trading capacity | G9 pp. 174–175 | 16 |
-| G9.3 | Settlement exposure | G9 pp. 175–177 | 16 |
-| G9.4 | Indifference valuation | GPU pp. 19–20 | 16 |
-| G9.5 | Optimal hedging speed | G9 pp. 179–181 | 16 |
-| G9.6 | Contract scale | G9 pp. 180–183 | 16 |
-| G9.7 | Backward inventory recursion | G9 pp. 182–189 | 16 |
-| G9.8 | Physical delivery risk | GPU pp. 20–22 | 16 |
-| G10.1 | Two repurchase promises | GASR p. 2 | 16 |
-| G10.2 | Settlement and pricing | GASR pp. 6–9 | 16 |
-| G10.3 | Exercise boundary | GASR p. 8 | 16 |
-| G10.4 | Numerical state reduction | GASR pp. 8–12 | 16 |
-| G10.5 | Moving share target | G10 p. 210 | 16 |
-| G10.6 | Exercise against averaging | G10 pp. 210–211 | 16 |
-| G10.7 | Reversible purchase decisions | G10 pp. 210–212 | 16 |
-| G10.8 | Risk and exercise | GASR p. 18 | 16 |
+| G8.1 | Dealer’s reservation bid | G8 pp. 147–150 | 16.3 |
+| G8.2 | Price the inventory | G8 pp. 149–151 | 16.3 |
+| G8.3 | Remove the deadline | G8 pp. 151–153 | 16.3 |
+| G8.4 | Stationary liquidity premium | G8 pp. 154–161 | 16.3 |
+| G8.5 | Nonlinear size discount | G8 pp. 158–161 | 16.3 |
+| G8.6 | Constant participation | G8 pp. 162–164 | 16.4 |
+| G8.7 | Guaranteed VWAP | G8 pp. 164–167 | 16.4 |
+| G9.1 | Hedge feedback | G9 pp. 169–173 | 16.5 |
+| G9.2 | Finite trading capacity | G9 pp. 174–175 | 16.5 |
+| G9.3 | Settlement exposure | G9 pp. 175–177 | 16.5 |
+| G9.4 | Indifference valuation | GPU pp. 19–20 | 16.5 |
+| G9.5 | Optimal hedging speed | G9 pp. 179–181 | 16.5 |
+| G9.6 | Contract scale | G9 pp. 180–183 | 16.5 |
+| G9.7 | Backward inventory recursion | G9 pp. 182–189 | 16.6 |
+| G9.8 | Physical delivery risk | GPU pp. 20–22 | 16.6 |
+| G10.1 | Two repurchase promises | GASR p. 2 | 16.7 |
+| G10.2 | Settlement and pricing | GASR pp. 6–9 | 16.7 |
+| G10.3 | Exercise boundary | GASR p. 8 | 16.7 |
+| G10.4 | Numerical state reduction | GASR pp. 8–12 | 16.7 |
+| G10.5 | Moving share target | G10 p. 210 | 16.8 |
+| G10.6 | Exercise against averaging | G10 pp. 210–211 | 16.8 |
+| G10.7 | Reversible purchase decisions | G10 pp. 210–212 | 16.8 |
+| G10.8 | Risk and exercise | GASR p. 18 | 16.8 |
 | G11.1 | Pricing a fill | GLF pp. 4–5 | 13.6 |
 | G11.2 | Inventory at risk | GLF pp. 4–5 | 12.3 |
 | G11.3 | Linear inventory system | GLF pp. 6–7 | 12.3 |
@@ -1076,7 +1076,7 @@ The source is the book chapter unless the note cites another chapter or one of t
 | GA.3 | Absolute risk aversion | WAR pp. 7–8 | 11.1 |
 | GA.4 | Relative risk aversion | WAR p. 11 | 11.1 |
 | GA.5 | Gaussian execution risk | G3 p. 49 | 11.1 |
-| GA.6 | Block indifference bid | G8 p. 150 | 16 |
+| GA.6 | Block indifference bid | G8 p. 150 | 16.3 |
 | GB.1 | Convex cost curves | BV pp. 67–68 | 11.6 |
 | GB.2 | Subgradients at kinks | SUB p. 1 | 11.6 |
 | GB.3 | Legendre–Fenchel transform | BV pp. 91–94 | 11.6 |
