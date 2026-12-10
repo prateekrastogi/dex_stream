@@ -82,7 +82,7 @@
 
 ## 4. Guéant — The Financial Mathematics of Market Liquidity
 
-The printed folio jumps from 191 to 210 between PDF pages 216 and 217. For blocked entries, PDF pages 220–302 identify the entire damaged region. The contents give the printed chapter ranges, but the blank pages do not identify individual chapters.
+Statuses below describe coverage of the 2016 book itself. Printed p. 191 jumps to p. 210 between PDF pp. 216–217, and PDF pp. 220–302 are blank. Five files also carry supplementary notes. Each external citation gives the source’s own pages. The contents identify the printed ranges of the three blocked entries.
 
 | Ch | Title | Notes | Printed pp. | Status |
 |----|-------|-------|-------------|--------|
@@ -95,11 +95,11 @@ The printed folio jumps from 191 to 210 between PDF pages 216 and 217. For block
 | 7 | Beyond Almgren-Chriss | [ch07-beyond-almgren-chriss.md](4-gueant-market-liquidity/ch07-beyond-almgren-chriss.md) | 121–137 | done |
 | 7A | Appendix to Chapter 7: Market impact estimation | [ch07-market-impact-estimation.md](4-gueant-market-liquidity/ch07-market-impact-estimation.md) | 138–144 | done |
 | 8 | Block trade pricing | [ch08-block-trade-pricing.md](4-gueant-market-liquidity/ch08-block-trade-pricing.md) | 147–167 | done |
-| 9 | Option pricing and hedging with execution costs and market impact | [ch09-option-pricing-and-hedging-with-execution-costs-and-market-impact.md](4-gueant-market-liquidity/ch09-option-pricing-and-hedging-with-execution-costs-and-market-impact.md) | 169–194 | partial: printed pp. 192–194 missing at the jump between PDF pp. 216–217; figures 9.8–9.9 missing on PDF p. 216 |
-| 10 | Share buy-back | [ch10-share-buy-back.md](4-gueant-market-liquidity/ch10-share-buy-back.md) | 195–214 | partial: printed pp. 195–209 missing at the jump between PDF pp. 216–217; printed pp. 213–214 unavailable in blank PDF pp. 220–302; figures 10.5–10.6 missing on PDF p. 219 |
-| 11 | Market making models: from Avellaneda-Stoikov to Guéant-Lehalle, and beyond | [ch11-market-making-models.md](4-gueant-market-liquidity/ch11-market-making-models.md) | 217–242 | blocked: PDF pp. 220–302 render blank and yield no text. The chapter boundaries within those pages cannot be recovered from this copy |
-| A | Mathematical economics | [ch12-mathematical-economics.md](4-gueant-market-liquidity/ch12-mathematical-economics.md) | 245–250 | blocked: PDF pp. 220–302 render blank and yield no text. The chapter boundaries within those pages cannot be recovered from this copy |
-| B | Convex analysis and variational calculus | [ch13-convex-analysis-and-variational-calculus.md](4-gueant-market-liquidity/ch13-convex-analysis-and-variational-calculus.md) | 251–264 | blocked: PDF pp. 220–302 render blank and yield no text. The chapter boundaries within those pages cannot be recovered from this copy |
+| 9 | Option pricing and hedging with execution costs and market impact | [ch09-option-pricing-and-hedging-with-execution-costs-and-market-impact.md](4-gueant-market-liquidity/ch09-option-pricing-and-hedging-with-execution-costs-and-market-impact.md) | 169–194 | partial: printed pp. 192–194 missing between PDF pp. 216–217. Figures 9.8–9.9 missing on PDF p. 216. Guéant–Pu supplements the risk-aversion and initial-inventory experiments |
+| 10 | Share buy-back | [ch10-share-buy-back.md](4-gueant-market-liquidity/ch10-share-buy-back.md) | 195–214 | partial: printed pp. 195–209 missing between PDF pp. 216–217. Printed pp. 213–214 unavailable in blank PDF pp. 220–302. Figures 10.5–10.6 missing on PDF p. 219. Two author papers supply the models and exercise analysis |
+| 11 | Market making models: from Avellaneda-Stoikov to Guéant-Lehalle, and beyond | [ch11-market-making-models.md](4-gueant-market-liquidity/ch11-market-making-models.md) | 217–242 | blocked: PDF pp. 220–302 blank. Two author papers supply the quoting equations, portfolio extension and equity replay |
+| A | Mathematical economics | [ch12-mathematical-economics.md](4-gueant-market-liquidity/ch12-mathematical-economics.md) | 245–250 | blocked: PDF pp. 220–302 blank. MIT lectures and two surviving book applications supply expected utility, risk aversion and indifference pricing |
+| B | Convex analysis and variational calculus | [ch13-convex-analysis-and-variational-calculus.md](4-gueant-market-liquidity/ch13-convex-analysis-and-variational-calculus.md) | 251–264 | blocked: PDF pp. 220–302 blank. Convexity, duality and Bolza problems have source-cited notes. The exact definition in §B.1.4 remains unavailable |
 
 ## 5. Lehalle and Laruelle — Market Microstructure in Practice, 2nd ed.
 
