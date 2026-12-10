@@ -61,3 +61,21 @@
 | 21 | Optimal Execution | [ch21-optimal-execution.md](2-bouchaud-trades-quotes-prices/ch21-optimal-execution.md) | 384–405 | done |
 | 22 | Market Fairness and Stability | [ch22-market-fairness-and-stability.md](2-bouchaud-trades-quotes-prices/ch22-market-fairness-and-stability.md) | 406–421 | done |
 | A | Appendix | [ch23-technical-appendix.md](2-bouchaud-trades-quotes-prices/ch23-technical-appendix.md) | 422–440 | done |
+
+## 3. Cartea et al. — Algorithmic and High-Frequency Trading
+
+| Ch | Title | Notes | Printed pp. | Status |
+|----|-------|-------|-------------|--------|
+| 1 | Electronic Markets and the Limit Order Book | [ch01-electronic-markets-and-the-limit-order-book.md](3-cartea-algo-hft-trading/ch01-electronic-markets-and-the-limit-order-book.md) | 17–29 | done |
+| 2 | A Primer on the Microstructure of Financial Markets | [ch02-a-primer-on-the-microstructure-of-financial-markets.md](3-cartea-algo-hft-trading/ch02-a-primer-on-the-microstructure-of-financial-markets.md) | 30–46 | done |
+| 3 | Empirical and Statistical Evidence: Prices and Returns | [ch03-empirical-and-statistical-evidence-prices-and-returns.md](3-cartea-algo-hft-trading/ch03-empirical-and-statistical-evidence-prices-and-returns.md) | 47–66 | done |
+| 4 | Empirical and Statistical Evidence: Activity and Market Quality | [ch04-empirical-and-statistical-evidence-activity-and-market-quality.md](3-cartea-algo-hft-trading/ch04-empirical-and-statistical-evidence-activity-and-market-quality.md) | 67–98 | done |
+| 5 | Stochastic Optimal Control and Stopping | [ch05-stochastic-optimal-control-and-stopping.md](3-cartea-algo-hft-trading/ch05-stochastic-optimal-control-and-stopping.md) | 101–129 | done |
+| 6 | Optimal Execution with Continuous Trading I | [ch06-optimal-execution-with-continuous-trading-i.md](3-cartea-algo-hft-trading/ch06-optimal-execution-with-continuous-trading-i.md) | 132–153 | done |
+| 7 | Optimal Execution with Continuous Trading II | [ch07-optimal-execution-with-continuous-trading-ii.md](3-cartea-algo-hft-trading/ch07-optimal-execution-with-continuous-trading-ii.md) | 154–177 | done |
+| 8 | Optimal Execution with Limit and Market Orders | [ch08-optimal-execution-with-limit-and-market-orders.md](3-cartea-algo-hft-trading/ch08-optimal-execution-with-limit-and-market-orders.md) | 178–202 | done |
+| 9 | Targeting Volume | [ch09-targeting-volume.md](3-cartea-algo-hft-trading/ch09-targeting-volume.md) | 203–233 | done |
+| 10 | Market Making | [ch10-market-making.md](3-cartea-algo-hft-trading/ch10-market-making.md) | 234–257 | done |
+| 11 | Pairs Trading and Statistical Arbitrage Strategies | [ch11-pairs-trading-and-statistical-arbitrage-strategies.md](3-cartea-algo-hft-trading/ch11-pairs-trading-and-statistical-arbitrage-strategies.md) | 258–278 | done |
+| 12 | Order Imbalance | [ch12-order-imbalance.md](3-cartea-algo-hft-trading/ch12-order-imbalance.md) | 279–295 | done |
+| A | Stochastic Calculus for Finance | [ch13-stochastic-calculus-for-finance.md](3-cartea-algo-hft-trading/ch13-stochastic-calculus-for-finance.md) | 296–307 | done |
