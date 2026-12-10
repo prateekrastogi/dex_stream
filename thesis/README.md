@@ -60,7 +60,7 @@ Guéant’s printed p. 191 jumps to p. 210. Figures 9.8–9.9 on p. 191 and 10.5
 | 15 | Optimal execution | [ch15-optimal-execution.md](ch15-optimal-execution.md) | 8543 | drafted |
 | 16 | Pricing liquidity | [ch16-pricing-liquidity.md](ch16-pricing-liquidity.md) | 6273 | drafted |
 | 17 | Fragmentation, routing and dark liquidity | [ch17-fragmentation-routing-and-dark-liquidity.md](ch17-fragmentation-routing-and-dark-liquidity.md) | 6451 | drafted |
-| 18 | Market design | [ch18-market-design.md](ch18-market-design.md) | 0 | todo |
+| 18 | Market design | [ch18-market-design.md](ch18-market-design.md) | 7175 | drafted |
 | 19 | Stress, manipulation and stability | [ch19-stress-manipulation-and-stability.md](ch19-stress-manipulation-and-stability.md) | 0 | todo |
 | 20 | Measuring the business | [ch20-measuring-the-business.md](ch20-measuring-the-business.md) | 0 | todo |
 | 21 | The market maker end to end | [ch21-the-market-maker-end-to-end.md](ch21-the-market-maker-end-to-end.md) | 0 | todo |
@@ -137,6 +137,10 @@ A block’s value depends on the shares a dealer must actually warehouse and the
 ### 17. Fragmentation, routing and dark liquidity
 
 A sale at the public bid can reward a dealer that matched the price while the trader who established it remains in the queue. Venue-share measures and actual routing examples distinguish displayed depth, the quantity reachable before a cancellation, and trades reported after the fact. Routers that favor reliable fills can change where liquidity appears next. A dealer seeking a hidden cross must also choose a lit schedule that can finish the sale if a match never arrives.
+
+### 18. Market design
+
+A market rule determines what a dealer must concede for priority and what it risks by leaving a firm price available. Moving an auction from a floor to an engine improves the record of executions while changing how counterparties discover concealed interest. Tick sizes, fees and call auctions change the terms on which customers can compete with dealers to supply liquidity. For a designated specialist, the value of privileged order flow must be assessed against the additional liquidity it supplies when others withdraw.
 
 ## Revision log
 
