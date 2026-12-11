@@ -163,6 +163,8 @@ class Market:
     depth_imbalance: int = 4
     correlation: float = .5
     hawkes_branching: float = .25
+    shared_venue1_spot_quote: bool = True
+    spot_bid_escrow_fraction: float = 1.
 
     @property
     def touch_rate(self):
@@ -688,6 +690,7 @@ class MarketAccount:
     holds: dict = field(default_factory=dict, init=False)
     incoming: float = field(default=0., init=False)
     stopped: bool = field(default=False, init=False)
+    shared_quote: object = field(default=None, init=False, repr=False, compare=False)
 
     def __post_init__(self):
         if self.product not in ("spot","perpetual") or not self.lower<=self.quantity<=self.upper:
@@ -700,12 +703,25 @@ class MarketAccount:
     def equity(self, mark):
         return self.cash+self.quantity*mark
 
+    def reserved_spot_cash(self):
+        """Worst buy principal/fee and any positive cash needed by sales."""
+        gross_bids = cash_for_sales = 0.
+        for h in self.holds.values():
+            order = h.order
+            px = self.grid.price(order.limit)
+            charge = h.fee_bound.at(px)
+            size = self.grid.units(h.remaining)
+            if order.side == 1:
+                gross_bids += size*max(0.,px+charge)
+            else:
+                cash_for_sales += size*max(0.,charge-px)
+        return gross_bids,cash_for_sales
+
     def collateral_required(self, margin_mark):
         """Reserve at admission for the worst permitted side, including in-flight orders."""
         if self.product=="perpetual" and margin_mark<=0:
             raise ValueError("margin tests require a positive legal mark")
         buy_lots = sell_lots = 0
-        buy_cash = sale_cost = 0.
         # Maximize m*P*|q'| + execution losses over all possible partial fills.
         # For each of the two signs of the absolute value the objective is affine,
         # so each pending order either fills entirely or contributes nothing.
@@ -718,17 +734,15 @@ class MarketAccount:
             fee = hold.fee_bound.at(p)
             if order.side==1:
                 buy_lots += hold.remaining
-                buy_cash += size*max(0.,p+fee)
             else:
                 sell_lots += hold.remaining
-                sale_cost += size*max(0.,fee-p)
             loss = order.side*(p-margin_mark)+fee
             for index, sign in enumerate((-1,1)):
                 margin_at_sign[index] += size*max(0., loss + sign*m_price*order.side)
         lot = _decimal(self.grid.lot)
         longest = float(_decimal(self.quantity) + lot*buy_lots + _decimal(self.incoming))
         shortest = float(_decimal(self.quantity) - lot*sell_lots)
-        required = buy_cash+sale_cost if self.product=="spot" else max(margin_at_sign)
+        required = sum(self.reserved_spot_cash()) if self.product=="spot" else max(margin_at_sign)
         return shortest, longest, required
 
     def can_reserve(self, order_id, order, fee_bound, margin_mark):
@@ -741,6 +755,8 @@ class MarketAccount:
         self.holds[order_id] = Hold(order, order.lots, fee_bound)
         try:
             short, long, required = self.collateral_required(margin_mark)
+            if self.shared_quote is not None:
+                return short>=self.lower and long<=self.upper and self.shared_quote.can_spend(0.)
             available = self.cash if self.product=="spot" else self.equity(margin_mark)
             return (short >= self.lower and long <= self.upper and
                     (not self.check_wallet or _covers(available,required)))
@@ -832,6 +848,61 @@ def capital_by_bucket(obligations):
 
 
 @dataclass(frozen=True)
+class SpotQuoteImage:
+    """Private, dated currency statement for one custody manager."""
+    source: float
+    balance: float
+    reserved: float
+    bid_reserved: float
+    bid_cap: float
+    free_for_bids: float
+    holds: tuple
+
+
+class SharedSpotQuote:
+    """One quote-currency wallet for two co-located funded spot instruments.
+
+    Member cash coordinates book each instrument's actual cash flows. Their sum
+    alone is spendable. The opening bid tranche earmarks existing cash; the rest
+    of the wallet still counts toward committed capital. Base stays segregated.
+    """
+    def __init__(self,members,bid_fraction):
+        if len(members)<2 or not 0<bid_fraction<=1:
+            raise ValueError("a common quote wallet needs at least two accounts and a bid fraction in (0,1]")
+        if any(a.product!="spot" or a.shared_quote is not None for a in members.values()):
+            raise ValueError("quote wallet members must be distinct unpooled spot accounts")
+        if len({id(a) for a in members.values()})!=len(members):
+            raise ValueError("duplicate wallet member")
+        self.members=dict(members)
+        self.opening_by_book={k:a.cash for k,a in members.items()}
+        self.opening=sum(self.opening_by_book.values())
+        self.bid_cap=self.opening*bid_fraction
+        for a in self.members.values():
+            a.shared_quote=self
+
+    def totals(self):
+        cash=bids=reserved=0.
+        for a in self.members.values():
+            cash+=a.cash
+            buy,sale=a.reserved_spot_cash()
+            bids+=buy
+            reserved+=buy+sale
+        return cash,bids,reserved
+
+    def can_spend(self,additional_cash):
+        if not isfinite(additional_cash) or additional_cash<0:
+            raise ValueError("invalid common-wallet debit")
+        cash,bids,reserved=self.totals()
+        return _covers(cash,reserved+additional_cash) and _covers(self.bid_cap,bids)
+
+    def statement(self,now):
+        cash,bids,reserved=self.totals()
+        holds=tuple((book,i,h.order.side,h.order.limit,h.remaining)
+                    for book,a in self.members.items() for i,h in a.holds.items())
+        return SpotQuoteImage(now,cash,reserved,bids,self.bid_cap,max(0.,min(cash-reserved,self.bid_cap-bids)),holds)
+
+
+@dataclass(frozen=True)
 class Delivery:
     source: MarketAccount
     destination: MarketAccount
@@ -854,8 +925,10 @@ class TransferBook:
         # Spot collateral calculation uses executable prices, independent of the margin mark.
         source_floor, _, reserved_cash = source.collateral_required(1.)
         _, dest_max, _ = destination.collateral_required(1.)
+        cash_available=(source.shared_quote.can_spend(fee_cash) if source.shared_quote is not None
+                        else _covers(source.cash,reserved_cash+fee_cash))
         if (source.stopped or destination.stopped or _decimal(source_floor)-_decimal(units)-_decimal(fee_base) < _decimal(source.lower) or
-                not _covers(source.cash,reserved_cash+fee_cash) or
+                not cash_available or
                 _decimal(dest_max)+_decimal(units) > _decimal(destination.upper)):
             return False
         arrival = float(_decimal(submitted)+_decimal(delay))
@@ -4329,6 +4402,10 @@ class _MarketDriver:
             self.record("throttled",identifier)
             return
         cost = self.env.message_cost("cancel" if kind=="cancel" else "new")
+        if self.account.shared_quote is not None and not self.account.shared_quote.can_spend(cost):
+            remaining=self.known[identifier].remaining if kind=="cancel" else 0
+            self.notice(identifier,"unfunded_message",order,remaining=remaining)
+            return
         self.account.cash-=cost
         self.flows["messages"]-=cost
         if kind!="cancel":
@@ -5066,6 +5143,7 @@ class PortfolioObservation(NamedTuple):
     books: object
     transfers: tuple
     pending_transfers: tuple
+    spot_quote: object
 
 
 class _PortfolioDriver:
@@ -5117,6 +5195,12 @@ class _PortfolioDriver:
                 d.incentives=IncentiveClock(local,False,False)
             d.on_spot_move=lambda delta,key=k:self.shared_jump(key,delta)
             self.books[k]=d
+        self.spot_quote=None
+        if env.shared_venue1_spot_quote and {"A1","B1"}<=self.funded:
+            members={k:self.books[k].account for k in ("A1","B1")}
+            self.spot_quote=SharedSpotQuote(members,env.spot_bid_escrow_fraction)
+        self.wallet_images=[]
+        self.confirmed_spot_quote=None
         self.transfers=TransferBook()
         self.transfer_meta={}
         self.transfer_seq=0
@@ -5301,8 +5385,11 @@ class _PortfolioDriver:
         snapshots={k:d.observation() for k,d in self.books.items() if k in self.observed}
         if not any(v is not None for v in snapshots.values()):
             return
+        while self.wallet_images and self.wallet_images[0][0]<=self.now:
+            _,self.confirmed_spot_quote=heappop(self.wallet_images)
         view=PortfolioObservation(self.now,MappingProxyType(snapshots),reports,
-                                  tuple((i,*v) for i,v in self.known_transfers.items()))
+                                  tuple((i,*v) for i,v in self.known_transfers.items()),
+                                  self.confirmed_spot_quote)
         actions=policy(view,self.env,mode)
         if actions is None:
             return
@@ -5367,6 +5454,9 @@ class _PortfolioDriver:
                 d.settle_liquidation()
                 if "mesh" in keys[k]:
                     d.publish_image()
+            if self.spot_quote is not None and "mesh" in keys["A1"]:
+                arrival=float(_decimal(t)+_decimal(self.env.observation_delay))
+                heappush(self.wallet_images,(arrival,self.spot_quote.statement(t)))
             block={k:"block" in due for k,due in keys.items()}
             if tap is not None and tap.due(t,horizon):
                 tap.capture(t,self.books,self.initial,self.channels(),self.true_transfers(),self.transit_value())
@@ -5375,7 +5465,15 @@ class _PortfolioDriver:
             if t==horizon:
                 break
         nav=sum(d.account.equity(d.mark()) for d in self.books.values())+self.transit_value()
+        # Historical deposits per book explain the initial contributions. A
+        # shared cash wallet is counted exactly once in the custody breakdown.
+        capital_buckets=dict(self.capital_by_book)
+        if self.spot_quote is not None:
+            for k,deposit in self.spot_quote.opening_by_book.items():
+                capital_buckets[k]=self.capital_by_book[k]-deposit
+            capital_buckets["venue1_spot_quote"]=self.spot_quote.opening
         return dict(gain=nav-self.initial,channels=self.channels(),initial_nav=self.initial,
+            capital_by_bucket=capital_buckets,spot_quote=self.spot_quote.statement(horizon) if self.spot_quote else None,
             capital=self.initial,capital_by_book=dict(self.capital_by_book),
             funded_inventory={k:d.account.quantity for k,d in self.books.items() if k in self.funded},
             exposure_by_asset={a:sum(d.account.quantity for k,d in self.books.items() if self.assets[k]==a)
@@ -5407,7 +5505,11 @@ def portfolio_path(env, mode, policy, horizon, seed, *, books=("A1","A2","B1","P
     Common's activity and volatility signs are shared across books. The public
     drift of A uses its leader's published sign; B has zero directional drift.
     All venues have their own books, local flow clocks, dislocation, balance
-    bucket and tier/reward account. The comparison grants no margin netting.
+    base inventory and tier/reward account. If both spot A1 and B1 are funded
+    with shared_venue1_spot_quote, their existing quote cash is one physical
+    wallet, subject to spot_bid_escrow_fraction of its opening balance for
+    pending and resting bid commitments. Their individual cash coordinates
+    are attribution entries. This grants no perpetual margin netting.
     Only venue 1 books earn the enabled rewards/tier credit.
 
     By default the instantaneous Brownian correlation between A and B is the
@@ -5421,6 +5523,10 @@ def portfolio_path(env, mode, policy, horizon, seed, *, books=("A1","A2","B1","P
 
     The policy receives PortfolioObservation. Each book maps to its own
     delayed PathObservation or None when there is no accessible image.
+    spot_quote is its latest delivered private common-wallet statement with a
+    source timestamp, opening bid cap, all committed cash and remaining bid
+    authority. A new statement is issued on the snapshot mesh. Current
+    unconfirmed order effects are never supplied to the policy.
     Actions are RoutedIntent(book, QuoteIntent/CancelIntent/Reservations) or
     TransferIntent(from_book,to_book,whole_lots). A transfer cannot deliver
     a different asset, use reserved base or exceed the receiver's physical
