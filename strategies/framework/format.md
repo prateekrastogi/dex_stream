@@ -72,4 +72,18 @@ Admission requires all of the following.
 
 The companion Python file declares modules, state grid, parameters and `policy(state, env, mode)`. It delegates market dynamics, execution, cash accounting, profile calculations and simulation to `framework/profile.py`. An offline solution belongs to the policy; the simulation of its market belongs to the framework. Retain the original policy when computing tilted moments. Measure the Python branch that actually makes the decision. [arXiv:1501.00676 pp. 19–22] [arXiv:2301.00224 pp. 5–6]
 
+### Reproducing the common-market comparison
+
+Running a companion with `python3 -B <companion.py> --common` writes a single JSON object to standard output. Its three keys are `maker`, `taker` and `mixed`. For each mode, call `catalogue_headline(profile)` on the policy's **Common** result. The returned list has five entries in this order.
+
+1. Mean one-day ROI from the declared start and committed capital, as a fraction.
+2. Long-run Sharpe rate per square-root second.
+3. Signed skew time in seconds.
+4. Kurtosis time in seconds.
+5. The cash buffer scale $1/R^*$ divided by committed capital.
+
+Use a finite JSON number for each identified value. JSON `null` renders as “undefined”. A zero adjustment exponent gives the buffer string `"unbounded"`, while an infinite exponent gives a zero buffer scale. Explain each exceptional outcome in the strategy's profile. The common calculation uses the published Common market, accessible feeds and funded accounts. A reduced kernel used to verify order arithmetic has its own declared market law. Any projection supplying the common headline needs independent checks against the physical Common market. [Environment and ledger](environment.md) · [Numerical profile accuracy](metrics.md#accuracy-of-a-numerical-profile)
+
+From the repository root, `python3 -B strategies/framework/profile.py catalogue --write` replaces the comparison block in `strategies/catalogue.md`. Run `python3 -B strategies/framework/profile.py catalogue --check` to reproduce it and detect a difference. With neither flag the calculator prints the generated block. Each planned ID has three pending rows. Once an ID is drafted, regeneration calls its companion and prints all five values in each row. A companion error stops regeneration before the catalogue is written.
+
 For each mode evaluate every admissible preset, compare simulated finite-horizon exponential moments and mean against the fixed-start analytical kernel, check closed forms symbolically or at three or more parameter points to relative error $10^{-6}$, and reproduce the generated block. On a large model give the numerical method, uncertainty or refinement result, and an exact reduced-grid comparison. On a first simulation miss rerun once with a new seed and four times as many paths. Resolve a second miss in the mathematics or implementation. The tier audit recomputes all profiles and reads the pseudocode and the pairwise overlap and preference arguments. A row advances from planned to drafted after its own checks, and to done after its tier audit.
