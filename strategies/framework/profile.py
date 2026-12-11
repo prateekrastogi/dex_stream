@@ -1806,6 +1806,10 @@ class AdditiveKernel:
         steps = math.floor(ratio)
         return steps,horizon-steps*self.block_seconds
 
+    def zero_cash_increments(self):
+        """Every realized cash increment is exactly zero under this kernel."""
+        return not (np.any(self.gain) or np.any(self.wealth_drift) or np.any(self.cov[:, 0, 0]))
+
     def finite(self, horizon, theta=0., price_tilt=0., *, initial=0,
                derivative=False, log=False):
         """Fixed-start transform, optionally paired with its wealth-tilt derivative.
@@ -2006,35 +2010,7 @@ class AdditiveKernel:
         """First one to four clock-time cumulant rates by eigenpair perturbation."""
         if order not in (1,2,3,4):
             raise ValueError("order must be between 1 and 4")
-        pi = self.stationary()
-        K = self._jets(order)
-        discrete = self.block_seconds is not None
-        system = K[0] - (np.eye(self.n) if discrete else 0.)
-        constrained = system.copy()
-        constrained[-1,:] = pi
-        h = [np.ones(self.n)]
-        root = [float(discrete)]
-        for k in range(1,order+1):
-            b = sum(_checked_product(K[j], h[k-j]) for j in range(1,k+1))
-            b -= sum((root[j]*h[k-j] for j in range(1,k)), start=np.zeros(self.n))
-            rk = float(_checked_product(pi, b))
-            root.append(rk)
-            if k < order:
-                rhs = rk-b
-                rhs[-1] = 0
-                h.append(np.linalg.solve(constrained,rhs))
-        if discrete:
-            log_coeff=[0.]
-            for k in range(1,order+1):
-                log_coeff.append(root[k]-sum(j*log_coeff[j]*root[k-j]
-                                             for j in range(1,k))/k)
-            values = np.asarray(log_coeff[1:])/self.block_seconds
-        else:
-            values = np.asarray(root[1:])
-        values *= [math.factorial(k) for k in range(1,order+1)]
-        if not np.isfinite(values).all():
-            raise FloatingPointError("cumulants cannot be represented")
-        return values
+        return _eigen_cumulants(self._jets(order), self.stationary(), self.block_seconds)
 
     def _downside(self):
         """Classify repeated arbitrarily deep downside or a provable path lower bound."""
@@ -2108,60 +2084,99 @@ class AdditiveKernel:
             absolute_flow = np.bincount(self.source, self.weight*abs(self.gain),
                                         minlength=self.n)/(self.block_seconds or 1.)
             scale = float(_checked_product(self.stationary(), abs(self.wealth_drift)+absolute_flow))
-        if mu and abs(mu) <= 64*self.n*np.finfo(float).eps*scale:
-            return result(None,None,"drift sign too small relative to opposing cash flows")
-        if mu < 0:
-            return result(0.,0.,"negative drift")
-        if mu == 0:
-            return (result(0.,0.,"zero drift, positive asymptotic variance") if var > 0
-                    else result(None,None,"zero drift and unresolved variance"))
-        if var <= 0:
-            return result(None,None,"positive drift with inconsistent nonpositive variance")
-        # The positive drift and an unbounded-downside cycle or diffusion give
-        # an interior negative minimum for this finite-atom/Gaussian kernel.
-        guess = mu/var
-        if not (0 < guess < np.inf):
-            return result(None,None,"initial bracket cannot be represented")
-        def f(x): return self.spectral_rate(-x)
-        hi = guess
-        try:
-            for _ in range(100):
-                if f(hi) > 0:
-                    break
-                hi *= 2
+        return _cash_exponents(mu, var, scale, self.n, self.spectral_rate)
+
+
+def _eigen_cumulants(K, pi, block_seconds):
+    """Differentiate a simple stationary eigenpair, retaining its phase response."""
+    order = len(K)-1
+    discrete = block_seconds is not None
+    system = K[0] - (np.eye(len(pi)) if discrete else 0.)
+    constrained = system.copy()
+    constrained[-1,:] = pi
+    h = [np.ones(len(pi))]
+    root = [float(discrete)]
+    for k in range(1,order+1):
+        b = sum(_checked_product(K[j], h[k-j]) for j in range(1,k+1))
+        b -= sum((root[j]*h[k-j] for j in range(1,k)), start=np.zeros(len(pi)))
+        rk = float(_checked_product(pi, b))
+        root.append(rk)
+        if k < order:
+            rhs = rk-b
+            rhs[-1] = 0
+            h.append(np.linalg.solve(constrained,rhs))
+    if discrete:
+        log_coeff=[0.]
+        for k in range(1,order+1):
+            log_coeff.append(root[k]-sum(j*log_coeff[j]*root[k-j]
+                                         for j in range(1,k))/k)
+        values = np.asarray(log_coeff[1:])/block_seconds
+    else:
+        values = np.asarray(root[1:])
+    values *= [math.factorial(k) for k in range(1,order+1)]
+    if not np.isfinite(values).all():
+        raise FloatingPointError("cumulants cannot be represented")
+    return values
+
+
+def _cash_exponents(mu, var, scale, n, spectral_rate):
+    """Resolve strict loss and buffer rates on a light-tailed operating class."""
+    def result(loss, root, status):
+        return {"loss_rate":loss, "drawdown_rate":root, "status":status}
+    if mu and abs(mu) <= 64*n*np.finfo(float).eps*scale:
+        return result(None,None,"drift sign too small relative to opposing cash flows")
+    if mu < 0:
+        return result(0.,0.,"negative drift")
+    if mu == 0:
+        return (result(0.,0.,"zero drift, positive asymptotic variance") if var > 0
+                else result(None,None,"zero drift and unresolved variance"))
+    if var <= 0:
+        return result(None,None,"positive drift with inconsistent nonpositive variance")
+    # The positive drift and an unbounded-downside cycle or diffusion give
+    # an interior negative minimum for this finite-atom/Gaussian kernel.
+    guess = mu/var
+    if not (0 < guess < np.inf):
+        return result(None,None,"initial bracket cannot be represented")
+    def f(x): return spectral_rate(-x)
+    hi = guess
+    try:
+        for _ in range(100):
+            if f(hi) > 0:
+                break
+            hi *= 2
+        else:
+            return result(None,None,"no numerical bracket resolved")
+        a,b = 0.,hi
+        ratio = (np.sqrt(5.)-1)/2
+        left, right = b-ratio*(b-a), a+ratio*(b-a)
+        fl,fr = f(left), f(right)
+        for _ in range(96):
+            if fl <= fr:
+                b,right,fr = right,left,fl
+                left = b-ratio*(b-a)
+                fl = f(left)
             else:
-                return result(None,None,"no numerical bracket resolved")
-            a,b = 0.,hi
-            ratio = (np.sqrt(5.)-1)/2
-            left, right = b-ratio*(b-a), a+ratio*(b-a)
-            fl,fr = f(left), f(right)
-            for _ in range(96):
-                if fl <= fr:
-                    b,right,fr = right,left,fl
-                    left = b-ratio*(b-a)
-                    fl = f(left)
-                else:
-                    a,left,fl = left,right,fr
-                    right = a+ratio*(b-a)
-                    fr = f(right)
-                if b-a < 1e-11*max(abs(left),np.finfo(float).tiny):
-                    break
-            xmin = (a+b)/2
-            loss = -f(xmin)
-            if loss <= 0:
-                return result(None,None,"negative spectral minimum is not resolved")
-            lo = xmin
-            for _ in range(110):
-                mid=(lo+hi)/2
-                if f(mid) > 0:
-                    hi=mid
-                else:
-                    lo=mid
-                if hi-lo < 1e-12*max(abs(hi),np.finfo(float).tiny):
-                    break
-            return dict(result(loss,(lo+hi)/2,"interior light-tailed roots"), minimizing_tilt=-xmin)
-        except (FloatingPointError,np.linalg.LinAlgError,OverflowError):
-            return result(None,None,"tilted arithmetic exceeded usable range")
+                a,left,fl = left,right,fr
+                right = a+ratio*(b-a)
+                fr = f(right)
+            if b-a < 1e-11*max(abs(left),np.finfo(float).tiny):
+                break
+        xmin = (a+b)/2
+        loss = -f(xmin)
+        if loss <= 0:
+            return result(None,None,"negative spectral minimum is not resolved")
+        lo = xmin
+        for _ in range(110):
+            mid=(lo+hi)/2
+            if f(mid) > 0:
+                hi=mid
+            else:
+                lo=mid
+            if hi-lo < 1e-12*max(abs(hi),np.finfo(float).tiny):
+                break
+        return dict(result(loss,(lo+hi)/2,"interior light-tailed roots"), minimizing_tilt=-xmin)
+    except (FloatingPointError,np.linalg.LinAlgError,OverflowError):
+        return result(None,None,"tilted arithmetic exceeded usable range")
 
 
 # Independent fixed-policy paths and moment checks
@@ -2552,15 +2567,24 @@ def gaussian_roi(mean, sd):
 # Closed-form verification
 
 
-def check_cauchy_derivatives(kernel, radii, nodes=96):
+def check_cauchy_derivatives(kernel, radii, nodes=96, *, initial=0):
     """Independent eigenvalue-contour check on an isolated branch around zero."""
     center = 1. if kernel.block_seconds else 0.
-    expected = kernel.cumulants()
+    periodic = isinstance(kernel, PeriodicKernel)
+    if periodic:
+        statistics = kernel.operating_statistics(initial)
+        expected = statistics["cumulants"]
+    else:
+        expected = kernel.cumulants()
     measured = []
+    radii = tuple(radii)
     for radius in radii:
         angles = 2*np.pi*np.arange(nodes)/nodes
         rates = []
         for theta in radius*np.exp(1j*angles):
+            if periodic:
+                rates.append(statistics["spectral_rate"](theta))
+                continue
             eig = np.linalg.eigvals(kernel.matrix(theta))
             order = np.argsort(abs(eig-center))
             if len(order)>1 and abs(eig[order[0]]-center) >= abs(eig[order[1]]-center)/2:
@@ -2570,8 +2594,16 @@ def check_cauchy_derivatives(kernel, radii, nodes=96):
         derivatives = np.array([math.factorial(k)*np.mean(rates*np.exp(-1j*k*angles))/radius**k
                                 for k in range(1,5)])
         measured.append(derivatives)
-    for derivatives in measured:
-        np.testing.assert_allclose(derivatives, expected, rtol=1.e-6, atol=2.e-8)
+    for radius, derivatives in zip(radii, measured):
+        if periodic:
+            # Exact zero cumulants have no relative error. Scale their
+            # absolute residual by the cash units of the contour calculation.
+            duration = kernel.block_seconds*kernel.period
+            atol = np.where(expected == 0., 1.e-8/(duration*radius**np.arange(1,5)), 0.)
+            if np.any(abs(derivatives-expected) > 1.e-6*abs(expected)+atol):
+                raise ArithmeticError(f"periodic contour derivatives disagree: {derivatives}, expected {expected}")
+        else:
+            np.testing.assert_allclose(derivatives, expected, rtol=1.e-6, atol=2.e-8)
     return measured
 
 
@@ -2839,6 +2871,29 @@ def _semigroup(K, T, continuous):
 
 
 
+def _repeat_product(value, count, multiply):
+    """Compose a positive number of identical run segments."""
+    if count < 1:
+        raise ValueError("positive run length required")
+    result = None
+    while count:
+        if count & 1:
+            result = value if result is None else multiply(result, value)
+        count //= 2
+        if count:
+            value = multiply(value, value)
+    return result
+
+
+def _log_matrix_product(a, b):
+    """Multiply positive operators whose entries are stored as logarithms."""
+    out = np.full_like(a, -np.inf)
+    with np.errstate(over="raise", invalid="raise", under="ignore"):
+        for j in range(a.shape[1]):
+            np.logaddexp(out, a[:, j, None] + b[None, j, :], out=out)
+    return out
+
+
 class PeriodicKernel:
     """Finite-horizon composition of block AdditiveKernels on one labelled grid.
 
@@ -2897,6 +2952,8 @@ class PeriodicKernel:
         cache_size = len(set(self.runs)) + 4
         if (cache_size + 16) * bytes_per_matrix > 8 * 1024**3:
             raise MemoryError("periodic dense workspace exceeds 8 GiB; reduce the phase grid")
+        if power is None:
+            power = lambda value, count: _repeat_product(value, count, product)
         cache = {}
 
         def span(lo, hi):
@@ -2943,8 +3000,9 @@ class PeriodicKernel:
             raise ValueError("a real tilt requires nonnegative real terminal weights")
         if log and not real:
             raise ValueError("a complex transform has no unwrapped real logarithm")
-        if theta == 0 and price_tilt == 0 and np.all(weights == 1):
-            return 0. if log else 1.
+        if price_tilt == 0 and np.all(weights == 1):
+            if theta == 0 or all(k.zero_cash_increments() for k in self.kernels.values()):
+                return 0. if log else 1.
         _dense_budget(self.n)
         end_growth = residual * end._parts(theta, price_tilt)[0] if residual else 0.
         if real:
@@ -2957,26 +3015,9 @@ class PeriodicKernel:
                 np.logaddexp.at(out, (k.source, k.destination), values)
                 return out
 
-            def product(a, b):
-                out = np.full_like(a, -np.inf)
-                with np.errstate(over="raise", invalid="raise", under="ignore"):
-                    for j in range(self.n):
-                        np.logaddexp(out, a[:, j, None] + b[None, j, :], out=out)
-                return out
-
-            def power(a, exponent):
-                value = None
-                while exponent:
-                    if exponent % 2:
-                        value = a if value is None else product(value, a)
-                    exponent //= 2
-                    if exponent:
-                        a = product(a, a)
-                return value
-
             identity = np.full((self.n, self.n), -np.inf)
             np.fill_diagonal(identity, 0.)
-            op = self._ordered(steps, identity, marked, product, power, identity.nbytes)
+            op = self._ordered(steps, identity, marked, _log_matrix_product, None, identity.nbytes)
             with np.errstate(divide="ignore", under="ignore", over="raise", invalid="raise"):
                 left = np.logaddexp.reduce(np.log(p)[:, None] + op, axis=0)
                 result = np.logaddexp.reduce(left + np.log(weights) + end_growth)
@@ -2992,6 +3033,150 @@ class PeriodicKernel:
                            _checked_product, _checked_power, identity.nbytes)
         with np.errstate(over="raise", under="ignore", invalid="raise"):
             return _checked_product(_checked_product(p, op), weights * np.exp(end_growth))
+
+    @property
+    def inventory(self):
+        return self.first.inventory
+
+    def _scaled_product(self, steps, matrix, dimension):
+        """Multiply calendar-ordered matrices, separating a common logarithmic scale."""
+        def normalize(value, shift):
+            norm = float(np.max(np.abs(value), initial=0.))
+            if norm == 0.:
+                return value, 0.
+            return value / norm, shift + math.log(norm)
+
+        def product(left, right):
+            a, x = left
+            b, y = right
+            return normalize(_checked_product(a, b), x+y)
+
+        def power(item, count):
+            return _repeat_product(normalize(*item), count, product)
+
+        unit = np.eye(dimension)
+        return self._ordered(steps, (unit, 0.), matrix, product, power, 2*unit.nbytes)
+
+    def operating_statistics(self, initial):
+        """Cumulants and channel/inventory rates of an accessible repeated cycle.
+
+        Each step retains its own jointly marked transition law. The zero-tilt
+        product selects the accessible class at the declared cycle boundary.
+        An acyclic entry prefix stays in fixed-start finite-horizon calculations.
+        """
+        if self.inventory is None or any(not np.array_equal(k.inventory, self.inventory)
+                                        for k in self.kernels.values()):
+            raise ValueError("periodic phases must share the same inventory coordinates")
+        n, width = self.n, len(self.labels)
+        duration = self.period*self.block_seconds
+        start = _start(self.first, initial)
+        # The upper-right block accumulates occupation and cash on each step.
+        size = 2*n + width + 1
+        eye = np.eye(size)
+        def rewards(k):
+            op = eye.copy()
+            op[:n, :n] = k.matrix()
+            op[:n, n:2*n] = np.eye(n)*k.block_seconds
+            op[:n, 2*n:-1] = k._reward_rates()*k.block_seconds
+            variation = np.bincount(k.source, weights=k.weight*abs(k.gain), minlength=n)
+            op[:n, -1] = variation + k.block_seconds*abs(k.wealth_drift)
+            return op
+        cycle = self._ordered(self.period, eye, rewards, _checked_product,
+                              _checked_power, eye.nbytes)
+        transition = cycle[:n, :n]
+        rows = transition.sum(axis=1)
+        if not np.allclose(rows, 1., rtol=0., atol=1.e-10):
+            raise FloatingPointError("zero-tilt cycle lost transition mass")
+        transition = transition / rows[:, None]
+        i, j = np.nonzero(transition)
+        boundary = AdditiveKernel(n, i, j, transition[i,j], np.zeros(len(i)),
+                                  np.zeros(len(i)), block_seconds=duration, inventory=self.inventory)
+        accessible, sub = boundary._reachable_kernel(np.flatnonzero(start))
+        recurrent, closed = sub.long_run_class()
+        ids = accessible[recurrent]
+        pi = closed.stationary()
+        occupation = _checked_product(pi, cycle[ids, n:2*n])/duration
+        rates = _checked_product(pi, cycle[ids, 2*n:-1])/duration
+        absolute_rate = _checked_product(pi, cycle[ids, -1])/duration
+        mean = math.fsum(rates)
+        if abs(occupation.sum()-1.) > 1.e-10:
+            raise FloatingPointError("cycle residence times do not sum to its duration")
+        occupation /= occupation.sum()
+        # Center cash before taking fourth powers to avoid cancellation of
+        # large powers of the deterministic mean earned during a long cycle.
+        def jets(k):
+            cash = k.gain + k.block_seconds*(k.wealth_drift[k.source]-mean)
+            variance = k.block_seconds*k.cov[k.source,0,0]
+            coeff = [np.ones_like(cash), cash]
+            for degree in range(2,5):
+                coeff.append((cash*coeff[-1]+variance*coeff[-2])/degree)
+            return [k._aggregate(k.weight*x) for x in coeff]
+        def jet_product(a,b):
+            return [sum(_checked_product(a[h], b[d-h]) for h in range(d+1)) for d in range(5)]
+        identity = [np.eye(n)] + [np.zeros((n,n)) for _ in range(4)]
+        jet = self._ordered(self.period, identity, jets, jet_product, None, 5*n*n*8)
+        restricted = [matrix[np.ix_(ids,ids)] for matrix in jet]
+        cumulants = _eigen_cumulants(restricted, pi, duration)
+        if abs(cumulants[0]) > 1.e-10*max(absolute_rate, np.finfo(float).tiny):
+            raise ArithmeticError("periodic centered edge disagrees with its cash channels")
+        cumulants[0] += mean
+        if all(_normal_law(k) for k in self.kernels.values()):
+            # Each conditional law is the same Gaussian across its states.
+            # Its variance adds across steps; higher cumulants vanish exactly.
+            cumulants[1] = math.fsum(length*self.kernels[key].cov[0,0,0]
+                                     for key,length in self.runs)/self.period
+            cumulants[2:] = 0.
+
+        def spectral_rate(theta):
+            if theta == 0.:
+                return 0.
+            def tilted(k):
+                mat, _, shift = k._scaled_block(theta, 0., False)
+                # Keep the complex eigenbranch near one when a cycle earns
+                # many spreads. Restore the deterministic drift after the log.
+                if np.iscomplexobj(theta):
+                    mat *= np.exp(-1j*theta.imag*k.block_seconds*mean)
+                    shift -= theta.real*k.block_seconds*mean
+                return mat, shift
+            mat, scale = self._scaled_product(self.period, tilted, n)
+            eigenvalues = np.linalg.eigvals(mat[np.ix_(ids,ids)])
+            ordered = np.argsort(abs(eigenvalues))
+            root = eigenvalues[ordered[-1]]
+            radius = abs(root)
+            if radius <= 0. or not np.isfinite(radius):
+                raise FloatingPointError("unresolved periodic tilted radius")
+            if np.iscomplexobj(theta):
+                if ((len(ids)>1 and abs(eigenvalues[ordered[-2]]) >= .95*radius)
+                        or abs(np.angle(root)) > np.pi/2):
+                    raise ValueError("contour does not isolate the centered periodic eigenvalue")
+                return theta*mean + (scale + np.log(complex(root)))/duration
+            return (scale+math.log(radius))/duration
+
+        # Remove the stationary component *before* multiplying long runs.
+        # For every zero-sum row x, the first n-1 components of xP evolve
+        # with P[:-1,:-1]-P[-1,:-1]. This avoids subtracting nearly equal
+        # rows of an already mixed hour-long transition matrix.
+        relaxation = 0.
+        if len(ids) > 1:
+            def contrast(k):
+                P = k.matrix()
+                return P[:-1,:-1] - P[-1,:-1], 0.
+            diff, scale = self._scaled_product(self.period, contrast, n-1)
+            injection = np.eye(n)[ids[:-1]] - np.eye(n)[ids[-1]]
+            projected = _checked_product(injection[:,:-1], diff)
+            projected = np.column_stack((projected, -projected.sum(axis=1)))[:,ids[:-1]]
+            radius = max(abs(np.linalg.eigvals(projected)))
+            if radius:
+                log_radius = scale + math.log(radius)
+                relaxation = -duration/log_radius if log_radius < -32*n*np.finfo(float).eps else np.inf
+        # Include intermediate states in any accessible cycle, even if the
+        # strategy always returns flat at the observation boundary.
+        visited = np.any(cycle[accessible, n:2*n] > 0., axis=0)
+        inventory = dict(rms=np.sqrt(_checked_product(occupation, self.inventory**2)),
+                         bound=np.max(abs(self.inventory[visited]),axis=0),
+                         stationary=occupation, state_ids=np.arange(n), relaxation_seconds=relaxation)
+        return dict(cumulants=cumulants, channels=dict(zip(self.labels,rates)),
+                    spectral_rate=spectral_rate, inventory=inventory, absolute_rate=absolute_rate)
 
     def _means(self, p, steps, residual, end):
         n = self.n
@@ -3335,17 +3520,19 @@ def _char(k, T, p, u):
     return _checked_product(_checked_product(p, _matrix_exponential(T * H)), np.ones(k.n))
 
 
-def _interval(k, T, p, mean, sd, tol=1e-9, base_tilt=0.):
+def _interval(k, T, p, mean, sd, tol=1e-9, base_tilt=0., *, log_mgf=None):
     # Each pair is a simultaneous bound on outside mass and its cash first moment.
     # E[(Z-r)+] <= E[exp(tZ)]exp(-tr)/t by integrating Markov's inequality.
     tests = []
-    norm = _mixed_transform(k, T, p, base_tilt) if base_tilt else 0.
+    if log_mgf is None:
+        log_mgf = lambda theta: _mixed_transform(k, T, p, theta)
+    norm = log_mgf(base_tilt) if base_tilt else 0.
     for sign in (-1, 1):
         entries = []
         for b in (1., 2., 4., 6.):
             t = b * sign / sd
             try:
-                ell = _mixed_transform(k, T, p, base_tilt + t) - norm - mean * t
+                ell = log_mgf(base_tilt+t) - norm - mean*t
             except (FloatingPointError, np.linalg.LinAlgError, OverflowError):
                 continue
             if np.isfinite(ell):
@@ -4248,6 +4435,312 @@ def _complete_loss(k, T, p, result):
         result.setdefault('log_loss_probability', math.log(loss))
         result.setdefault('log_nonloss_probability', math.log1p(-loss))
     return result
+
+
+def _periodic_cash_support(kernel, steps, residual, end):
+    """Enclose terminal cash by summing exact binary-rational extrema per run."""
+    if any(np.any(k.cov[:, 0, 0]) for k in kernel.kernels.values()):
+        return None
+    bounds = {}
+    def phase(k):
+        if id(k) not in bounds:
+            if np.any(k.wealth_drift):
+                _, values, _ = _exact_block_cash(k, k.block_seconds)
+                bounds[id(k)] = min(values), max(values)
+            else:
+                bounds[id(k)] = tuple(Fraction.from_float(float(f(k.gain))) for f in (min, max))
+        return bounds[id(k)]
+    low, high = kernel._ordered(steps, (Fraction(0), Fraction(0)), phase,
+                    lambda a,b:(a[0]+b[0], a[1]+b[1]),
+                    lambda a,n:(a[0]*n, a[1]*n), 64)
+    if residual:
+        r = Fraction(residual)
+        low += r * Fraction.from_float(float(min(end.wealth_drift)))
+        high += r * Fraction.from_float(float(max(end.wealth_drift)))
+    return low, high
+
+
+def _periodic_atom_law(kernel, p, steps, residual, end, max_ops):
+    """Convolve small atomic row laws in calendar order with log masses and exact cash."""
+    if not max_ops or any(np.any(k.cov[:,0,0]) or len(k.weight) > min(max_ops,4096)
+                          for k in kernel.kernels.values()):
+        return None
+    class WorkLimit(Exception):
+        pass
+    used = 0
+    def charge(operations):
+        nonlocal used
+        used += operations
+        if used > max_ops:
+            raise WorkLimit
+    def add(out, key, value):
+        old = out.get(key)
+        out[key] = value if old is None else float(np.logaddexp(old, value))
+    identity = [{(i,Fraction(0)):0.} for i in range(kernel.n)]
+    def marked(k):
+        charge(len(k.weight))
+        _, values, _ = _exact_block_cash(k, k.block_seconds)
+        rows = [{} for _ in p]
+        for i,j,x,prob in zip(k.source,k.destination,values,k.weight):
+            add(rows[i], (int(j),x), math.log(prob))
+        return rows
+    def compose(a,b):
+        result = [{} for _ in p]
+        for i, row in enumerate(a):
+            for (j,x), u in row.items():
+                charge(len(b[j]))
+                for (h,y), v in b[j].items():
+                    add(result[i], (h,x+y), u+v)
+        return result
+    try:
+        rows = kernel._ordered(steps,identity,marked,compose,None,8*kernel.n)
+        law = {}
+        tail = [Fraction(residual)*Fraction.from_float(float(d)) for d in end.wealth_drift]
+        for i in np.flatnonzero(p):
+            charge(len(rows[i]))
+            for (j,x),lw in rows[i].items():
+                add(law, x+tail[j], math.log(p[i])+lw)
+    except WorkLimit:
+        return None
+    norm = float(np.logaddexp.reduce(list(law.values())))
+    logs = {x:v-norm for x,v in law.items()}
+    return logs, used
+
+
+def _periodic_characteristics(kernel, p, steps, residual, end, frequencies, batch_size):
+    """Evaluate ordinary fixed-start characteristic values in bounded frequency batches."""
+    B, n = kernel.block_seconds, kernel.n
+    largest = max(len(k.weight) for k in kernel.kernels.values())
+    # Grouped cash/variance outer products, complex phases and all cached run powers.
+    memory_per_frequency = 80*largest + 16*n*n*(len(set(kernel.runs))+28)
+    batch = min(batch_size, max(1,(256*1024**2)//max(1,memory_per_frequency)))
+    if memory_per_frequency > 1024**3:
+        raise MemoryError("reduce the projected state/mark grid before Fourier inversion")
+    args = {}
+    for k in kernel.kernels.values():
+        args[id(k)] = (k.source*n+k.destination, k.gain+B*k.wealth_drift[k.source],
+                       B*k.cov[k.source,0,0])
+    output = []
+    for lo in range(0,len(frequencies),batch):
+        u = frequencies[lo:lo+batch]
+        def marked(k):
+            pairs, cash, variance = args[id(k)]
+            exponent = 1j * u[:, None] * cash
+            if variance.any():
+                exponent -= .5 * (u[:,None]**2)*variance
+            with np.errstate(under="ignore"):
+                terms = np.exp(exponent) * k.weight
+            matrices = np.empty((len(u),n,n), dtype=complex)
+            for j, values in enumerate(terms):
+                matrices[j].real = np.bincount(pairs,weights=values.real,minlength=n*n).reshape(n,n)
+                matrices[j].imag = np.bincount(pairs,weights=values.imag,minlength=n*n).reshape(n,n)
+            return matrices
+        ident = np.broadcast_to(np.eye(n,dtype=complex),(len(u),n,n))
+        op = kernel._ordered(steps,ident,marked,_checked_product,_checked_power,ident.nbytes)
+        last = np.exp(residual*(1j*u[:,None]*end.wealth_drift-.5*u[:,None]**2*end.cov[:,0,0]))
+        value = np.einsum('i,fij,fj->f',p,op,last,optimize=False)
+        if not np.isfinite(value).all() or np.max(abs(value)) > 1 + 2e-7:
+            raise FloatingPointError("unstable periodic characteristic function")
+        output.extend(value)
+    return np.asarray(output)
+
+
+def _periodic_maximum_atom(kernel,p,steps,residual,end):
+    """Log probability of realizing each run's cash upper endpoint, even on rare paths."""
+    n=kernel.n
+    identity=np.full((n,n),-np.inf)
+    np.fill_diagonal(identity,0.)
+    def marked(k):
+        if np.any(k.wealth_drift):
+            _,cash,_=_exact_block_cash(k,k.block_seconds)
+            maximum=max(cash)
+            at=np.array([v==maximum for v in cash])
+        else:
+            at=k.gain==np.max(k.gain)
+        out=np.full((n,n),-np.inf)
+        np.logaddexp.at(out,(k.source[at],k.destination[at]),np.log(k.weight[at]))
+        return out
+    op=kernel._ordered(steps,identity,marked,_log_matrix_product,None,identity.nbytes)
+    active=np.ones(n,dtype=bool) if not residual else end.wealth_drift==max(end.wealth_drift)
+    start=np.flatnonzero(p)
+    return min(0.,float(np.logaddexp.reduce((np.log(p[start])[:,None]+op[start][:,active]).ravel())))
+
+
+def _periodic_rare_bounds(log_mgf, mean, sd):
+    """Log bounds for the strict negative or inclusive nonnegative finite-horizon tail.
+
+    For oriented Z with positive mean let g(t)=log E exp(-t Z). Any t>=0 gives
+    the upper bound exp(g(t)). Under that tilt the mass in [-L,0) is at least
+    1-exp(g(t-h)-g(t))-exp(g(t+h)-g(t)-hL). Undo the tilt on that interval.
+    """
+    sign = 1 if mean >= 0 else -1
+    def g(t):
+        return log_mgf(-sign*t)
+    scale = max(1./sd,abs(mean)/sd**2)
+    upper, lower = 0., -np.inf
+    def probe(t):
+        nonlocal upper
+        result = g(t)
+        if not math.isfinite(result):
+            raise FloatingPointError("unrepresentable finite log transform")
+        upper = min(upper,result)
+        return result
+    try:
+        right=scale
+        for _ in range(20):
+            if probe(right) >= probe(right/2):
+                break
+            right*=2.
+        left=0.
+        # Locate a useful tilt; every certificate below uses the actual transform
+        # and remains valid even if this numerical minimizer is imprecise.
+        ratio=(math.sqrt(5.)-1)/2
+        x,y=right-ratio*(right-left),left+ratio*(right-left)
+        fx,fy=probe(x),probe(y)
+        for _ in range(23):
+            if fx < fy:
+                right,y,fy=y,x,fx
+                x=right-ratio*(right-left)
+                fx=probe(x)
+            else:
+                left,x,fx=x,y,fy
+                y=left+ratio*(right-left)
+                fy=probe(y)
+        t0=(left+right)/2
+        h0=min(t0/2,max(.25/sd,1e-5*t0))
+        if not h0:
+            return sign,lower,upper
+        curvature=(probe(t0+h0)-2*probe(t0)+probe(t0-h0))/h0**2
+        spread=1/math.sqrt(curvature) if curvature>0 else 1/sd
+        for shift,step in ((1.75,1.5),(2.,2.),(2.5,2.),(4.,3.)):
+            t=t0+shift*spread
+            h=min(t,step*spread)
+            center,low,high=probe(t),probe(t-h),probe(t+h)
+            if low-center < math.log(.75):
+                radius=max(0.,(high-center+math.log(4))/h)
+                mass=.75-math.exp(low-center)
+                lower=max(lower,center-t*radius+math.log(mass))
+    except (ValueError, OverflowError, FloatingPointError):
+        pass
+    return sign, lower, upper
+
+
+def periodic_roi(kernel, horizon, capital, *, initial=0, max_enumeration_ops=50000,
+                 max_fourier_bins=2048, wrap_tolerance=1e-9, frequency_batch=16):
+    """Fixed-calendar finite ROI with bounded periodic Fourier quadrature for large laws."""
+    if not isinstance(kernel,PeriodicKernel):
+        raise TypeError("expected a PeriodicKernel")
+    T, C = float(horizon),float(capital)
+    if not (math.isfinite(C) and C>0 and 0<wrap_tolerance<.01 and
+            type(max_fourier_bins) is int and max_fourier_bins>=256 and
+            type(frequency_batch) is int and frequency_batch>0 and
+            type(max_enumeration_ops) is int and max_enumeration_ops>=0):
+        raise ValueError("invalid periodic ROI capital, tolerance or quadrature budget")
+    p, steps, residual, end = kernel._clock(T,initial)
+    m = kernel.moments(T,p)
+    mean,var,k3,k4 = m['cumulants']
+    sd = math.sqrt(var)
+    out = dict(horizon_seconds=T, capital=C, mean=mean/C, sd=sd/C,
+               skew=k3/sd**3 if sd else None, excess_kurtosis=k4/var**2 if sd else None,
+               cash_cumulants=m['cumulants'], mean_residual_cash=m['numeric_residual'][0],
+               moment_method='centered finite-clock transform coefficients')
+    exact_residual=(Fraction.from_float(T)-steps*Fraction.from_float(kernel.block_seconds)
+                    if residual else Fraction(0))
+    support = _periodic_cash_support(kernel,steps,exact_residual,end)
+    if T==0 or (support is not None and support[0]==support[1]):
+        value = 0. if T==0 else float(support[0])
+        out.update(_normal_outputs(value,0.,C),mean=value/C,sd=0.,skew=None,excess_kurtosis=None,
+                   es05=value/C,cash_cumulants=np.array([value,0.,0.,0.]),distribution_status='exact',
+                   diagnostics={'method':'deterministic periodic cash'})
+        negative = T>0 and support is not None and support[0]<0
+        out.update(loss_probability=float(negative),**_tail_logs(-np.inf,not negative))
+        return out
+    if all(_normal_law(k) for k in kernel.kernels.values()):
+        out.update(_normal_outputs(mean,sd,C),distribution_status='exact',
+                   diagnostics={'method':'state-independent Gaussian calendar increments'},
+                   skew=0. if sd else None,excess_kurtosis=0. if sd else None)
+        return out
+    atomic = _periodic_atom_law(kernel,p,steps,exact_residual,end,max_enumeration_ops)
+    if atomic is not None:
+        mass,work = atomic
+        def logmass(predicate):
+            group = [v for x,v in mass.items() if predicate(x)]
+            return min(0.,float(np.logaddexp.reduce(group))) if group else -np.inf
+        negative = logmass(lambda x:x<0)
+        nonnegative = logmass(lambda x:x>=0)
+        table = _Table([float(x) for x in mass],[math.exp(v) for v in mass.values()])
+        out.update(table.outputs(C), loss_probability=math.exp(negative) if negative<-.7 else -math.expm1(nonnegative),
+                   log_loss_probability=negative, log_nonloss_probability=nonnegative,
+                   distribution_status='exact',diagnostics={'method':'exact calendar cash support',
+                   'atoms':len(mass),'branch_extensions':work})
+        return out
+    if sd==0:
+        raise ArithmeticError("zero numerical variance without an established deterministic cash law")
+    transforms = {0.:0.}
+    def log_mgf(t):
+        if t not in transforms:
+            transforms[t] = kernel.finite(T,t,initial=p,log=True)
+        return transforms[t]
+    bound = (max(abs(float(support[0])-mean),abs(float(support[1])-mean))/sd
+             if support is not None else np.inf)
+    if bound <= 20:
+        radius = max(1.,bound)
+        wrap = {'outside_mass_bound':0.,'outside_abs_cash_bound':0.}
+    else:
+        radius,wrap = _interval(kernel,T,p,mean,sd,wrap_tolerance,log_mgf=log_mgf)
+        if bound<radius:
+            radius = max(1.,bound)
+            wrap = {'outside_mass_bound':0.,'outside_abs_cash_bound':0.}
+    radius *= 1.25
+    n = 1 << (max_fourier_bins.bit_length()-1)
+    u = np.arange(n//2+1)*np.pi/(radius*sd)
+    phi = _periodic_characteristics(kernel,p,steps,residual,end,u,frequency_batch)
+    phi[0] = 1.
+    cache = dict(enumerate(phi*np.exp(-1j*u*mean)))
+    table,diag = _bounded_histogram(None,mean,sd,radius,n,cache)
+    result = table.outputs(C)
+    band = _cash_band(table,diag,wrap['outside_mass_bound'],wrap['outside_abs_cash_bound'],C)
+    out.update(result,distribution_status='numeric')
+    diagnostic = dict(diag,**band,**wrap,method='bounded terminal jitter, finite calendar transform',
+                      start_step=kernel.start_step,completed_steps=steps)
+    out['diagnostics'] = diagnostic
+    lo,hi = band['strict_loss_bounds']
+    if support is not None and (support[0]>=0 or support[1]<0):
+        loss = float(support[1]<0)
+        out.update(loss_probability=loss,loss_status='exact',**_tail_logs(-np.inf,not loss))
+        diagnostic['strict_loss_bounds']=(loss,loss)
+        return out
+    if support is not None and support[1]==0:
+        log_nonloss=_periodic_maximum_atom(kernel,p,steps,residual,end)
+        loss=-math.expm1(log_nonloss)
+        out.update(loss_probability=loss,loss_status='exact',**_tail_logs(log_nonloss,False))
+        diagnostic.pop('strict_loss_bounds',None)
+        diagnostic['loss_tail']={'rare_side':'nonloss','log_rare_side_probability':log_nonloss,
+                                 'log_rare_side_bounds':(log_nonloss,log_nonloss)}
+        diagnostic['loss_method']='periodic upper endpoint zero, exact survival at that atom'
+        return out
+    if 0 < lo and hi < 1 and min(lo,1-hi)>1e-6:
+        loss = float(np.clip(table.below(-diag['jitter_cash_bound'])[0],lo,hi))
+        out.update(loss_probability=loss,loss_status='numeric',
+                   log_loss_probability=math.log(loss),log_nonloss_probability=math.log1p(-loss))
+        return out
+    sign, lower, upper = _periodic_rare_bounds(log_mgf,mean,sd)
+    if sign>0 and lo>0: lower=max(lower,math.log(lo))
+    if sign<0 and hi<1: lower=max(lower,math.log1p(-hi))
+    if sign>0 and hi>0: upper=min(upper,math.log(hi))
+    if sign<0 and lo<1: upper=min(upper,math.log1p(-lo))
+    if lower>upper+2e-7:
+        raise ArithmeticError("finite loss bounds disagree")
+    sides = (math.exp(lower),math.exp(upper)) if sign>0 else (-math.expm1(upper),-math.expm1(lower))
+    # Float endpoints round outwards even when exp(upper) is subnormal or
+    # 1-exp(upper) rounds to one. The log interval carries the actual scale.
+    diagnostic['strict_loss_bounds']=(max(0.,lo,math.nextafter(sides[0],-np.inf)),
+                                       min(1.,hi,math.nextafter(sides[1],np.inf)))
+    diagnostic['loss_tail']={'method':'finite Chernoff upper and tilted-interval lower bound',
+                             'rare_side':'loss' if sign>0 else 'nonloss',
+                             'log_rare_side_bounds':(lower,upper)}
+    out.update(loss_probability=None,loss_status='numeric')
+    return out
 
 
 def roi_horizon(kernel, horizon, capital, *, initial=0, samples=None, atoms=None,
@@ -5199,6 +5692,8 @@ class _MarketDriver:
         self.counts = {}
         self.min_q=self.max_q=self.account.quantity
         self.integral_q2 = 0.
+        self.inventory_seconds = {}
+        self.funding_eligibility = None
         self.maker_lots=self.taker_lots=0
         self.waiting = []
         self.tape_seq = 0
@@ -5728,6 +6223,13 @@ class _MarketDriver:
             self.add_clock(s+"_take",self.law["remove_rate"]*scale)
         heappush(self.calendar,(horizon,"end"))
 
+    def accrue_inventory(self, duration):
+        """Record time at the position held before the next dated event."""
+        if duration > 0:
+            q = self.account.quantity
+            self.inventory_seconds[q] = self.inventory_seconds.get(q, 0.) + duration
+            self.integral_q2 += duration*q**2
+
     def advance_price(self, now):
         dt=now-self.now
         if dt>0:
@@ -5739,7 +6241,7 @@ class _MarketDriver:
             self.spot+=move
             actual_move=self.spot-previous_spot
             self.add_flow("inventory_mark", self.account.quantity*actual_move)
-            self.integral_q2+=dt*self.account.quantity**2
+            self.accrue_inventory(dt)
         self.now=now
 
     def size_mark(self):
@@ -5833,6 +6335,8 @@ class _MarketDriver:
 
     def process(self, keys, mode, policy, horizon, *, publish_mesh=True):
         e=self.env
+        if self.product == "perpetual" and ("mesh" in keys or "funding" in keys):
+            self.funding_eligibility = (self.now, self.account.quantity, self.basis(), self.account.stopped)
         if "funding" in keys and not self.account.stopped:
             cash=self.account.apply_funding(e,self.basis())
             self.add_flow("funding", cash)
@@ -6014,7 +6518,8 @@ class _MarketDriver:
                     spot_increment=self.spot-self.initial_spot,final_cash=self.account.cash,
                     priority_stake=self.account.priority_stake.statement(horizon) if self.account.priority_stake else None,
                     final_inventory=self.account.quantity,min_inventory=self.min_q,max_inventory=self.max_q,
-                    integral_inventory_squared=self.integral_q2,stopped=self.account.stopped,deficit=self.deficit,
+                    integral_inventory_squared=self.integral_q2,inventory_seconds=dict(self.inventory_seconds),
+                    stopped=self.account.stopped,deficit=self.deficit,
                     maker_lots=self.maker_lots,taker_lots=self.taker_lots,counts=dict(self.counts),
                     events=self.events,trace=tuple(self.trace) if self.trace is not None else None)
 
@@ -6066,7 +6571,8 @@ def common_path(env, product, mode, policy, horizon, seed, *, wallet=False, trac
 
 class _EvaluationTap:
     """Post-matching, pre-decision physical snapshots delivered only to the evaluator."""
-    fields=frozenset(("equity","gain","channels","marks","inventory","integral_q2","books","transfers"))
+    fields=frozenset(("equity","gain","channels","marks","inventory","integral_q2","inventory_seconds","funding_eligibility",
+                      "books","transfers"))
 
     def __init__(self,env,evaluator,interval,fields):
         if not callable(evaluator):
@@ -6095,7 +6601,10 @@ class _EvaluationTap:
         if "channels" in self.selected:
             fields["channels"]=MappingProxyType(dict(channels))
         for key,lookup in (("marks",lambda d:d.mark()),("inventory",lambda d:d.account.quantity),
-                           ("integral_q2",lambda d:d.integral_q2),("books",lambda d:d.evaluator_book())):
+                           ("integral_q2",lambda d:d.integral_q2),
+                           ("inventory_seconds",lambda d:MappingProxyType(dict(d.inventory_seconds))),
+                           ("funding_eligibility",lambda d:d.funding_eligibility),
+                           ("books",lambda d:d.evaluator_book())):
             if key in self.selected:
                 fields[key]=MappingProxyType({k:lookup(d) for k,d in books.items()})
         if "transfers" in self.selected:
@@ -6502,7 +7011,7 @@ class _PortfolioDriver:
             def accrue(when,moves):
                 duration=when-cursor
                 for b in self.books.values():
-                    b.integral_q2+=duration*b.account.quantity**2
+                    b.accrue_inventory(duration)
                     b.now=when
                 for a,move in zip(assets,moves):
                     self.move(a,float(move))
@@ -6704,7 +7213,8 @@ class _PortfolioDriver:
                     initial_nav=d.initial_nav,final_nav=d.account.equity(d.mark()),
                     final_inventory=d.account.quantity,mark_increment=d.mark()-self.start_marks[k],
                     spot_increment=d.spot-d.initial_spot,min_inventory=d.min_q,max_inventory=d.max_q,
-                    integral_inventory_squared=d.integral_q2,maker_lots=d.maker_lots,taker_lots=d.taker_lots,
+                    integral_inventory_squared=d.integral_q2,inventory_seconds=dict(d.inventory_seconds),
+                    maker_lots=d.maker_lots,taker_lots=d.taker_lots,
                     counts=dict(d.counts),trace=tuple(d.trace) if d.trace is not None else None,
                     stopped=d.account.stopped,deficit=d.deficit) for k,d in self.books.items()})
 
@@ -6783,6 +7293,82 @@ class _SampledMark:
         self.max_gain = max(self.max_gain, gain)
         self.min_move = min(self.min_move, move)
         self.max_move = max(self.max_move, move)
+
+
+def _edge_clock_lcm(left,right):
+    return Fraction(math.lcm(left.numerator,right.numerator),
+                    math.gcd(left.denominator,right.denominator))
+
+
+def _edge_clock_gcd(left,right):
+    return Fraction(math.gcd(left.numerator,right.numerator),
+                    math.lcm(left.denominator,right.denominator))
+
+
+def _perpetual_edge_schedule(env,minwindow):
+    from functools import reduce
+    # A matched long-run period in deterministic market and strategy clocks.
+    clocks=[env.decision,env.snapshot_interval,env.message_window]
+    if env.batch_interval:clocks.append(env.batch_interval)
+    if env.name=="Common":clocks.extend((env.reward_period,env.tier_period))
+    period=reduce(_edge_clock_lcm,map(lambda x:Fraction(str(x)),clocks))
+    H=Fraction(str(env.funding_period))
+    # Long-run average settlement-date reward = mean over the orbit k*H mod P.
+    # gcd(H,P) visits exactly the same residues once in a different order.
+    alias=_edge_clock_gcd(H,period)
+    if alias%Fraction(str(env.snapshot_interval)):
+        raise ValueError("funding-date representatives must be real pre-action physical snapshots")
+    window=math.ceil(Fraction(str(minwindow))/period)*period
+    return float(period),float(alias),float(window)
+
+
+def perpetual_edge_windows(env,mode,policy,seed,minwindow,options):
+    """Estimate physical gain per second in three complete market-clock windows.
+
+    The alias average is for expected funding of a single additive, cash-blind
+    perpetual account. It is ineligible for wealth-responsive decisions or any
+    statistic other than the mean. The caller must establish this invariance.
+    Paths use genuine pre-settlement exposure at each observed alias date.
+    For a full terminal distribution run the original payments on their dates.
+    """
+    if (options.get("wallet",True) or tuple(options.get("funded_books",()))!=("P1",)
+            or tuple(options.get("observed_books",()))!=("P1",)
+            or options.get("lead_lag") or env.customer_demand is not None
+            or env.trade_sign_response is not None or env.passive_priority is not None):
+        raise ValueError("funding-orbit mean requires a single cash-blind ordinary perpetual account")
+    if minwindow<=0 or not math.isfinite(minwindow):
+        raise ValueError("edge window must be positive and finite")
+    period,alias,T=_perpetual_edge_schedule(env,minwindow)
+    starts=[0.,0.,0.,0.]
+    synthetic=[0.,0.,0.]
+    dates=[0,0,0]
+    last=0.
+    def capture(t,view):
+        nonlocal last
+        if t==0.:return
+        i=min(2,math.ceil(t/T)-1)
+        when,q,basis,stopped=view["funding_eligibility"]["P1"]
+        if when!=t:
+            raise ArithmeticError("funding alias observed after its physical eligibility instant")
+        synthetic[i]+=0. if stopped else env.funding_cash(q,basis)
+        dates[i]+=1
+        if t in (T,2*T,3*T):
+            starts[int(t/T)]=view["gain"]-view["channels"]["funding"]
+        last=t
+    out=portfolio_path(env,mode,policy,3*T,seed,**options,
+                          evaluator=capture,sample_interval=alias,
+                          sample_fields=("gain","channels","funding_eligibility"))
+    if last!=3*T or any(n!=round(T/alias) for n in dates):
+        raise ArithmeticError("partial settlement orbit")
+    # Replacing actual payments by an average per settlement changes only this
+    # expectation estimator. It must never be used in the ROI or exponent engine.
+    rate=np.diff(starts)/T+np.array(synthetic)/np.array(dates)/env.funding_period
+    p1=out["books"]["P1"]
+    if p1["stopped"] or max(abs(p1["min_inventory"]),abs(p1["max_inventory"]))>env.size_benchmark:
+        raise ArithmeticError("edge trial escaped the declared physical position limits")
+    if abs(out["gain"]-math.fsum(out["channels"].values()))>5.e-12*max(1.,out["capital"],abs(out["gain"])):
+        raise ArithmeticError("cash ledger mismatch")
+    return rate.tolist()
 
 
 class SampledPolicyGrid:
@@ -7472,40 +8058,102 @@ def fixed_horizon_tail(kernel):
 
 
 def policy_profile(kernel, decision_seconds, capital, *, initial=0, roi_options=None,
-                   inventory_extrema=None, tail=None, convexity_at=None):
+                   inventory_extrema=None, calendar_inventory=None, tail=None, convexity_at=None):
     """Evaluate a fixed finite kernel. Physical interventions are separate runs.
 
     inventory_extrema can supply actual intra-block exposure limits when a
-    block includes intermediate fills invisible at its boundaries.
+    block includes intermediate fills invisible at its boundaries. A
+    calendar_inventory mapping supplies their time-weighted probability law.
+    The relaxation time still describes the declared phase chain.
     """
     if not isfinite(capital) or capital<=0 or not isfinite(decision_seconds) or decision_seconds<=0:
         raise ValueError("positive capital and decision interval required")
-    if kernel.endpoint_only and tail is None:
+    periodic = isinstance(kernel, PeriodicKernel)
+    sampled = (any(k.endpoint_only for k in kernel.kernels.values()) if periodic else kernel.endpoint_only)
+    if sampled and tail is None:
         raise ValueError("classify the physical payoff tails separately from sampled finite marks")
-    starting_law = _start(kernel, initial)
-    state_ids, kernel = kernel._reachable_kernel(np.flatnonzero(starting_law))
-    initial = starting_law[state_ids]
-    recurrent_ids, recurrent = kernel.long_run_class()
-    c1,c2,c3,c4 = recurrent.cumulants()
-    channels = recurrent.mean_channels()
+    if periodic:
+        if tail is None or convexity_at is None:
+            raise ValueError("supply the physical tail classification and dated convexity fits")
+        stats = kernel.operating_statistics(initial)
+        c1,c2,c3,c4 = stats["cumulants"]
+        channels = stats["channels"]
+        inventory = stats["inventory"]
+        tails = _cash_exponents(c1,c2,stats["absolute_rate"],kernel.n,stats["spectral_rate"])
+        if sampled:
+            tails["status"] += " (periodic projection; phase and tail sampling uncertainty)"
+    else:
+        starting_law = _start(kernel, initial)
+        state_ids, kernel = kernel._reachable_kernel(np.flatnonzero(starting_law))
+        initial = starting_law[state_ids]
+        recurrent_ids, recurrent = kernel.long_run_class()
+        c1,c2,c3,c4 = recurrent.cumulants()
+        channels = recurrent.mean_channels()
+        inventory = recurrent.inventory_stats()
+        inventory["state_ids"] = state_ids[recurrent_ids]
+        inventory["bound"] = np.max(abs(kernel.inventory), axis=0)
+        tails = recurrent.exponents()
+        if len(recurrent_ids) != kernel.n and tails["status"] == "monotone":
+            prefix = ~np.isin(kernel.source, recurrent_ids)
+            cash = kernel.gain[prefix] + kernel.block_seconds * kernel.wealth_drift[kernel.source[prefix]]
+            if np.any(cash < 0) or np.any(kernel.cov[kernel.source[prefix], 0, 0] > 0):
+                # A one-off negative mark followed by zero gains can keep the
+                # terminal book down even though the recurrent gains are nonnegative.
+                tails.update(loss_rate=None, status="initial loss can persist on a zero-gain path; "
+                                                    "strict terminal rate needs a boundary analysis")
+        if kernel.endpoint_only:
+            if tails["loss_rate"] is not None and np.isinf(tails["loss_rate"]):
+                tails["loss_rate"] = None
+            if tails["drawdown_rate"] is not None and np.isinf(tails["drawdown_rate"]):
+                tails["drawdown_rate"] = None
+            tails["status"] += " (sampled grid; unobserved tail events require independent evidence)"
+        if tail is None and kernel is not recurrent:
+            # All block rewards have finite support or Gaussian noise. Include
+            # possible initial exposure in the sufficiently-long-horizon tail class.
+            kind = "Gaussian" if np.any(kernel.cov[:,0,0] > 0) else "bounded"
+            tail = {"lower": kind, "upper": kind, "basis": "reachable block paths including initial prefix"}
+        tail = tail or fixed_horizon_tail(recurrent)
+    if (tail or {}).get("constant_wealth_path") is True:
+        # A physical all-times proof rules out both terminal losses and
+        # intrablock breaches. A constant empirical endpoint alone cannot.
+        if not str(tail.get("basis", "")).strip():
+            raise ValueError("state the physical constant-wealth invariant")
+        steps = kernel.kernels.values() if periodic else (kernel,)
+        if not all(step.zero_cash_increments() for step in steps):
+            raise ValueError("constant-wealth claim conflicts with the priced increments")
+        tails = dict(loss_rate=np.inf, drawdown_rate=np.inf,
+                     status="constant wealth on every physical path")
     if not np.isclose(sum(channels.values()),c1,rtol=1e-9,
                       atol=128*np.finfo(float).eps*sum(abs(x) for x in channels.values())):
         raise ArithmeticError("cash channels do not reconcile to net edge")
     if c2 < 0:
         raise ArithmeticError("negative asymptotic variance; check grid and kernel conditioning")
     positive_variance = c2>0.
-    inventory = recurrent.inventory_stats()
-    inventory["state_ids"] = state_ids[recurrent_ids]
-    inventory["bound"] = np.max(abs(kernel.inventory), axis=0)
     if inventory_extrema is not None:
         allowed = np.asarray(inventory_extrema,dtype=float)
         if np.any(allowed<inventory["bound"]):
             raise ValueError("intraperiod bound is below a reachable endpoint bound")
         inventory["bound"] = allowed
+    if calendar_inventory is not None:
+        positions = np.asarray(list(calendar_inventory), dtype=float)
+        mass = np.asarray(list(calendar_inventory.values()), dtype=float)
+        if (mass.size == 0 or mass.shape != (len(positions),)
+                or positions.shape[1:] != kernel.inventory.shape[1:]
+                or not np.all(np.isfinite(positions)) or not np.all(np.isfinite(mass))
+                or np.any(mass < 0) or abs(math.fsum(mass)-1.) > 1.e-10
+                or np.any(abs(positions) > inventory["bound"])):
+            raise ValueError("calendar inventory must be a probability law within the position bounds")
+        inventory["calendar_marginal"] = {
+            tuple(np.atleast_1d(q)): p for q, p in zip(positions, mass) if p > 0.
+        }
+        inventory["rms"] = np.sqrt(_checked_product(mass, positions**2))
     roi = {}
     for days in (1,30):
         options = (roi_options or {}).get(days,{})
-        roi[days] = projected_roi(kernel,86400*days,capital,initial=initial,options=options)
+        if periodic:
+            roi[days] = periodic_roi(kernel,86400*days,capital,initial=initial,**options)
+        else:
+            roi[days] = projected_roi(kernel,86400*days,capital,initial=initial,options=options)
     if convexity_at is None:
         convexity = convexity_profile(recurrent, decision_seconds, "stationary")
     else:
@@ -7513,31 +8161,11 @@ def policy_profile(kernel, decision_seconds, capital, *, initial=0, roi_options=
         convexity = {name: convexity_at(duration) if 0 < duration < np.inf
                      else {"status": "unavailable", "reason": "no positive finite relaxation horizon"}
                      for name, duration in horizons.items()}
-    tails = recurrent.exponents()
-    if len(recurrent_ids) != kernel.n and tails["status"] == "monotone":
-        prefix = ~np.isin(kernel.source, recurrent_ids)
-        cash = kernel.gain[prefix] + kernel.block_seconds * kernel.wealth_drift[kernel.source[prefix]]
-        if np.any(cash < 0) or np.any(kernel.cov[kernel.source[prefix], 0, 0] > 0):
-            # A one-off negative mark followed by zero gains can keep the
-            # terminal book down even though the recurrent gains are nonnegative.
-            tails.update(loss_rate=None, status="initial loss can persist on a zero-gain path; "
-                                                "strict terminal rate needs a boundary analysis")
-    if kernel.endpoint_only:
-        if tails["loss_rate"] is not None and np.isinf(tails["loss_rate"]):
-            tails["loss_rate"] = None
-        if tails["drawdown_rate"] is not None and np.isinf(tails["drawdown_rate"]):
-            tails["drawdown_rate"] = None
-        tails["status"] += " (sampled grid; unobserved tail events require independent evidence)"
-    if tail is None and kernel is not recurrent:
-        # All block rewards have finite support or Gaussian noise. Include
-        # possible initial exposure in the sufficiently-long-horizon tail class.
-        kind = "Gaussian" if np.any(kernel.cov[:,0,0] > 0) else "bounded"
-        tail = {"lower": kind, "upper": kind, "basis": "reachable block paths including initial prefix"}
     return dict(edge=c1, channels=channels, variance=c2,
                 sharpe=c1/sqrt(c2) if positive_variance else None,
                 skew_time=np.sign(c3)*c3*c3/c2**3 if positive_variance else None,
                 kurtosis_time=c4/c2**2 if positive_variance else None,
-                tails=tails, tail_class=tail or fixed_horizon_tail(recurrent),
+                tails=tails, tail_class=tail,
                 convexity=convexity,
                 inventory=inventory, capital=capital,roi=roi)
 
@@ -7647,6 +8275,8 @@ MODE_NAMES = ("maker","taker","mixed")
 
 
 def number(value):
+    if isinstance(value, np.ndarray) and value.ndim == 0:
+        value = value.item()
     if value is None:
         return "undefined"
     if np.isscalar(value):
@@ -7664,7 +8294,7 @@ def roi_cell(r):
     p = r["loss_probability"]
     diagnostic = r.get("diagnostics", {})
     tail = diagnostic.get("loss_tail", {})
-    loss = number(p)
+    loss = "bounded" if p is None and "log_rare_side_bounds" in tail else number(p)
     if p is not None and r.get("log_loss_probability") is not None:
         if p == 0 and np.isfinite(r["log_loss_probability"]):
             loss = f"exp({number(r['log_loss_probability'])})"
@@ -7727,6 +8357,10 @@ def core_cells(kernel, profile):
     for q, prob in zip(kernel.inventory[inventory["state_ids"]], inventory["stationary"]):
         key = tuple(np.atleast_1d(q).tolist())
         masses[key] = masses.get(key,0.)+prob
+    inventory_clock = ""
+    if "calendar_marginal" in inventory:
+        masses = inventory["calendar_marginal"]
+        inventory_clock = " (calendar time; relaxation on phase clock)"
     marginal = ", ".join(f"{number(q[0] if len(q)==1 else q)}={number(p)}"
                          for q,p in sorted(masses.items()))
     tails = profile["tails"]
@@ -7742,7 +8376,7 @@ def core_cells(kernel, profile):
         "Decision-horizon convexity":convexity_cell(profile["convexity"]["decision"]),
         "Relaxation-horizon convexity":convexity_cell(profile["convexity"]["relaxation"]),
         "Inventory":f"RMS {number(inventory['rms'])}, bound {number(inventory['bound'])}, relaxation "
-                    f"{number(inventory['relaxation_seconds'])} s, law {marginal}",
+                    f"{number(inventory['relaxation_seconds'])} s, law {marginal}{inventory_clock}",
         "Capital":number(profile["capital"]),
         "One-day ROI":roi_cell(profile["roi"][1]),"Thirty-day ROI":roi_cell(profile["roi"][30]),
     }
@@ -7891,6 +8525,150 @@ def catalogue_block(catalogue):
 
 
 # Calculator command line
+
+
+def paired_depth_preset(*, tick=1., lot=1., price=100., maker_ratio=.03, taker_ratio=.05,
+                        message_ratio=.005, half_spread_ratio=1.8, decision=1.):
+    """Illustrative marked-FIFO contract, with money in settlement currency.
+
+    The stored half-spread is the reservation scale. The actual external
+    book is supplied by paired_depth_service. Fractional-tick half-spreads
+    here do not prescribe a fractional physical bid or ask.
+    """
+    return replace(market_preset("Common"),name="Paired depth service",decision=decision,
+                   capital_mark=price,grid=Grid(tick,lot,minimum_size=lot),
+                   half_spread=half_spread_ratio*tick,size_benchmark=2*lot,
+                   maker_fee=maker_ratio*tick,taker_fee=taker_ratio*tick,
+                   new_cost=message_ratio*tick*lot,cancel_cost=0.,initial_margin=.15,
+                   funding_base=0.,funding_slope=0.,funding_cap=0.,sigma=0.,
+                   informed_move=0.,drift_amplitude=0.,news_rate=0.,liquidation_rate=0.,
+                   observation_delay=decision/4,effect_delay=decision/4,snapshot_interval=decision/4)
+
+
+def paired_depth_service(env, mode, policy, large_probability, active_probability, batches=2):
+    """Paid FIFO matched visits or two reflected executable books, from a flat P1 account.
+
+    Ordinary visits share a hidden size of one or three lots and their side
+    reverses. On the active branch the two sided books are dislocated by an
+    unobserved first sign and a shared k of three or four ticks. Pending orders
+    expire between windows. Each cycle owns one funding-free verification
+    period with inactive incentives. A rival may finish with inventory. Such
+    a one-time cohort has a finite payoff and cannot be concatenated from flat.
+    One-window CE uses cash-secured reservations. Two-window mode rates use
+    the same additive operating-credit convention as the Common profile. A
+    wealth-triggered credit stop would enter its state and destroy the iid law.
+    """
+    if (mode not in MODE_NAMES or batches not in (1,2) or not 0<=large_probability<=1
+            or not 0<=active_probability<=1 or (batches==1 and active_probability)):
+        raise ValueError("invalid paired FIFO service law")
+    F=env.capital_mark
+    mid=env.grid.price_index(F,"nearest")
+    if not isfinite(F) or abs(env.grid.price(mid)-F)>1.e-12*env.grid.tick:
+        raise ValueError("verification contract requires a fixed public mark on the grid")
+    maker=env.trading_fee("maker")
+    taker=env.trading_fee("taker")
+    rows=[]
+    def outcome(kind,k,first):
+        reserve=4*batches*env.new_cost
+        account=preset_account(env,"A","perpetual",check_wallet=batches==1,reserves=reserve)
+        capital=account.equity(F)
+        net={"spread":0.,"fees":0.,"messages":0.}
+        fills=[]
+        inv=[]
+        nmsgs=0
+        for b in range(batches):
+            if kind=="ordinary":
+                bid,ask=mid-2,mid+2
+            else:
+                bid,ask=mid-k-4,mid-k
+                if (b==0)!=(first==1):
+                    bid,ask=2*mid-ask,2*mid-bid
+            book=_PathQueueBook(Touch(bid,ask,1,1),3,256)
+            if kind=="ordinary":
+                for s in (-1,1):
+                    book.store(s,mid-s*3,[])
+            touch=book.displayed()
+            state=BookObservation(account.quantity,touch,F,env.decision)
+            fees={}
+            def apply(i,tick,n,role):
+                hold=account.holds[i]
+                side=hold.order.side
+                signed=side*env.grid.units(n)
+                price=env.grid.price(tick)
+                fee=fees[i]
+                net["spread"]+=signed*(F-price)
+                net["fees"]-=abs(signed)*fee.at(price)
+                account.fill(i,tick,n,fee,F,F)
+                fills.append((b,role,signed,tick,account.quantity))
+            intents=tuple(policy(state,env,mode) or ())
+            if len(intents)>min(env.max_messages,env.max_orders):
+                raise ValueError("too many verification orders in one cohort")
+            for i,intent in enumerate(intents,1):
+                if not isinstance(intent,QuoteIntent) or intent.good_through is not None or intent.reduce_only or intent.priority_rate:
+                    raise ValueError("service test expects ordinary cohort-priced limit orders")
+                order=mode_order(mode,intent.side,intent.reservation,intent.size,touch,env.grid,maker,taker)
+                if order is None:
+                    continue
+                nmsgs+=1
+                net["messages"]-=env.new_cost
+                account.add_cash(-env.new_cost)
+                fee=maker if order.kind=="post_only" else taker
+                fees[i]=fee
+                if not account.reserve(i,order,fee,F):
+                    continue
+                if order.kind=="post_only":
+                    if order.side*(order.limit-book.best(-order.side))>=0:
+                        account.release(i)
+                    else:
+                        book.join(order.side,order.limit,i,order.lots)
+                else:
+                    def take(owner,tick,n):
+                        if owner:
+                            raise ArithmeticError("self match")
+                        apply(i,tick,n,"taker")
+                    book.sweep(order.side,order.lots,order.limit,True,take,lambda owner,n:n)
+                    account.release(i)
+            if b==0 and kind=="ordinary":
+                for s in (first,-first):
+                    def passive(i,tick,n):
+                        if i:
+                            apply(i,tick,n,"maker")
+                    remaining=book.sweep(s,k,None,False,passive,lambda owner,n:n)
+                    if remaining:
+                        raise ArithmeticError("unprotected customer failed to fill")
+                    inv.append(account.quantity)
+            inv.append(account.quantity)
+            for i in fees:
+                account.release(i)
+        if not np.isclose(sum(net.values()),account.equity(F)-capital,rtol=0.,atol=128*np.finfo(float).eps*max(1.,capital)):
+            raise ArithmeticError("paired visit ledger does not reconcile")
+        return tuple(net.values()),tuple(fills),tuple(inv),nmsgs,capital
+    for kind,chance,sizes in (("ordinary",1-active_probability,((1,1-large_probability),(3,large_probability))),
+                              ("active",active_probability,((3,.5),(4,.5)))):
+        for k,prob in sizes:
+            if chance*prob==0.:continue
+            for s in (-1,1):
+                cash,fills,q,n,capital=outcome(kind,k,s)
+                rows.append(dict(kind=kind,size=k,first=s,probability=chance*prob/2,
+                                 cash=cash,fills=fills,inventory=q,messages=n,capital=capital))
+    weights=[r["probability"] for r in rows]
+    cash=[r["cash"] for r in rows]
+    duration=batches*env.decision
+    # A finite comparison from q=0 need not have regenerative terminal stock.
+    # Give unflat paths a terminal phase with no later rewards.
+    flat=all(r["inventory"][-1]==0 for r in rows)
+    if flat:
+        kernel=AdditiveKernel(1,[0]*len(rows),[0]*len(rows),weights,cash,
+                              labels=("spread","fees","messages"),block_seconds=duration,inventory=[0.])
+    else:
+        terminal=sorted(set(r["inventory"][-1] for r in rows))
+        destinations=[1+terminal.index(r["inventory"][-1]) for r in rows]
+        absorbing=list(range(1,1+len(terminal)))
+        kernel=AdditiveKernel(1+len(terminal),[0]*len(rows)+absorbing,destinations+absorbing,
+                              weights+[1.]*len(terminal),cash+[(0.,0.,0.)]*len(terminal),
+                              labels=("spread","fees","messages"),block_seconds=duration,
+                              inventory=[0.]+terminal)
+    return dict(kernel=kernel,rows=rows,regenerates_inventory=flat)
 
 
 def verify_class_examples():
