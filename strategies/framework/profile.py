@@ -9,6 +9,7 @@ import time
 from dataclasses import dataclass, field, replace
 from decimal import Decimal, ROUND_CEILING, ROUND_FLOOR
 from fractions import Fraction
+from functools import lru_cache
 from heapq import heapify, heappop, heappush
 from math import comb, erfc, exp, expm1, isfinite, log, pi, sqrt, ulp
 from pathlib import Path
@@ -89,10 +90,19 @@ class Grid:
             return int((relative - Decimal("0.5")).to_integral_value(rounding=ROUND_CEILING))
         return int(relative.to_integral_value(rounding={"floor": ROUND_FLOOR, "ceil": ROUND_CEILING}[rounding]))
 
+    @lru_cache(maxsize=256)
+    def _all_in_grid(self, side, fee):
+        """Intercept and step of the fee-inclusive price as a function of tick index."""
+        slope = 1 + side * Fraction(_decimal(fee.fraction))
+        base = slope * Fraction(_decimal(self.price_origin)) + side * Fraction(_decimal(fee.per_share))
+        return base, slope * Fraction(_decimal(self.tick))
+
     def fee_bound(self, side, reservation, fee):
         side = _side(side)
-        raw = (_decimal(reservation) - side * _decimal(fee.per_share)) / (1 + side * _decimal(fee.fraction))
-        return self.price_index(raw, "floor" if side == 1 else "ceil")
+        base, step = self._all_in_grid(side, fee)
+        value = reservation if isinstance(reservation, Fraction) else Fraction(_decimal(reservation))
+        index = (value - base) / step
+        return math.floor(index) if side == 1 else math.ceil(index)
 
     def admits(self, lots, tick_index):
         if _count(lots) == 0:
@@ -5235,7 +5245,7 @@ class BatchOpportunity:
 class QuoteIntent:
     """Signed side, fee-inclusive reservation and quantity in shares."""
     side: int
-    reservation: Union[float, Decimal]
+    reservation: Union[float, Decimal, Fraction]
     size: float
     good_through: Optional[float] = None
     expiry_clock: str = "time"
