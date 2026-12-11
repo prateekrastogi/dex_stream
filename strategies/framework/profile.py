@@ -165,6 +165,47 @@ class PriorityStake:
 
 
 @dataclass(frozen=True)
+class MidpointCustomer:
+    """One compulsory one-lot trade at each odd slot and a common mark revelation."""
+    slot: float
+    value_increments: tuple   # (currency/share, probability), relative to the pre-event legal mark
+
+    def __post_init__(self):
+        object.__setattr__(self,"value_increments",tuple((x,p) for x,p in self.value_increments))
+        if not isfinite(self.slot) or self.slot<=0 or not self.value_increments:
+            raise ValueError("positive customer slot and a nonempty private value law required")
+        if any(not isfinite(x) or not 0<=p<=1 for x,p in self.value_increments):
+            raise ValueError("invalid terminal value law")
+        if abs(sum(p for x,p in self.value_increments)-1.)>1e-12:
+            raise ValueError("value law must have unit mass")
+
+
+@dataclass(frozen=True)
+class WholeOrderCustomer:
+    """Public low/high service class at each even slot; a possible protected FOK in the next."""
+    slot: float
+    lots: int
+    side: int
+    signed_limit_offset: float
+    low_probability: float
+    high_probability: float
+
+    def __post_init__(self):
+        _side(self.side)
+        if not (_count(self.lots)>0 and isfinite(self.slot) and self.slot>0 and isfinite(self.signed_limit_offset)):
+            raise ValueError("invalid whole-customer order")
+        if not 0<=self.low_probability<=self.high_probability<=1:
+            raise ValueError("invalid public low/high arrival chances")
+
+
+class CustomerWindow(NamedTuple):
+    """Public announcement, issued before the potential customer arrival."""
+    announced: float
+    match_time: float
+    arrival_probability: float
+
+
+@dataclass(frozen=True)
 class Market:
     """Dimensional, immutable inputs. All rates use seconds."""
     name: str
@@ -218,8 +259,11 @@ class Market:
     spot_bid_escrow_fraction: float = 1.
     informed_by_size: tuple = ()
     passive_priority: Optional[PassivePriority] = None
+    customer_demand: object = None
 
     def __post_init__(self):
+        if self.customer_demand is not None and not isinstance(self.customer_demand,(MidpointCustomer,WholeOrderCustomer)):
+            raise ValueError("unsupported scheduled customer law")
         sizes = set()
         total = 0.
         for lots, probability in self.size_law:
@@ -4165,6 +4209,7 @@ class MarketImage(NamedTuple):
     own_displayed: tuple
     priority_stake: Optional[tuple] = None
     account: Optional[PrivateAccountImage] = None
+    customer_window: Optional[CustomerWindow] = None
 
 
 class KnownOrder(NamedTuple):
@@ -4241,14 +4286,12 @@ class _PathQueueBook:
                 tick = price
         return tick
 
-    def displayed_levels(self, side, count):
+    def occupied_levels(self,side):
         tick = self.best(side)
-        levels = []
-        while len(levels)<count:
+        while True:
             row = self.row(side,tick)
-            lots = sum(n for _,n in row)
-            if lots:
-                levels.append((tick,lots))
+            if row:
+                yield tick,row
             # An isolated improving dealer price can be far from the implicit
             # outside ladder. Jump over empty ticks in that gap.
             outside = self.outside_best(side)
@@ -4258,6 +4301,14 @@ class _PathQueueBook:
                            key=lambda p:side*p,default=outside)
             else:
                 tick -= side
+
+    def displayed_levels(self, side, count):
+        levels=[]
+        if count>0:
+            for tick,row in self.occupied_levels(side):
+                levels.append((tick,sum(n for _,n in row)))
+                if len(levels)==count:
+                    break
         return tuple(levels)
 
     def displayed(self):
@@ -4454,6 +4505,12 @@ class _MarketDriver:
     def __init__(self, env, product, seed, wallet, path_cap, level_cap, trace, depth_levels=5):
         self.env = env
         self.product = product
+        self.customer_window=None
+        self.customer_rng=None
+        if product=="perpetual" and env.customer_demand is not None:
+            if env.name=="Common" or env.batch_interval:
+                raise ValueError("scheduled demand requires a separate continuous FIFO experiment")
+            self.customer_rng=np.random.default_rng(np.random.SeedSequence(seed).spawn(6)[5])
         self.depth_levels = _count(depth_levels)
         if not 1<=self.depth_levels<=level_cap:
             raise ValueError("displayed depth must be positive and within level_cap")
@@ -4783,6 +4840,78 @@ class _MarketDriver:
         self.end_order(identifier,"ioc_done")
         self.normalize_book()
 
+    def whole_order_possible(self,side,lots,limit):
+        # Test the exact current contra queue without mutating the account.
+        # Earlier ordinary fills can exhaust the reducing capacity of another
+        # resting reduce-only slice even when all displayed sizes look enough.
+        remaining=lots
+        q=self.account.quantity
+        for tick,row in self.book.occupied_levels(-side):
+            if side*(limit-tick)<0:
+                return False
+            for owner,n in row:
+                if owner:
+                    if self.resting[owner].reduce_only:
+                        n=min(n,self.env.grid.lot_count(max(0.,side*q)))
+                    n=min(n,remaining)
+                    q-=side*self.env.grid.units(n)
+                remaining-=min(n,remaining)
+                if not remaining:
+                    return True
+        return False
+
+    def customer_phase(self):
+        terms=self.env.customer_demand
+        phase=(self.clock_n["customer_phase"]-1)%2
+        if phase==0:
+            if isinstance(terms,WholeOrderCustomer):
+                chance=(terms.high_probability if self.customer_rng.random()<.5 else terms.low_probability)
+                due=float(_decimal(self.now)+_decimal(terms.slot))
+                self.customer_window=CustomerWindow(self.now,due,chance)
+            return
+        if isinstance(terms,MidpointCustomer):
+            # Draw the common terminal innovation even when the dealer is idle.
+            # Reserve an independent fair tie coin on every arrival.
+            u,tie=self.customer_rng.random(2)
+            change=terms.value_increments[-1][0]
+            cdf=0.
+            for delta,probability in terms.value_increments:
+                cdf+=probability
+                if u<cdf:
+                    change=delta
+                    break
+            displayed=self.book.displayed()
+            midpoint=(_decimal(self.env.grid.price(displayed.ask))+_decimal(self.env.grid.price(displayed.bid)))/2
+            value=_decimal(self.mark())+_decimal(change)
+            side=(1 if (value>midpoint or value==midpoint and tie<.5) else -1)
+            before=self.account.quantity
+            outside_mid=self.book.outside().midpoint(self.env.grid)
+            self.book.sweep(side,1,None,False,self.outer_execution(side,outside_mid),self.reducible)
+            self.spot+=change
+            self.flows["inventory_mark"]+=before*change
+            self.flows["fill_mark"]+=(self.account.quantity-before)*change
+            if self.on_spot_move is not None:
+                self.on_spot_move(change)
+            self.normalize_book()
+            self.record("midpoint_customer",side,change)
+        else:
+            chance=self.customer_window.arrival_probability
+            self.customer_window=None
+            if self.customer_rng.random()>=chance:
+                return
+            side,lots=terms.side,terms.lots
+            raw=self.mark()+side*terms.signed_limit_offset
+            limit=self.env.grid.price_index(raw,"floor" if side==1 else "ceil")
+            if not self.whole_order_possible(side,lots,limit):
+                self.record("whole_no_match",side,lots,limit)
+                return
+            outside_mid=self.book.outside().midpoint(self.env.grid)
+            remaining=self.book.sweep(side,lots,limit,False,self.outer_execution(side,outside_mid),self.reducible)
+            if remaining:
+                raise ArithmeticError("atomic depth check disagrees with execution")
+            self.normalize_book()
+            self.record("whole_customer",side,lots,limit)
+
     def external_sweep(self, side, lots, informed):
         mid=self.book.outside().midpoint(self.env.grid)
         prev=self.account.quantity
@@ -4850,6 +4979,8 @@ class _MarketDriver:
 
     def install(self, horizon):
         e=self.env
+        if self.customer_rng is not None:
+            self.fixed_clock("customer_phase",e.customer_demand.slot,0)
         self.fixed_clock("mesh",e.snapshot_interval,0)
         self.fixed_clock("decision",e.decision,0)
         if e.batch_interval:
@@ -4999,6 +5130,8 @@ class _MarketDriver:
         else:
             for kind,_,identifier in incoming:
                 self.execute(kind,identifier)
+        if "customer_phase" in keys:
+            self.customer_phase()
         self.settle_liquidation()
         self.expire_to(self.now,True)
         if publish_mesh and "mesh" in keys:
@@ -5040,7 +5173,7 @@ class _MarketDriver:
                                  self.book.displayed_levels(1,self.depth_levels),
                                  self.book.displayed_levels(-1,self.depth_levels),own,
                                  self.account.priority_stake.statement(self.now) if self.has_account and self.account.priority_stake else None,
-                                 self.private_account_image()))
+                                 self.private_account_image(),self.customer_window))
 
     def immediate(self, block):
         fresh=self.messages.pop(self.now,[])
@@ -5228,6 +5361,8 @@ def _validate_path(env,product,mode,horizon):
 class _ReducedMarketDriver(_MarketDriver):
     def __init__(self,env,product,seed,wallet,path_cap,level_cap,trace,depth_levels=5):
         super().__init__(env,product,seed,wallet,path_cap,level_cap,trace,depth_levels)
+        if self.customer_rng is not None:
+            raise ValueError("scheduled demand requires the explicit FIFO queue")
         if self.priority is not None:
             raise ValueError("paid priority requires the explicit FIFO queue")
         self.common=False
