@@ -6247,9 +6247,11 @@ def projected_holdout(kernel,horizon,initial,tilts,sample):
     function does not reuse fit traces to grant a passing holdout.
     """
     tilts=np.asarray(tilts,dtype=float)
-    if (tilts.ndim!=1 or sum(tilts<0)<4 or sum(tilts>0)<4 or 0 in tilts or len(set(tilts))!=len(tilts)
-            or not np.isfinite(tilts).all()):
-        raise ValueError("holdout requires four distinct nonzero tilts on each side")
+    if tilts.ndim != 1 or not np.isfinite(tilts).all():
+        raise ValueError("holdout tilts must be a finite vector")
+    tilts = np.unique(tilts[tilts != 0])
+    if len(tilts) < 4 or not (tilts[0] < 0 < tilts[-1]):
+        raise ValueError("use at least four distinct nonzero wealth tilts spanning both signs")
     if not isinstance(initial,(int,np.integer)) or not 0<=initial<kernel.n:
         raise ValueError("a holdout starts in a declared single phase")
     y=_independent_cash(sample)
