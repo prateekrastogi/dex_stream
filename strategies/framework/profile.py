@@ -231,6 +231,7 @@ class HedgeDepthRecovery:
 @dataclass(frozen=True)
 class PairedCustomer:
     """Inside four-slot cycles, opposite customers trade early or late."""
+    slots = 4
     slot: float
     lots: int
     alignment: float
@@ -249,6 +250,7 @@ class PairedCustomer:
 @dataclass(frozen=True)
 class SweepRecoveryCustomer:
     """External depth depletion, optional early resolution, ordinary follow-on orders."""
+    slots = 5
     slot: float
     pulse_lots: int
     follow_lots: int
@@ -268,6 +270,29 @@ class SweepRecoveryCustomer:
             raise ValueError("invalid continuation move")
 
 
+@dataclass(frozen=True)
+class ContinuingCustomer:
+    """Two earlier child orders, then one more order and a local quote response."""
+    slots = 6
+    slot: float
+    first_lots: int
+    second_lots: int
+    continuation: float
+    displacement: float
+
+    def __post_init__(self):
+        if not isfinite(self.slot) or self.slot < .001:
+            raise ValueError("slot must be at least one millisecond")
+        if min(_count(self.first_lots), _count(self.second_lots)) < 1:
+            raise ValueError("both early orders need positive lot counts")
+        if not 0 <= self.continuation <= 1 or not isfinite(self.displacement) or self.displacement < 0:
+            raise ValueError("invalid continuation probability or quote displacement")
+
+    def buy_probability(self, signed_lots):
+        total = self.first_lots + self.second_lots
+        return .5 * (1 + self.continuation * signed_lots / total)
+
+
 class ScheduledSweep(NamedTuple):
     """An anonymous completed external sweep on the named service calendar."""
     source: float
@@ -278,7 +303,8 @@ class ScheduledSweep(NamedTuple):
 class _TimedCustomerFlow:
     def __init__(self,terms):
         self.terms=terms
-        self.slots=4 if isinstance(terms,PairedCustomer) else 5
+        self.slots=terms.slots
+        self.signed_lots=0
         self.orientation=0
         self.side=0
         self.late=False
@@ -304,8 +330,27 @@ class _TimedCustomerFlow:
     def step(self,d,index):
         if isinstance(self.terms,PairedCustomer):
             self.pair(d,index%self.slots)
+        elif isinstance(self.terms,ContinuingCustomer):
+            self.continued(d,index%self.slots)
         else:
             self.pulse(d,index%self.slots)
+
+    def continued(self,d,phase):
+        law = self.terms
+        if phase == 0:
+            self.signed_lots = 0
+            self.local_shift = 0.
+            self.restore_target(d)
+        elif phase in (1, 2):
+            side = 1 if d.customer_rng.random() < .5 else -1
+            lots = law.first_lots if phase == 1 else law.second_lots
+            self.sweep(d,side,lots)
+            self.signed_lots += side * lots
+        elif phase == 4:
+            side = 1 if d.customer_rng.random() < law.buy_probability(self.signed_lots) else -1
+            self.sweep(d,side,1)
+            self.local_shift = side * law.displacement
+            self.restore_target(d)
 
     def pair(self,d,phase):
         law=self.terms
@@ -345,6 +390,11 @@ class _TimedCustomerFlow:
         # aggressive dealer cannot manufacture a common move by moving its bid.
         if not good:
             d.sweep_mark_move(d.account.quantity,self.side*self.terms.continuation_move)
+        self.restore_target(d)
+        d.record("sweep_resolution",good)
+
+    @staticmethod
+    def restore_target(d):
         d.refresh_book()
         # A reference revision may use up its incoming size while crossing
         # stale interest. At resolution, outside suppliers submit one further
@@ -358,7 +408,6 @@ class _TimedCustomerFlow:
                 if rest:
                     d.book.join(side,tick,0,rest)
                     d.publish(PublicBookEvent(d.now,"add",side,tick,rest))
-        d.record("sweep_resolution",good)
 
     def pulse(self,d,phase):
         law=self.terms
@@ -379,6 +428,8 @@ class _TimedCustomerFlow:
             self.sweep(d,-self.side,law.exit_lots)
 
     def evaluator_state(self):
+        if isinstance(self.terms,ContinuingCustomer):
+            return (self.signed_lots,self.local_shift)
         return (self.orientation,self.side,self.late,self.local_shift,self.unresolved)
 
 
@@ -459,7 +510,7 @@ class Market:
     hedge_depth_recovery: Optional[HedgeDepthRecovery] = None
 
     def __post_init__(self):
-        if self.customer_demand is not None and not isinstance(self.customer_demand,(MidpointCustomer,WholeOrderCustomer,ResponsiveCustomer,PairedCustomer,SweepRecoveryCustomer)):
+        if self.customer_demand is not None and not isinstance(self.customer_demand,(MidpointCustomer,WholeOrderCustomer,ResponsiveCustomer,PairedCustomer,SweepRecoveryCustomer,ContinuingCustomer)):
             raise ValueError("unsupported scheduled customer law")
         if self.hedge_depth_recovery is not None and not isinstance(self.hedge_depth_recovery,HedgeDepthRecovery):
             raise ValueError("invalid hedge depth recovery contract")
@@ -5026,9 +5077,9 @@ class _MarketDriver:
         if self.trade_sign_response is not None and (env.name=="Common" or env.batch_interval):
             raise ValueError("use a separate continuous FIFO scenario for trade-sign innovations")
         self.timed_flow=None
-        if product=="perpetual" and isinstance(env.customer_demand,(PairedCustomer,SweepRecoveryCustomer)):
+        if product=="perpetual" and isinstance(env.customer_demand,(PairedCustomer,SweepRecoveryCustomer,ContinuingCustomer)):
             if self.trade_sign_response is not None:
-                raise ValueError("timed paired or recovery flow requires its own mark law")
+                raise ValueError("scheduled sweeps require a separate market from trade-sign innovations")
             self.timed_flow=_TimedCustomerFlow(env.customer_demand)
         self.customer_window=None
         self.customer_trial=None
