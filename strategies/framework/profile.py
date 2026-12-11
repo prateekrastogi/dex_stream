@@ -4119,6 +4119,7 @@ class OrderNotice(NamedTuple):
     fill_lots: int
     remaining: int
     fee_cash: float = 0.
+    penalty_cash: float = 0.
 
 
 class PublicTrade(NamedTuple):
@@ -4149,6 +4150,7 @@ class PrivateAccountImage(NamedTuple):
     fee_until: Optional[float]
     message_slots: int
     message_reset: float
+    stopped: bool = False
 
 
 class MarketImage(NamedTuple):
@@ -4574,7 +4576,7 @@ class _MarketDriver:
                         self.known[v.identifier] = self.known[v.identifier]._replace(remaining=v.remaining,status=v.status)
                     else:
                         self.known.pop(v.identifier)
-        if self.image is None or self.account.stopped:
+        if self.image is None:
             return
         return PathObservation(self.now,self.image,self.confirmed_q,tuple(self.known.values()),
                                tuple(notices),tuple(trades),tuple(events))
@@ -4611,6 +4613,8 @@ class _MarketDriver:
         return image.maker_fee
 
     def submit(self, intent, mode):
+        if self.image is not None and self.image.account is not None and self.image.account.stopped:
+            return
         if isinstance(intent,CancelIntent):
             if intent.identifier not in self.known:
                 return
@@ -4643,6 +4647,13 @@ class _MarketDriver:
             raise TypeError("expected QuoteIntent or CancelIntent")
         if not self.window.admit(self.now):
             self.record("throttled",identifier)
+            return
+        if self.account.stopped:
+            # The owner may have sent this before learning of the close. Its
+            # local order remains pending until the venue's rejection arrives.
+            if kind!="cancel":
+                self.known[identifier]=KnownOrder(identifier,self.now,order,order.lots,"pending")
+            self.notice(identifier,"account_closed",order)
             return
         cost = self.env.message_cost("cancel" if kind=="cancel" else "new")
         if self.account.shared_quote is not None and not self.account.shared_quote.can_spend(cost):
@@ -4812,6 +4823,10 @@ class _MarketDriver:
             self.account.cash-=qty*px+abs(qty)*f+penalty
             self.account.quantity+=qty
             self.publish(PublicTrade(self.now,side,tick,n))
+            # Zero is reserved for venue-initiated fills. These change the
+            # confirmed position through the same delayed tape as owner fills.
+            self.publish(OrderNotice(self.now,0,"liquidation_fill",side,tick,n,0,
+                                     abs(qty)*f,penalty))
             self.taker_lots+=n
         self.book.sweep(side,tick_qty,None,False,close,self.reducible)
         self.normalize_book()
@@ -5010,7 +5025,8 @@ class _MarketDriver:
         return PrivateAccountImage(self.now,collateral,c.reward_enabled,c.tier_enabled,c.epoch,
                 c.maker_volume if (c.tier_enabled or c.reward_enabled) else 0.,
                 c.previous_volume if (c.tier_enabled or c.reward_enabled) else 0.,
-                c.fee("maker"),c.fee("taker"),fee_until,self.window.allowance-spent,reset)
+                c.fee("maker"),c.fee("taker"),fee_until,self.window.allowance-spent,reset,
+                self.account.stopped)
 
     def publish_image(self):
         perpetual=self.product=="perpetual"
