@@ -2589,8 +2589,219 @@ def _semigroup(K, T, continuous):
     return result
 
 
+
+class PeriodicKernel:
+    """Finite-horizon composition of block AdditiveKernels on one labelled grid.
+
+    The schedule repeats (phase key, number of equal-duration steps) in order.
+    start_step is the zero-based index of the first step. The caller derives
+    each conditional physical law, including the paid cash at its boundary.
+    """
+
+    def __init__(self, kernels, schedule, *, start_step=0):
+        self.kernels = dict(kernels)
+        if not self.kernels or not all(isinstance(k, AdditiveKernel) for k in self.kernels.values()):
+            raise ValueError("provide at least one labelled block AdditiveKernel")
+        self.first = next(iter(self.kernels.values()))
+        self.n, self.block_seconds, self.labels = self.first.n, self.first.block_seconds, self.first.labels
+        if self.block_seconds is None or any(
+                (k.n, k.block_seconds, k.labels) != (self.n, self.block_seconds, self.labels)
+                for k in self.kernels.values()):
+            raise ValueError("phases need common state indices, channel labels and positive step duration")
+        runs = []
+        for key, length in schedule:
+            if (isinstance(length, (bool, np.bool_)) or not isinstance(length, (int, np.integer))
+                    or length < 1 or key not in self.kernels):
+                raise ValueError("use declared phase keys and positive integer run lengths")
+            if runs and runs[-1][0] == key:
+                runs[-1] = (key, runs[-1][1] + int(length))
+            else:
+                runs.append((key, int(length)))
+        if {key for key, length in runs} != set(self.kernels):
+            raise ValueError("every phase must occur in the schedule")
+        _dense_budget(self.n + 2)
+        self.runs = tuple(runs)
+        self.period = sum(length for key, length in runs)
+        if isinstance(start_step, (bool, np.bool_)) or not isinstance(start_step, (int, np.integer)):
+            raise ValueError("start_step must be an integer clock offset")
+        self.start_step = int(start_step) % self.period
+
+    def _clock(self, horizon, initial):
+        if isinstance(initial, str):
+            raise ValueError("supply a state or a phase-specific initial distribution")
+        p = _start(self.first, initial)
+        T = float(horizon)
+        if not 0 <= T < np.inf:
+            raise ValueError("horizon must be finite and nonnegative")
+        # A partial step belongs to the phase following all completed steps.
+        index = (self.start_step + math.floor(T/self.block_seconds)) % self.period
+        for key, length in self.runs:
+            if index < length:
+                end = self.kernels[key]
+                break
+            index -= length
+        steps, residual = end._block_time(T)
+        return p, steps, residual, end
+
+    def _ordered(self, steps, identity, matrix, product, power, bytes_per_matrix):
+        # The prefix and tail can create at most two split runs apiece.
+        cache_size = len(set(self.runs)) + 4
+        if (cache_size + 16) * bytes_per_matrix > 8 * 1024**3:
+            raise MemoryError("periodic dense workspace exceeds 8 GiB; reduce the phase grid")
+        cache = {}
+
+        def span(lo, hi):
+            cursor, value = 0, None
+            for key, length in self.runs:
+                repeat = min(cursor + length, hi) - max(cursor, lo)
+                if repeat > 0:
+                    pair = (key, repeat)
+                    if pair not in cache:
+                        cache[pair] = power(matrix(self.kernels[key]), repeat)
+                    value = cache[pair] if value is None else product(value, cache[pair])
+                cursor += length
+                if cursor >= hi:
+                    break
+            return value
+
+        first = min(steps, self.period-self.start_step) if self.start_step else 0
+        value = span(self.start_step, self.start_step+first) if first else None
+        cycles, tail = divmod(steps-first, self.period)
+        if cycles:
+            full = power(span(0, self.period), cycles)
+            value = full if value is None else product(value, full)
+        if tail:
+            last = span(0, tail)
+            value = last if value is None else product(value, last)
+        return identity if value is None else value
+
+    def finite(self, horizon, theta=0., price_tilt=0., *, initial=0, terminal=None, log=False):
+        """Finite marked transform with an optional terminal weight by state.
+
+        For a real tilt use nonnegative ordinary terminal weights. Log-space
+        propagation retains rare endpoint mass and excludes unreachable states.
+        Complex transforms use ordinary checked matrices, e.g. for a Fourier
+        inversion. This method supplies no asymptotic or intrastep passage law.
+        """
+        p, steps, residual, end = self._clock(horizon, initial)
+        if not (np.isfinite(theta) and np.isfinite(price_tilt)):
+            raise ValueError("tilts must be finite")
+        real = not (np.iscomplexobj(theta) or np.iscomplexobj(price_tilt))
+        weights = np.ones(self.n) if terminal is None else np.asarray(terminal)
+        if weights.shape != (self.n,) or not np.isfinite(weights).all():
+            raise ValueError("terminal weights must be finite, one per state")
+        if real and (np.iscomplexobj(weights) or np.any(weights < 0)):
+            raise ValueError("a real tilt requires nonnegative real terminal weights")
+        if log and not real:
+            raise ValueError("a complex transform has no unwrapped real logarithm")
+        if theta == 0 and price_tilt == 0 and np.all(weights == 1):
+            return 0. if log else 1.
+        _dense_budget(self.n)
+        end_growth = residual * end._parts(theta, price_tilt)[0] if residual else 0.
+        if real:
+            def marked(k):
+                _, _, marks = k._parts(theta, price_tilt)
+                values = np.log(k.weight) + marks
+                if not np.isfinite(values).all():
+                    raise FloatingPointError("unrepresentable phase log weights")
+                out = np.full((self.n, self.n), -np.inf)
+                np.logaddexp.at(out, (k.source, k.destination), values)
+                return out
+
+            def product(a, b):
+                out = np.full_like(a, -np.inf)
+                with np.errstate(over="raise", invalid="raise", under="ignore"):
+                    for j in range(self.n):
+                        np.logaddexp(out, a[:, j, None] + b[None, j, :], out=out)
+                return out
+
+            def power(a, exponent):
+                value = None
+                while exponent:
+                    if exponent % 2:
+                        value = a if value is None else product(value, a)
+                    exponent //= 2
+                    if exponent:
+                        a = product(a, a)
+                return value
+
+            identity = np.full((self.n, self.n), -np.inf)
+            np.fill_diagonal(identity, 0.)
+            op = self._ordered(steps, identity, marked, product, power, identity.nbytes)
+            with np.errstate(divide="ignore", under="ignore", over="raise", invalid="raise"):
+                left = np.logaddexp.reduce(np.log(p)[:, None] + op, axis=0)
+                result = np.logaddexp.reduce(left + np.log(weights) + end_growth)
+                if log:
+                    return float(result)
+                value = float(np.exp(result))
+                if value == 0. and np.isfinite(result):
+                    raise FloatingPointError("positive transform underflowed; request log=True")
+                return value
+
+        identity = np.eye(self.n, dtype=complex)
+        op = self._ordered(steps, identity, lambda k: k.matrix(theta, price_tilt),
+                           _checked_product, _checked_power, identity.nbytes)
+        with np.errstate(over="raise", under="ignore", invalid="raise"):
+            return _checked_product(_checked_product(p, op), weights * np.exp(end_growth))
+
+    def _means(self, p, steps, residual, end):
+        n = self.n
+        identity = np.eye(n+2)
+        def marked(k):
+            value = identity.copy()
+            value[:n, :n] = k.matrix()
+            local = np.column_stack((k.wealth_drift, k.price_drift)) * k.block_seconds
+            np.add.at(local, k.source, k.weight[:, None] * np.column_stack((k.gain, k.move)))
+            value[:n, n:] = local
+            return value
+        op = self._ordered(steps, identity, marked, _checked_product, _checked_power, identity.nbytes)
+        remaining = residual * np.column_stack((end.wealth_drift, end.price_drift))
+        return _checked_product(p, op[:n, n:] + _checked_product(op[:n, :n], remaining))
+
+    def finite_mean(self, horizon, initial=0):
+        return float(self._means(*self._clock(horizon, initial))[0])
+
+    def moments(self, horizon, initial=0):
+        """Finite centered joint cash/price moments on the declared clock."""
+        horizon = float(horizon)
+        p, steps, residual, end = self._clock(horizon, initial)
+        if horizon == 0:
+            return finite_moments(self.first, 0., initial)
+        means = self._means(p, steps, residual, end)
+        center = means / horizon
+        B = self.block_seconds
+        scale = np.zeros(2)
+        for k in self.kernels.values():
+            gain = np.column_stack((k.gain, k.move))
+            drift = np.column_stack((k.wealth_drift, k.price_drift)) - center
+            # Characteristic one-step size is only a change of numerical units.
+            scale = np.maximum(scale, np.max(abs(gain + B*drift[k.source]), axis=0))
+            scale = np.maximum(scale, np.sqrt(B*np.diagonal(k.cov, axis1=1, axis2=2)).max(axis=0))
+        scale = np.where(scale > 0, scale * np.sqrt(max(1., horizon/B)), 1.)
+
+        def marked(k):
+            drift = np.column_stack((k.wealth_drift, k.price_drift)) - center
+            means_step = (np.column_stack((k.gain, k.move)) + B*drift[k.source]) / scale
+            cov = B * k.cov[k.source] / (scale[:, None] * scale)
+            return {key: k._aggregate(k.weight * value) for key, value in _coeff(means_step, cov).items()}
+
+        _dense_budget(self.n, 4)
+        identity = _identity(self.n)
+        op = self._ordered(steps, identity, marked, lambda a, b: _normalized(_multiply(a, b)),
+                           lambda a, n: a if n == 1 else _semigroup(a, n, False),
+                           len(_KEYS)*self.n**2*8)
+        if residual:
+            a = (np.column_stack((end.wealth_drift, end.price_drift)) - center) / scale
+            terminal = _coeff(residual*a, residual*end.cov/(scale[:, None]*scale))
+            op = {key: sum(op[l] * terminal[r][None, :] for l, r in _SPLITS[key])
+                  for key in _KEYS}
+        return _finish_finite_moments(op, p, means, scale)
+
+
 def finite_moments(kernel, horizon, initial=0):
     """Finite cash/price means; variances and mixed central moments through W X²."""
+    if isinstance(kernel, PeriodicKernel):
+        return kernel.moments(horizon, initial)
     k = kernel
     T = float(horizon)
     if not 0 <= T < np.inf:
@@ -2637,6 +2848,10 @@ def finite_moments(kernel, horizon, initial=0):
             end = _coeff(part * a, part * cov)
             result = {key: sum(result[l] * end[r][None, :] for l, r in _SPLITS[key])
                     for key in _KEYS}
+    return _finish_finite_moments(result, p, means, scale)
+
+
+def _finish_finite_moments(result, p, means, scale):
     raw = {(i, j): float(_checked_product(p, v.sum(axis=1))) * math.factorial(i) * math.factorial(j)
          for (i, j), v in result.items()}
     # Recenter the small numerical residual in the independent initial mean.
@@ -7541,9 +7756,83 @@ def worked_markdown():
     return "\n".join([*lines, "<!-- worked:end -->"])
 
 
+
+def verify_periodic_cash():
+    """Check phase-specific conditional cash on real four-book synthetic paths."""
+    env = market_preset("Common")
+    d = env.decision
+    epoch = round(env.reward_period/d)
+    funding = round(env.funding_period/d)
+    if funding < epoch or funding % epoch or epoch < 8:
+        raise ValueError("this verification fixture needs aligned incentive and funding clocks")
+    cost = env.message_cost("new")
+    flip = sign_transition_probability(env.stress_switch_rate, d)
+    probs = [1-flip, flip, flip, 1-flip]
+    sources, targets = [0, 0, 1, 1], [0, 1, 0, 1]
+    laws = {sign: AdditiveKernel(2, sources, targets, probs,
+                    [-cost if 2*i-1 == sign else 0. for i in sources],
+                    labels=("messages",), block_seconds=d, endpoint_only=True)
+            for sign in (-1, 0, 1)}
+    # First decision with an available public image is at t=d. Each complete
+    # ordinary epoch ends with a negative-sign action; the funding one reverses it.
+    minute = [(1, 3), (-1, 3), (0, epoch-7), (-1, 1)]
+    schedule = minute*(funding//epoch-1) + minute[:-1] + [(1, 1)]
+    begin, finish = (funding-1)*d, (funding+7)*d
+    kernel = PeriodicKernel(laws, schedule, start_step=funding-2)
+    tilts = np.array([-.16, -.08, .08, .16])/cost
+
+    def replicate(seed):
+        window_sign = None
+        window_sends = 0
+        financed = {}
+        def observe(t, sample):
+            financed[t] = (sample["gain"], sample["channels"]["messages"])
+
+        def policy(view, market, mode):
+            nonlocal window_sign, window_sends
+            book = view.books.get("P1")
+            if book is None:
+                return ()
+            n = round(view.time/d)
+            sign = book.image.stress
+            if view.time == begin:
+                window_sign = sign
+            if not math.isclose(book.image.source, view.time-market.observation_delay, abs_tol=1e-12):
+                raise ArithmeticError("fixture has a different observation clock")
+            at = n % epoch
+            positive = n % funding == 0 or 1 <= at <= 3
+            negative = not positive and (at == 0 or 4 <= at <= 6)
+            if (sign == 1 and positive) or (sign == -1 and negative):
+                window_sends += int(view.time >= begin)
+                return (RoutedIntent("P1", QuoteIntent(-1, 2*market.capital_mark,
+                                                        market.grid.lot, reduce_only=True)),)
+            return ()
+
+        run = portfolio_path(env, "maker", policy, finish, seed, books=("A1", "A2", "B1", "P1"),
+                             funded_books=("P1",), observed_books=("P1",), book_law="fifo",
+                             evaluator=observe, sample_interval=begin, sample_fields=("gain", "channels"))
+        delta = np.subtract(financed[finish], financed[begin])
+        np.testing.assert_allclose(delta, -cost*window_sends, rtol=1e-10, atol=1e-12)
+        if run["funded_inventory"]["P1"] != 0 or window_sign not in (-1, 1):
+            raise ArithmeticError("unexpected inventory change or missing fixed-start observation")
+        return window_sign, delta[0], run["events"]
+
+    for seed, paths in ((370000, 48), (370048, 192)):
+        rows = [replicate(s) for s in range(seed, seed+paths)]
+        results = [projected_holdout(kernel, finish-begin, int(s > 0), tilts,
+                                     [gain for sign, gain, _ in rows if s == sign]) for s in (-1, 1)]
+        worst = [max(abs(c.signed_errors) for c in entry["checks"]) for entry in results]
+        print(f"Periodic funding boundary: {paths} independent paths, seed {seed}, "
+              f"{sum(r[2] for r in rows)} events, fixed-sign sample sizes "
+              f"{[entry['paths'] for entry in results]}, max |z| {worst}")
+        if all(entry["passed"] for entry in results):
+            return
+    raise ArithmeticError("fixed-start physical cash comparison missed three SE on the retry")
+
+
 def calculator_main():
     cli = argparse.ArgumentParser(description=__doc__)
-    cli.add_argument("operation",choices=("verify","worked","presets","catalogue"))
+    cli.add_argument("operation",choices=("verify","worked","presets","catalogue","periodic"))
     actions = cli.add_mutually_exclusive_group()
     actions.add_argument("--write", action="store_true", help="replace the catalogue comparison table")
     actions.add_argument("--check", action="store_true", help="check that the catalogue comparison table reproduces")
@@ -7559,6 +7848,9 @@ def calculator_main():
         return
     if args.write or args.check:
         cli.error("--write and --check apply to the catalogue operation")
+    if args.operation == "periodic":
+        verify_periodic_cash()
+        return
     if args.operation == "presets":
         for name in PRESET_ROWS:
             print(name, market_preset(name).regimes())
