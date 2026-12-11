@@ -1,0 +1,6623 @@
+"""Shared CLOB market modules, fixed-policy calculator and simulator.
+
+See environment.md for market laws and metrics.md for definitions and units.
+"""
+import argparse
+import math
+import numpy as np
+import time
+from dataclasses import dataclass, field, replace
+from decimal import Decimal, ROUND_CEILING, ROUND_FLOOR
+from fractions import Fraction
+from heapq import heapify, heappop, heappush
+from math import comb, erfc, exp, expm1, isfinite, log, pi, sqrt, ulp
+from pathlib import Path
+from statistics import NormalDist
+from types import MappingProxyType
+from typing import NamedTuple, Optional
+
+
+# Venue configuration, order matching and settlement
+
+
+def _decimal(value):
+    """Preserve the user's decimal grid, including nonzero origins."""
+    return Decimal(str(value))
+
+
+def _covers(available, required):
+    # Bound rounding error in cash sums by floating-point precision in its own units.
+    return available >= required or required-available <= 8*max(ulp(available), ulp(required))
+
+
+def _side(value):
+    if value not in (1, -1):
+        raise ValueError("side must be +1 (buy) or -1 (sell)")
+    return value
+
+
+def _count(value):
+    if isinstance(value, (bool, np.bool_)) or not isinstance(value, (int, np.integer)) or value < 0:
+        raise ValueError("expected a nonnegative integer lot count")
+    return int(value)
+
+
+@dataclass(frozen=True)
+class Fee:
+    """Per-share cash charge plus a signed fraction of executed notional."""
+    per_share: float = 0.0
+    fraction: float = 0.0
+
+    def __post_init__(self):
+        if not isfinite(self.per_share) or not -1 < self.fraction < 1:
+            raise ValueError("fee must give monotone all-in purchase and sale prices")
+
+    def at(self, price):
+        return self.per_share + self.fraction * price
+
+
+@dataclass(frozen=True)
+class Grid:
+    tick: float
+    lot: float = 1.0
+    price_origin: float = 0.0
+    minimum_size: float = 1.0
+    minimum_notional: float = 0.0
+
+    def __post_init__(self):
+        if self.tick <= 0 or self.lot <= 0 or min(self.minimum_size, self.minimum_notional) < 0:
+            raise ValueError("invalid order grid")
+
+    def price(self, tick_index):
+        return float(_decimal(self.price_origin) + int(tick_index) * _decimal(self.tick))
+
+    def units(self, lots):
+        return float(_decimal(self.lot) * _count(lots))
+
+    def lot_count(self, size):
+        return max(0, int((_decimal(size) / _decimal(self.lot)).to_integral_value(rounding=ROUND_FLOOR)))
+
+    def price_index(self, price, rounding):
+        relative = (_decimal(price) - _decimal(self.price_origin)) / _decimal(self.tick)
+        if rounding == "nearest":
+            # At a half tick choose the lower index, including at negative prices.
+            return int((relative - Decimal("0.5")).to_integral_value(rounding=ROUND_CEILING))
+        return int(relative.to_integral_value(rounding={"floor": ROUND_FLOOR, "ceil": ROUND_CEILING}[rounding]))
+
+    def fee_bound(self, side, reservation, fee):
+        side = _side(side)
+        raw = (_decimal(reservation) - side * _decimal(fee.per_share)) / (1 + side * _decimal(fee.fraction))
+        return self.price_index(raw, "floor" if side == 1 else "ceil")
+
+    def admits(self, lots, tick_index):
+        if _count(lots) == 0:
+            return False
+        size = _decimal(self.lot) * lots
+        price = _decimal(self.price_origin) + _decimal(self.tick) * tick_index
+        return size >= _decimal(self.minimum_size) and (
+            self.minimum_notional == 0 or size * price >= _decimal(self.minimum_notional)
+        )
+
+
+# Columns are decision seconds, u_s, u_g, nu, u_sigma, u_a, u_fM, u_fT,
+# u_c, u_F, d_D/w, lambda_J*Delta, j_J/w, and matching clock.
+PRESET_ROWS = {
+    "Common":          (1, .0002, .25, .35, .40, .12, .08, .24, .05, .01, 2, .01, 2, "continuous"),
+    "Calm small-tick": (.25, .0001, .05, .20, .10, .02, .04, .16, .02, 0, 1.5, 0, 0, "continuous"),
+    "Large-tick":      (1, .0002, 1, .60, .22, .08, .03, .18, .04, 0, 2, 0, 0, "continuous"),
+    "Toxic flow":      (.5, .0003, .25, .75, .65, 1.10, .05, .30, .04, 0, 2.5, .02, 2, "continuous"),
+    "Jump-prone":      (2, .0003, .20, .30, .45, .30, .06, .20, .05, 0, 2, .12, 5, "continuous"),
+    "Slow block":      (5, .0004, .50, .50, 1.20, .35, .10, .35, .30, 0, 3, .04, 3, "sequential batch"),
+    "Rebate venue":    (1, .0002, .50, .80, .30, .18, -.18, .40, .10, 0, 2, .01, 2, "continuous"),
+    "Funding carry":   (4, .0003, .25, .25, .40, .15, .04, .20, .06, .30, 2, .02, 2, "continuous"),
+}
+
+
+@dataclass(frozen=True)
+class Market:
+    """Dimensional, immutable inputs. All rates use seconds."""
+    name: str
+    decision: float
+    capital_mark: float
+    half_spread: float
+    grid: Grid
+    size_benchmark: float
+    hit_intercept: float
+    kappa: float
+    sigma: float
+    informed_probability: float
+    informed_move: float
+    maker_fee: float
+    taker_fee: float
+    new_cost: float
+    cancel_cost: float
+    funding_period: float
+    funding_base: float
+    funding_slope: float
+    funding_cap: float
+    dislocation: float
+    reversion: float
+    signal_rate: float
+    drift_amplitude: float
+    news_rate: float
+    news_move: float
+    matching: str
+    batch_interval: float
+    observation_delay: float
+    effect_delay: float
+    snapshot_interval: float
+    second_effect_delay: float
+    transfer_mean: float
+    reward_period: float
+    liquidation_rate: float
+    stress_switch_rate: float
+    hawkes_decay_rate: float
+    tier_period: float
+    message_window: float
+    max_messages: int = 16
+    max_orders: int = 8
+    initial_margin: float = .2
+    maintenance_margin: float = .1
+    size_law: tuple = ((1, .5), (2, .25), (4, .25))
+    size_at_depth: int = 8
+    depth_imbalance: int = 4
+    correlation: float = .5
+    hawkes_branching: float = .25
+
+    @property
+    def touch_rate(self):
+        return self.hit_intercept * exp(-self.kappa * self.half_spread)
+
+    def reference_laws(self, catalogue_common=False):
+        """Preset module switches and dimensional primitives for shared market builders."""
+        if catalogue_common and self.name != "Common":
+            raise ValueError("catalogue-wide Common uses the Common preset")
+        return dict(
+            use_public_drift=catalogue_common, couple_drift_to_depth=catalogue_common,
+            use_activity=catalogue_common, use_volatility=catalogue_common,
+            use_perpetual_forced_flow=catalogue_common, use_touch_queue=catalogue_common,
+            use_venue1_rewards=catalogue_common, use_venue1_tiers=catalogue_common,
+            dislocation_flip=self.reversion/2, dislocation_ou_vol=self.dislocation*sqrt(2*self.reversion),
+            basis_amplitude=self.half_spread, basis_flip=self.reversion/2,
+            depth_flip=self.signal_rate, volatility_flip=self.signal_rate, activity_flip=self.signal_rate,
+            volatility_scales=(.75,1.25), activity_scales=(.5,1.5),
+            add_rate=2*self.touch_rate, cancel_rate=self.touch_rate, remove_rate=self.touch_rate,
+            force_lots=4, shift_lag=1, lead_lag_slot=self.decision, lead_lag_correlation=.5,
+            hawkes_baseline=(1-self.hawkes_branching)*self.hit_intercept*exp(self.kappa*self.half_spread),
+        )
+
+    def regimes(self):
+        w, h, p, z = self.half_spread, self.decision, self.capital_mark, self.grid.lot
+        nu = self.touch_rate * h
+        gross = 2 * self.touch_rate * z * w
+        return dict(u_s=w/p, u_g=self.grid.tick/(2*w), nu=nu, u_k=self.kappa*w,
+                    u_sigma=self.sigma*sqrt(h)/w, u_a=self.informed_probability*self.informed_move/w,
+                    u_fM=self.maker_fee/w, u_fT=self.taker_fee/w,
+                    u_c=(self.new_cost+self.cancel_cost)/(z*w*(-expm1(-nu))) if nu else None,
+                    u_q=self.size_benchmark*self.sigma*sqrt(h)/(gross*h) if gross else None,
+                    u_F=self.size_benchmark*p*self.funding_base/(self.funding_period*gross) if gross else None,
+                    dislocation_half_spreads=self.dislocation/w,
+                    news_events_per_decision=self.news_rate*h, news_half_spreads=self.news_move/w)
+
+    def trading_fee(self, kind, venue=1, previous_maker_volume=0, tier_enabled=False):
+        if venue not in (1, 2) or kind not in ("maker", "taker"):
+            raise ValueError("unknown fee schedule")
+        charge = self.maker_fee if kind == "maker" else self.taker_fee
+        if kind == "maker" and venue == 1 and tier_enabled and previous_maker_volume >= 16*self.grid.lot:
+            charge -= self.half_spread/8
+        return Fee(charge * venue)
+
+    def message_cost(self, kind, venue=1):
+        if venue not in (1, 2) or kind not in ("new", "cancel"):
+            raise ValueError("unknown message schedule")
+        return venue * (self.new_cost if kind == "new" else self.cancel_cost)
+
+    def effect_at(self, submitted, venue=1):
+        if venue not in (1, 2):
+            raise ValueError("unknown venue")
+        arrival = _decimal(submitted) + _decimal(self.effect_delay if venue == 1 else self.second_effect_delay)
+        if self.batch_interval:
+            block = _decimal(self.batch_interval)
+            arrival = (arrival / block).to_integral_value(rounding=ROUND_CEILING) * block
+        return float(arrival)
+
+    def rate_at(self, side, outside_mid, limit_price, activity_scale=1.0):
+        """Small-dealer passive quote reach, conditional on the outside midpoint."""
+        distance = _side(side) * (outside_mid - limit_price)
+        return activity_scale * self.hit_intercept * exp(-self.kappa * distance)
+
+    def passive_marks(self, side, remaining_lots):
+        """Conditional joint law (filled lots, synchronous reference shock, mass)."""
+        side = _side(side)
+        n = _count(remaining_lots)
+        if not n:
+            return ()
+        outcomes = {}
+        for u, p_size in self.size_law:
+            for shock, prob in ((0., 1-self.informed_probability), (-side*self.informed_move, self.informed_probability)):
+                key = min(u, n), shock
+                outcomes[key] = outcomes.get(key, 0.) + p_size*prob
+        return tuple((z, d, p) for (z, d), p in outcomes.items() if p > 0)
+
+    def funding_rate(self, observed_basis):
+        raw = self.funding_base + self.funding_slope * observed_basis / self.capital_mark
+        return max(-self.funding_cap, min(self.funding_cap, raw))
+
+    def funding_cash(self, held_units, observed_basis):
+        return -held_units * self.capital_mark * self.funding_rate(observed_basis)
+
+    def reward(self, maker_volume, other_score=None):
+        if other_score is None:
+            other_score = 32*self.grid.lot
+        if min(maker_volume, other_score) < 0:
+            raise ValueError("scores must be nonnegative")
+        total = maker_volume + other_score
+        pool = 4*self.grid.lot*self.half_spread
+        return pool*maker_volume/total if total else 0.
+
+    def route_cost(self, delivered):
+        if delivered < 0:
+            raise ValueError("negative delivery")
+        return self.grid.lot*self.half_spread/8 + delivered*self.half_spread/16 if delivered else 0.
+
+    def outside_book(self, mark, dislocation, depth_sign):
+        width_ticks = round(2*self.half_spread/self.grid.tick)
+        if abs(width_ticks*self.grid.tick - 2*self.half_spread) > 1.e-12*self.half_spread:
+            raise ValueError("spread must contain an integer number of ticks")
+        unrounded = _decimal(mark) + _decimal(dislocation) - _decimal(self.half_spread)
+        bid = self.grid.price_index(unrounded, "nearest")
+        tilt = self.depth_imbalance*_side(depth_sign)
+        return Touch(bid, bid+width_ticks, self.size_at_depth+tilt, self.size_at_depth-tilt)
+
+
+def market_preset(name):
+    h, u_s, u_g, nu, u_sigma, u_a, u_m, u_t, u_c, u_f, d, lam, jump, matching = PRESET_ROWS[name]
+    p, z, h_f = 1., 1., 3600.
+    w = p*u_s
+    # Build the decimal lattice before converting its step to a float.
+    tick = float(2*_decimal(w)*_decimal(u_g))
+    cost = u_c*z*w*(-expm1(-nu))/2
+    gross = 2*nu*z*w/h
+    f0 = u_f*h_f*gross/(3*z*p)
+    return Market(name=name, decision=h, capital_mark=p, half_spread=w, grid=Grid(tick, z, minimum_size=z),
+                  size_benchmark=3*z, hit_intercept=nu*exp(1.)/h, kappa=1./w,
+                  sigma=w*u_sigma/sqrt(h), informed_probability=.25, informed_move=4*w*u_a,
+                  maker_fee=w*u_m, taker_fee=w*u_t, new_cost=cost, cancel_cost=cost,
+                  funding_period=h_f, funding_base=f0, funding_slope=1/8, funding_cap=2*abs(f0)+w/p,
+                  dislocation=w*d, reversion=.5/h, signal_rate=.25/h, drift_amplitude=w/(4*h),
+                  news_rate=lam/h, news_move=w*jump, matching=matching,
+                  batch_interval=h if matching=="sequential batch" else 0.,
+                  observation_delay=h/4, effect_delay=h/4, snapshot_interval=h/4, second_effect_delay=h/2,
+                  transfer_mean=8*h, reward_period=60*h, liquidation_rate=1/(16*h),
+                  stress_switch_rate=1/(8*h), hawkes_decay_rate=1/h, tier_period=60*h, message_window=h)
+
+
+@dataclass(frozen=True)
+class Touch:
+    bid: int
+    ask: int
+    bid_lots: int
+    ask_lots: int
+
+    def __post_init__(self):
+        if self.bid >= self.ask or min(_count(self.bid_lots), _count(self.ask_lots)) < 1:
+            raise ValueError("outside touch must have positive depth and spread")
+
+    def midpoint(self, grid):
+        return .5*(grid.price(self.bid)+grid.price(self.ask))
+
+    def weighted_mid(self, grid):
+        return (self.bid_lots*grid.price(self.ask)+self.ask_lots*grid.price(self.bid))/(self.bid_lots+self.ask_lots)
+
+    def ladder(self, taker_side, max_lots, deeper_lots):
+        """External slices in price priority, bounded by requested quantity."""
+        side = _side(taker_side)
+        needed = _count(max_lots)
+        depth = self.ask_lots if side == 1 else self.bid_lots
+        tick = self.ask if side == 1 else self.bid
+        if _count(deeper_lots) == 0:
+            raise ValueError("deeper ladder must supply positive depth")
+        while needed > 0:
+            yield tick, depth, False
+            needed -= depth
+            depth = deeper_lots
+            tick += side
+
+
+@dataclass(frozen=True)
+class Instruction:
+    side: int
+    kind: str
+    limit: int
+    lots: int
+    reduce_only: bool = False
+    good_through: Optional[float] = None
+    expiry_clock: str = "time"
+
+    def __post_init__(self):
+        _side(self.side)
+        if self.kind not in ("post_only", "ioc") or not _count(self.lots):
+            raise ValueError("unsupported or empty order")
+        if not isinstance(self.limit, (int, np.integer)):
+            raise ValueError("limit must be an integer tick index")
+        if self.expiry_clock not in ("time","height"):
+            raise ValueError("unknown expiry clock")
+        if self.good_through is not None and (not isfinite(self.good_through) or self.good_through < 0):
+            raise ValueError("invalid expiry boundary")
+        if self.expiry_clock=="height" and self.good_through is not None and self.good_through!=int(self.good_through):
+            raise ValueError("block-height expiry must be integral")
+
+    def expired(self, time=None, height=None):
+        if self.good_through is None:
+            return False
+        clock = time if self.expiry_clock == "time" else height
+        if clock is None:
+            raise ValueError("an expiry clock is required for this order")
+        return clock > self.good_through
+
+
+def public_touch(outside, live_limits):
+    """Construct the displayed touch including live dealer volume at the best prices.
+
+    live_limits holds (side, tick, remaining lots) after settling any crosses.
+    Exclude in-flight/rejected orders. Keep outside for exogenous reach.
+    """
+    bids = {outside.bid: outside.bid_lots}
+    asks = {outside.ask: outside.ask_lots}
+    for side, tick, lots in live_limits:
+        active = bids if _side(side)==1 else asks
+        if _count(lots):
+            active[tick] = active.get(tick,0)+lots
+    bid, ask = max(bids), min(asks)
+    return Touch(bid, ask, bids[bid], asks[ask])
+
+
+def shifted_touch(outside, exhausted_side, remaining_outside, initial_depth):
+    """One-level depletion shift. Key surviving outside depths by (side,tick).
+
+    Store dealer orders and ranks by their original (side,tick) throughout the
+    shift. Only a newly exposed outside level draws the initial depth.
+    """
+    shift = -_side(exhausted_side)
+    bid, ask = outside.bid+shift, outside.ask+shift
+    return Touch(bid, ask, remaining_outside.get((1,bid),initial_depth),
+                 remaining_outside.get((-1,ask),initial_depth))
+
+
+def mode_order(mode, side, reservation, size, book, grid, maker_fee, taker_fee, reduce_only=False,
+               good_through=None, expiry_clock="time"):
+    """Build one side of the mode branch using the snapshot available to the policy."""
+    if mode not in ("maker", "taker", "mixed"):
+        raise ValueError("unknown mode")
+    side = _side(side)
+    lots = grid.lot_count(size)
+    contra = book.ask if side == 1 else book.bid
+    taker_bound = grid.fee_bound(side, reservation, taker_fee)
+    crossing = side*(taker_bound-contra) >= 0
+    if mode != "maker" and crossing:
+        kind, limit = "ioc", taker_bound
+    elif mode == "taker":
+        return None
+    else:
+        bound = grid.fee_bound(side, reservation, maker_fee)
+        passive = contra-side
+        kind = "post_only"
+        limit = min(bound, passive) if side == 1 else max(bound, passive)
+    if not grid.admits(lots, limit):
+        return None
+    return Instruction(side, kind, limit, lots, reduce_only, good_through, expiry_clock)
+
+
+def match_at_effect(order, contra_slices, *, current_position_lots=0, time=None, height=None):
+    """Return (external fills, resting lots) at the effective book, in price/rank order.
+
+    Supply (tick, lots, own) slices, including any priority-blocking own depth.
+    Crossing post-only rejects. At a self-match an IOC cancels its remainder.
+    A reduce-only instruction is clipped to the current reducible quantity at effect.
+    """
+    if order.expired(time,height):
+        return (), 0
+    remaining = order.lots
+    if order.reduce_only:
+        remaining = min(remaining, max(0, -order.side*current_position_lots))
+    if not remaining:
+        return (), 0
+    fills = []
+    prior_tick = None
+    for tick, lots, own in contra_slices:
+        if not _count(lots):
+            continue
+        if prior_tick is not None and order.side*(tick-prior_tick) < 0:
+            raise ValueError("contra depth is out of price priority")
+        prior_tick = tick
+        if order.side*(order.limit-tick) < 0:
+            break
+        if order.kind == "post_only":
+            return (), 0
+        if own:
+            break
+        take = min(remaining, lots)
+        fills.append((tick, take))
+        remaining -= take
+        if not remaining:
+            break
+    return tuple(fills), remaining if order.kind == "post_only" else 0
+
+
+def allocate_lots(sizes, incoming, allocation="fifo"):
+    """Same price, sizes in arrival order, allocation in the same order."""
+    sizes = tuple(_count(size) for size in sizes)
+    total = sum(sizes)
+    executed = min(_count(incoming), total)
+    if allocation not in ("fifo", "pro_rata"):
+        raise ValueError("unknown allocation")
+    if not executed:
+        return (0,)*len(sizes)
+    if allocation == "fifo":
+        fills = []
+        remaining = executed
+        for size in sizes:
+            fill = min(size, remaining)
+            fills.append(fill)
+            remaining -= fill
+    else:
+        parts = [divmod(executed*size, total) for size in sizes]
+        fills = [whole for whole, _ in parts]
+        # Exact integer remainders, stable arrival order for ties.
+        by_remainder = sorted(range(len(sizes)), key=lambda i: -parts[i][1])
+        for i in by_remainder[:executed-sum(fills)]:
+            fills[i] += 1
+    return tuple(fills)
+
+
+@dataclass(frozen=True)
+class TaggedQueue:
+    ahead: int
+    own: int
+    behind: int
+
+    def __post_init__(self):
+        for value in (self.ahead, self.own, self.behind):
+            _count(value)
+
+    def add_outside(self, lots):
+        return TaggedQueue(self.ahead, self.own, self.behind + _count(lots))
+
+    def consume(self, lots):
+        filled = allocate_lots((self.ahead, self.own, self.behind), lots, "fifo")
+        after = TaggedQueue(self.ahead-filled[0], self.own-filled[1], self.behind-filled[2])
+        return after, filled[1], lots-sum(filled)
+
+    def cancel_distribution(self, lots):
+        """Uniform outside cancellation, without selecting our tagged order."""
+        outside = self.ahead+self.behind
+        draws = min(_count(lots), outside)
+        denominator = comb(outside, draws)
+        result = []
+        for a in range(max(0, draws-self.behind), min(draws, self.ahead)+1):
+            b = draws-a
+            probability = comb(self.ahead,a)*comb(self.behind,b)/denominator
+            result.append((TaggedQueue(self.ahead-a, self.own, self.behind-b), probability))
+        return tuple(result)
+
+
+def call_auction(bids, asks, last_tick, allocation="fifo"):
+    """Uniform-price call. Input lists of (limit tick, lots) are in arrival order.
+
+    Returns price, executed lots, and per-order fills on each side. The eligible
+    clearing set is the tick lattice, including empty ticks between order prices.
+    Use only orders admitted for the auction after its ownership and risk checks.
+    """
+    bids, asks = tuple(bids), tuple(asks)
+    for _, size in bids+asks:
+        _count(size)
+    prices = sorted({price for price, size in bids+asks if size})
+    if not prices:
+        return last_tick, 0, (0,)*len(bids), (0,)*len(asks)
+    # Both cumulative curves are constant between adjacent order limits.
+    lo, hi = prices[0], prices[-1]
+    candidates = {max(lo, min(hi, last_tick))}
+    for p in prices:
+        candidates.update((max(lo, p-1), p, min(hi, p+1)))
+    stats = []
+    for p in candidates:
+        demand = sum(n for limit, n in bids if limit >= p)
+        supply = sum(n for limit, n in asks if limit <= p)
+        stats.append((min(demand,supply), demand-supply, p))
+    volume = max(row[0] for row in stats)
+    if not volume:
+        return last_tick, 0, (0,)*len(bids), (0,)*len(asks)
+    imbalance = min(abs(d) for v, d, _ in stats if v == volume)
+    choices = [(d,p) for v,d,p in stats if v == volume and abs(d)==imbalance]
+    if all(d > 0 for d,_ in choices):
+        price = max(p for _,p in choices)
+    elif all(d < 0 for d,_ in choices):
+        price = min(p for _,p in choices)
+    else:
+        price = min((p for _,p in choices), key=lambda p: (abs(p-last_tick), p))
+
+    def side_fills(orders, side):
+        fill = [0]*len(orders)
+        remaining = volume
+        for level in sorted({l for l,n in orders if n and side*(l-price)>=0}, reverse=side==1):
+            group = [i for i,(l,n) in enumerate(orders) if l==level and n]
+            shares = allocate_lots([orders[i][1] for i in group], remaining, allocation)
+            for i,n in zip(group,shares):
+                fill[i] = n
+            remaining -= sum(shares)
+            if not remaining:
+                break
+        return tuple(fill)
+
+    return price, volume, side_fills(bids, 1), side_fills(asks, -1)
+
+
+def sequential_batch(messages):
+    """Sort (kind, arrival_sequence, payload) by synthetic execution priority."""
+    priority = {"cancel": 0, "post_only": 1, "outside_aggressive": 2, "ioc": 3}
+    return tuple(sorted(messages, key=lambda m: (priority[m[0]],m[1])))
+
+
+def sign_transition_probability(flip_rate, elapsed):
+    """Exact probability that a symmetric CTMC has opposite sign after elapsed."""
+    if min(flip_rate, elapsed) < 0:
+        raise ValueError("negative rate/time")
+    return -.5*expm1(-2*flip_rate*elapsed)
+
+
+def expected_signal_move(sign, drift, flip_rate, elapsed):
+    """Conditional integrated drift, including possible unobserved sign flips."""
+    odds = sign_transition_probability(flip_rate, elapsed)
+    return _side(sign)*drift*(odds/flip_rate if flip_rate else elapsed)
+
+
+def ou_step_law(level, anchor, reversion, volatility, elapsed):
+    """Return conditional Gaussian mean and variance (also at zero reversion)."""
+    if min(reversion, volatility, elapsed) < 0:
+        raise ValueError("negative mean-reversion input, volatility or time")
+    if not reversion:
+        return level, volatility**2*elapsed
+    mean = anchor+(level-anchor)*exp(-reversion*elapsed)
+    return mean, volatility**2 * (-expm1(-2*reversion*elapsed))/(2*reversion)
+
+
+def price_increment(rng, elapsed, drift, loading, news_rate=0., news_moves=None):
+    """Conditional on factors fixed for this segment. One vector per common news shock."""
+    if elapsed < 0 or news_rate < 0:
+        raise ValueError("negative event intensity or time")
+    loading = np.atleast_2d(np.asarray(loading,dtype=float))
+    drift = np.atleast_1d(np.asarray(drift,dtype=float))
+    if loading.shape[0] != len(drift):
+        raise ValueError("drift and Brownian loadings differ in asset count")
+    result = elapsed*drift + sqrt(elapsed)*loading.dot(rng.standard_normal(loading.shape[1]))
+    if news_rate:
+        moves = np.atleast_1d(np.asarray(news_moves,dtype=float))
+        if moves.shape != result.shape or not np.isfinite(moves).all():
+            raise ValueError("supply one signed magnitude per asset for a shared news shock")
+        net = rng.poisson(.5*news_rate*elapsed) - rng.poisson(.5*news_rate*elapsed)
+        result += net*moves
+    return result
+
+
+def lead_lag_step(rng, history, elapsed, sigma_a, sigma_b, rho):
+    """history is the k independent leader innovations from earliest to latest."""
+    if elapsed < 0 or min(sigma_a,sigma_b)<0 or abs(rho)>=1:
+        raise ValueError("invalid lead-lag parameters")
+    xi, zeta = rng.standard_normal(2)
+    lagged = history[0] if len(history) else xi
+    moves = (sigma_a*sqrt(elapsed)*xi, sigma_b*sqrt(elapsed)*(rho*lagged+sqrt(1-rho*rho)*zeta))
+    return moves, tuple(history[1:])+(xi,) if len(history) else ()
+
+
+def hawkes_wait(rng, baseline, excitation, decay, branching):
+    """Sample the next arrival from independent immigrant and residual excitation hazards."""
+    if min(baseline, excitation)<0 or decay<=0 or not 0<=branching<1:
+        raise ValueError("invalid exponential Hawkes law")
+    # Min of an independent immigrant clock and the first child of the decaying past.
+    immigrant = rng.exponential(1/baseline) if baseline else float("inf")
+    hazard = rng.exponential()
+    child = float("inf")
+    if excitation and hazard < excitation/decay:
+        child = -np.log1p(-hazard*decay/excitation)/decay
+    elapsed = min(immigrant,child)
+    if not isfinite(elapsed):
+        return elapsed, 0.
+    return elapsed, excitation*exp(-decay*elapsed)+branching*decay
+
+
+def hawkes_reach(distance, half_spread, kappa):
+    """Thin the common external arrival clock for one passive quote."""
+    if kappa<0 or distance < -half_spread:
+        raise ValueError("reach law requires passive distance >= -half-spread")
+    return exp(-kappa*(distance+half_spread))
+
+
+def fill_attribution(old_position, signed_size, execution_price, midpoint, mark, mark_move, fee_per_share):
+    """Elementary same-event wealth increments; positive entries add to wealth."""
+    return {"spread": signed_size*(midpoint-execution_price),
+            "fair_value_basis": signed_size*(mark-midpoint),
+            "inventory_mark": old_position*mark_move,
+            "fill_mark": signed_size*mark_move,
+            "fees": -abs(signed_size)*fee_per_share}
+
+
+def position_capital(product, lower, upper, mark, initial_fraction=1., reserves=0.):
+    """Capital at the reference price in one independently collateralized account.
+
+    Prefunded, unborrowed spot holds the upper-bound quantity's reference
+    value (in base and/or replacement cash), with no credit for future sales.
+    The perpetual formula reserves gross margin, not execution principal.
+    Sum account requirements across accounts without legal offsets.
+    """
+    if not lower<=upper or mark<=0 or reserves<0 or not 0<=initial_fraction<=1:
+        raise ValueError("invalid capital terms")
+    if product == "spot":
+        if lower<0:
+            raise ValueError("negative spot holdings require a financed borrowing model")
+        return upper*mark+reserves
+    if product == "perpetual":
+        return initial_fraction*max(abs(lower),abs(upper))*mark+reserves
+    raise ValueError("unknown capital account")
+
+
+@dataclass(frozen=True)
+class Hold:
+    order: Instruction
+    remaining: int
+    fee_bound: Fee
+
+
+@dataclass
+class MarketAccount:
+    """One asset/account bucket. Cash is synthetic for a linear perpetual.
+
+    Account equity at a margin mark incorporates variation P&L. Never use
+    the synthetic derivative cash coordinate as a wallet transfer balance.
+    """
+    asset: str
+    product: str
+    grid: Grid
+    lower: float
+    upper: float
+    quantity: float
+    cash: float
+    initial_margin: float = .2
+    maintenance_margin: float = .1
+    max_orders: int = 8
+    check_wallet: bool = True
+    holds: dict = field(default_factory=dict, init=False)
+    incoming: float = field(default=0., init=False)
+    stopped: bool = field(default=False, init=False)
+
+    def __post_init__(self):
+        if self.product not in ("spot","perpetual") or not self.lower<=self.quantity<=self.upper:
+            raise ValueError("invalid instrument or starting position")
+        if self.product=="spot" and self.lower<0:
+            raise ValueError("prefunded spot cannot borrow")
+        if not 0<=self.maintenance_margin<=self.initial_margin<=1 or self.max_orders<0:
+            raise ValueError("invalid margin or live order bounds")
+
+    def equity(self, mark):
+        return self.cash+self.quantity*mark
+
+    def collateral_required(self, margin_mark):
+        """Reserve at admission for the worst permitted side, including in-flight orders."""
+        if self.product=="perpetual" and margin_mark<=0:
+            raise ValueError("margin tests require a positive legal mark")
+        buy_lots = sell_lots = 0
+        buy_cash = sale_cost = 0.
+        # Maximize m*P*|q'| + execution losses over all possible partial fills.
+        # For each of the two signs of the absolute value the objective is affine,
+        # so each pending order either fills entirely or contributes nothing.
+        m_price = self.initial_margin*margin_mark
+        margin_at_sign = [-m_price*self.quantity, m_price*self.quantity]
+        for hold in self.holds.values():
+            order = hold.order
+            size = self.grid.units(hold.remaining)
+            p = self.grid.price(order.limit)
+            fee = hold.fee_bound.at(p)
+            if order.side==1:
+                buy_lots += hold.remaining
+                buy_cash += size*max(0.,p+fee)
+            else:
+                sell_lots += hold.remaining
+                sale_cost += size*max(0.,fee-p)
+            loss = order.side*(p-margin_mark)+fee
+            for index, sign in enumerate((-1,1)):
+                margin_at_sign[index] += size*max(0., loss + sign*m_price*order.side)
+        lot = _decimal(self.grid.lot)
+        longest = float(_decimal(self.quantity) + lot*buy_lots + _decimal(self.incoming))
+        shortest = float(_decimal(self.quantity) - lot*sell_lots)
+        required = buy_cash+sale_cost if self.product=="spot" else max(margin_at_sign)
+        return shortest, longest, required
+
+    def can_reserve(self, order_id, order, fee_bound, margin_mark):
+        if self.stopped or order_id in self.holds or len(self.holds)>=self.max_orders:
+            return False
+        if not self.grid.admits(order.lots, order.limit):
+            return False
+        if order.reduce_only and (self.product!="perpetual" or -order.side*self.quantity<self.grid.units(order.lots)):
+            return False
+        self.holds[order_id] = Hold(order, order.lots, fee_bound)
+        try:
+            short, long, required = self.collateral_required(margin_mark)
+            available = self.cash if self.product=="spot" else self.equity(margin_mark)
+            return (short >= self.lower and long <= self.upper and
+                    (not self.check_wallet or _covers(available,required)))
+        finally:
+            del self.holds[order_id]
+
+    def reserve(self, order_id, order, fee_bound, margin_mark):
+        if not self.can_reserve(order_id, order, fee_bound, margin_mark):
+            return False
+        self.holds[order_id] = Hold(order, order.lots, fee_bound)
+        return True
+
+    def release(self, order_id):
+        """Call only at effective cancellation, expiry, rejection or IOC completion."""
+        return self.holds.pop(order_id, None)
+
+    def fill(self, order_id, price_tick, lots, fee, midpoint, mark, mark_move=0.):
+        hold = self.holds[order_id]
+        side = hold.order.side
+        size = self.grid.units(lots)
+        if not lots or lots>hold.remaining or side*(price_tick-hold.order.limit)>0:
+            raise ValueError("fill exceeds reservation")
+        if hold.order.reduce_only and not _covers(-side*self.quantity,size):
+            raise ValueError("reduce-only cannot reverse or open a position")
+        if hold.order.kind=="post_only" and price_tick!=hold.order.limit:
+            raise ValueError("reference passive fill must use its resting price")
+        price = self.grid.price(price_tick)
+        actual_fee = fee.at(price)
+        if not _covers(hold.fee_bound.at(price),actual_fee):
+            raise ValueError("effective fee exceeds the admission schedule bound")
+        signed = size*side
+        pieces = fill_attribution(self.quantity,signed,price,midpoint,mark,mark_move,actual_fee)
+        self.cash -= signed*price + size*actual_fee
+        self.quantity = float(_decimal(self.quantity)+_decimal(signed))
+        if lots==hold.remaining:
+            del self.holds[order_id]
+        else:
+            self.holds[order_id] = Hold(hold.order,hold.remaining-lots,hold.fee_bound)
+        return pieces
+
+    def apply_funding(self, market, basis):
+        if self.product!="perpetual":
+            raise ValueError("a spot account does not settle perpetual funding")
+        payment = market.funding_cash(self.quantity,basis)
+        self.cash += payment
+        return payment
+
+    def breached(self, margin_mark):
+        return (self.product=="perpetual" and not self.stopped and
+                self.equity(margin_mark)<self.maintenance_margin*abs(self.quantity)*margin_mark)
+
+    def liquidate(self, market, touch, margin_mark, fee):
+        """Venue-authorized cancellation and full on-book close using preset ladder."""
+        if not self.breached(margin_mark):
+            return (), 0.
+        side = -1 if self.quantity>0 else 1
+        lots = self.grid.lot_count(abs(self.quantity))
+        if self.grid.units(lots)!=abs(self.quantity):
+            raise ValueError("synthetic liquidation requires a whole-lot position")
+        fills = []
+        remaining = lots
+        for tick, available, _ in touch.ladder(side,lots,market.size_at_depth):
+            take = min(remaining, available)
+            fills.append((tick,take))
+            remaining -= take
+        cash_delta = sum(-side*self.grid.units(take)*self.grid.price(tick)
+                         -self.grid.units(take)*(fee.at(self.grid.price(tick))+market.half_spread)
+                         for tick,take in fills)
+        self.cash += cash_delta
+        self.holds.clear()
+        self.quantity = 0.
+        self.stopped = True
+        return tuple(fills), max(0.,-self.cash)
+
+
+def capital_by_bucket(obligations):
+    """Maximum feasible requirement per immobile collateral bucket across states.
+
+    Each mapping already includes the netting/margin rules legally applicable
+    within its bucket in that state. An absent bucket requires zero there.
+    """
+    required = {}
+    for state in obligations:
+        for bucket, amount in state.items():
+            if not isfinite(amount) or amount<0:
+                raise ValueError("invalid collateral requirement")
+            required[bucket] = max(required.get(bucket,0.), amount)
+    return required, sum(required.values())
+
+
+@dataclass(frozen=True)
+class Delivery:
+    source: MarketAccount
+    destination: MarketAccount
+    units: float
+    arrives: float
+
+
+@dataclass
+class TransferBook:
+    outstanding: dict = field(default_factory=dict)
+
+    def send(self, identifier, source, destination, units, submitted, delay, *, fee_cash=0., fee_base=0.):
+        """Commit an asset and route fees. Returns False on an unavailable balance."""
+        if identifier in self.outstanding:
+            raise ValueError("duplicate outstanding transfer")
+        if source is destination or source.product!="spot" or destination.product!="spot":
+            raise ValueError("transfer requires two distinct spot balance buckets")
+        if source.asset!=destination.asset or min(fee_cash,fee_base,delay)<0 or units<=0:
+            raise ValueError("invalid transfer or asset conversion")
+        # Spot collateral calculation uses executable prices, independent of the margin mark.
+        source_floor, _, reserved_cash = source.collateral_required(1.)
+        _, dest_max, _ = destination.collateral_required(1.)
+        if (source.stopped or destination.stopped or _decimal(source_floor)-_decimal(units)-_decimal(fee_base) < _decimal(source.lower) or
+                not _covers(source.cash,reserved_cash+fee_cash) or
+                _decimal(dest_max)+_decimal(units) > _decimal(destination.upper)):
+            return False
+        arrival = float(_decimal(submitted)+_decimal(delay))
+        self.outstanding[identifier] = Delivery(source,destination,units,arrival)
+        source.quantity = float(_decimal(source.quantity)-_decimal(units)-_decimal(fee_base))
+        source.cash -= fee_cash
+        destination.incoming = float(_decimal(destination.incoming)+_decimal(units))
+        return True
+
+    def settle(self, now):
+        completed = []
+        for identifier, delivery in list(self.outstanding.items()):
+            if delivery.arrives<=now:
+                dest = delivery.destination
+                dest.incoming = float(_decimal(dest.incoming)-_decimal(delivery.units))
+                dest.quantity = float(_decimal(dest.quantity)+_decimal(delivery.units))
+                completed.append(identifier)
+                del self.outstanding[identifier]
+        return tuple(completed)
+
+    def value(self, asset_marks):
+        """Unsettled principal for the consolidated NAV. Destination incoming is a hold only."""
+        return sum(d.units*asset_marks[d.source.asset] for d in self.outstanding.values())
+
+
+@dataclass
+class IncentiveClock:
+    """Reference completed-period rule for venue 1, with independent enable flags."""
+    market: Market
+    reward_enabled: bool
+    tier_enabled: bool
+    epoch: int = 0
+    maker_volume: float = 0.
+    previous_volume: float = 0.
+
+    def advance(self, now):
+        if self.market.reward_period!=self.market.tier_period:
+            raise ValueError("use independent clocks for unequal reward/tier periods")
+        phase = int((_decimal(now)/_decimal(self.market.reward_period)).to_integral_value(rounding=ROUND_FLOOR))
+        if phase<self.epoch:
+            raise ValueError("epoch clock cannot move backwards")
+        if phase==self.epoch:
+            return 0.
+        credit = self.market.reward(self.maker_volume) if self.reward_enabled else 0.
+        self.previous_volume = self.maker_volume if phase==self.epoch+1 else 0.
+        self.maker_volume = 0.
+        self.epoch = phase
+        return credit
+
+    def record_maker_fill(self, now, units):
+        if units<0:
+            raise ValueError("maker volume uses unsigned executed shares")
+        credit = self.advance(now)
+        self.maker_volume += units
+        return credit
+
+    def fee(self, kind):
+        return self.market.trading_fee(kind, previous_maker_volume=self.previous_volume,
+                                       tier_enabled=self.tier_enabled)
+
+
+@dataclass
+class MessageWindow:
+    """Admission capacity, independent of any money charged for an attempted message."""
+    duration: float
+    allowance: int
+    window: int = -1
+    used: int = 0
+
+    def admit(self, now, weight=1):
+        if self.duration<=0 or _count(self.allowance)<1 or _count(weight)<1:
+            raise ValueError("invalid message allowance, duration or weight")
+        window = int((_decimal(now)/_decimal(self.duration)).to_integral_value(rounding=ROUND_FLOOR))
+        if window<self.window:
+            raise ValueError("message clock cannot move backwards")
+        if window!=self.window:
+            self.window, self.used = window, 0
+        if self.used+weight>self.allowance:
+            return False
+        self.used += weight
+        return True
+
+
+def preset_account(market, asset, product, *, check_wallet=True, reserves=0.):
+    """Construct one requested leg, keeping unused venues out of its capital."""
+    cap = market.size_benchmark
+    if product=="spot":
+        lower, upper, q = 0., 2*cap, cap
+    elif product=="perpetual":
+        lower, upper, q = -cap, cap, 0.
+    else:
+        raise ValueError("unknown instrument")
+    total = position_capital(product, lower, upper, market.capital_mark, market.initial_margin, reserves)
+    return MarketAccount(asset,product,market.grid,lower,upper,q,total-q*market.capital_mark,
+                         market.initial_margin,market.maintenance_margin,market.max_orders,check_wallet)
+
+
+# Finite-state additive kernels
+
+
+def _checked_product(left, right):
+    """Multiply finite real/complex arrays and check the returned values.
+
+    Some BLAS implementations set invalid/division/overflow status flags on
+    bounded dense products whose entries agree with direct scalar contractions.
+    Ignore ONLY status flags on the backend call, then check every output entry.
+    A subnormal result may round to zero; a strictly positive transform must
+    additionally check its final mass, or work on a rescaled/logarithmic kernel.
+    Zero entries themselves are valid for sparse or cancelling transitions.
+    """
+    with np.errstate(divide="ignore", invalid="ignore", over="ignore", under="ignore"):
+        result = np.matmul(left, right)
+    if not np.isfinite(result).all():
+        raise FloatingPointError("matrix product is nonfinite; rescale the operands")
+    return result
+
+
+def _checked_power(matrix, exponent):
+    """Whole nonnegative power with checked products, including batched matrices."""
+    if isinstance(exponent, (bool, np.bool_)) or not isinstance(exponent, (int, np.integer)) or exponent < 0:
+        raise ValueError("matrix power needs a nonnegative integer")
+    base = np.asarray(matrix)
+    if base.ndim < 2 or base.shape[-2] != base.shape[-1]:
+        raise ValueError("expected square matrices")
+    if not np.isfinite(base).all():
+        raise FloatingPointError("nonfinite matrix power input")
+    if exponent == 0:
+        return np.broadcast_to(np.eye(base.shape[-1], dtype=base.dtype), base.shape)
+    power = int(exponent)
+    result = None
+    while power:
+        if power & 1:
+            result = base if result is None else _checked_product(result, base)
+        power >>= 1
+        if power:
+            base = _checked_product(base, base)
+    return result
+
+
+def _matrix_exponential(A):
+    """Dense scaling and squaring, Taylor series on a one-norm <= 1/2 disk.
+
+    Uses no eigenvector decomposition and therefore permits defective matrices.
+    """
+    size = np.linalg.norm(A, 1)
+    if not np.isfinite(size):
+        raise FloatingPointError("non-finite matrix exponential argument")
+    squarings = max(0, math.ceil(math.log2(size) + 1)) if size else 0
+    H = A * 2.0**(-squarings)
+    term = np.eye(len(A), dtype=A.dtype)
+    result = term.copy()
+    for k in range(1, 49):
+        term = (_checked_product(term, H)) / k
+        result += term
+        if np.linalg.norm(term, 1) < 2.0e-17:
+            break
+    for _ in range(squarings):
+        result = _checked_product(result, result)
+    if not np.isfinite(result).all():
+        raise FloatingPointError("unrepresentable matrix exponential; rescale")
+    return result
+
+
+def _dense_budget(n, dim=1):
+    estimate = 16 * 16 * (dim*n)**2
+    if estimate > 8 * 1024**3:
+        raise MemoryError("dense workspace estimate exceeds 8 GiB; reduce grid or simulate")
+
+
+def _values(x, shape, label):
+    a = np.array(x, dtype=float, copy=True)
+    if a.shape != shape or not np.isfinite(a).all():
+        raise ValueError(f"{label} must have shape {shape} and finite entries")
+    return a
+
+
+def _per_channel(x, n, channels, label):
+    if x is None:
+        return np.zeros((n, channels))
+    arr = np.asarray(x)
+    if channels == 1 and arr.shape == (n,):
+        arr = arr[:, None]
+    return _values(arr, (n, channels), label)
+
+
+class AdditiveKernel:
+    def __init__(self, n_states, source, destination, weight, reward, price_move=None,
+                 *, block_seconds=None, labels=("wealth",), drift=None, price_drift=None,
+                 covariance=None, inventory=None, endpoint_only=False, sampled_gain_bounds=None):
+        if not isinstance(n_states, (int, np.integer)) or n_states < 1:
+            raise ValueError("n_states must be a positive integer")
+        self.n = int(n_states)
+        self.endpoint_only = endpoint_only
+        if endpoint_only and block_seconds is None:
+            raise ValueError("an endpoint-only law needs a block clock")
+        self.labels = tuple(labels)
+        if not self.labels or len(set(self.labels)) != len(self.labels):
+            raise ValueError("reward labels must be nonempty and unique")
+        self.block_seconds = None if block_seconds is None else float(block_seconds)
+        if self.block_seconds is not None and not (0 < self.block_seconds < np.inf):
+            raise ValueError("block_seconds must be finite and positive")
+        source = np.asarray(source)
+        dest = np.asarray(destination)
+        if source.ndim != 1 or dest.shape != source.shape:
+            raise ValueError("source and destination must be equally sized vectors")
+        for a in (source, dest):
+            if a.size and (a.dtype.kind not in "iu" or a.min() < 0 or a.max() >= self.n):
+                raise ValueError("invalid state index")
+        w = _values(weight, source.shape, "weight")
+        if (w < 0).any():
+            raise ValueError("weights must be nonnegative")
+        keep = w > 0
+        self.source = source[keep].astype(np.intp)
+        self.destination = dest[keep].astype(np.intp)
+        self.weight = w[keep]
+        self.reward = _per_channel(reward, len(w), len(self.labels), "reward")[keep]
+        self.move = (np.zeros(len(w)) if price_move is None
+                     else _values(price_move, w.shape, "price_move"))[keep]
+        self.gain = self.reward.sum(axis=1)
+        self.sampled_gain_bounds = None
+        if sampled_gain_bounds is not None:
+            bounds = _values(sampled_gain_bounds, (len(w), 2), "sampled_gain_bounds")[keep]
+            if np.any(bounds[:, 0] > self.gain) or np.any(bounds[:, 1] < self.gain):
+                raise ValueError("sampled cash endpoints must bound each representative")
+            self.sampled_gain_bounds = bounds
+        self.drift = _per_channel(drift, self.n, len(self.labels), "drift")
+        self.wealth_drift = self.drift.sum(axis=1)
+        self.price_drift = (np.zeros(self.n) if price_drift is None
+                            else _values(price_drift, (self.n,), "price_drift"))
+        cov = np.zeros((self.n, 2, 2)) if covariance is None else np.asarray(covariance)
+        if cov.shape == (2, 2):
+            cov = np.broadcast_to(cov, (self.n, 2, 2))
+        self.cov = _values(cov, (self.n, 2, 2), "covariance")
+        scale = np.maximum(np.abs(self.cov).max(axis=(1,2)), np.finfo(float).tiny)
+        cov_tol = 128*np.finfo(float).eps*scale
+        if (np.abs(self.cov[:,0,1] - self.cov[:,1,0]) > cov_tol).any():
+            raise ValueError("covariance must be symmetric")
+        self.cov = (self.cov + self.cov.transpose((0,2,1)))/2
+        if ((self.cov[:,0,0] < 0).any() or (self.cov[:,1,1] < 0).any()
+                or (np.linalg.eigvalsh(self.cov)[:,0] < -cov_tol).any()
+                or ((self.cov[:,0,0] == 0) & (self.cov[:,0,1] != 0)).any()
+                or ((self.cov[:,1,1] == 0) & (self.cov[:,0,1] != 0)).any()):
+            raise ValueError("covariance must be positive semidefinite")
+        if inventory is None:
+            self.inventory = None
+        else:
+            q = np.asarray(inventory, dtype=float)
+            if q.ndim not in (1, 2) or len(q) != self.n or not np.isfinite(q).all():
+                raise ValueError("inventory must be an array with one row per phase")
+            self.inventory = q.copy()
+        self.row_weight = np.bincount(self.source, self.weight, minlength=self.n)
+        if self.block_seconds is not None:
+            if not np.allclose(self.row_weight, 1, rtol=0, atol=2e-13):
+                raise ValueError("block probabilities must sum to one in every row")
+            self.weight /= self.row_weight[self.source]
+            self.row_weight.fill(1.)
+        self._out = [[] for _ in range(self.n)]
+        self._incoming = [[] for _ in range(self.n)]
+        for i,j in zip(self.source, self.destination):
+            if i != j:
+                self._out[i].append(j)
+                self._incoming[j].append(i)
+        self.irreducible = (len(self._reach((0,), self._out)) == self.n
+                            and len(self._reach((0,), self._incoming)) == self.n)
+
+    @staticmethod
+    def _reach(starts, adjacency):
+        found = set(starts)
+        pending = list(found)
+        while pending:
+            for j in adjacency[pending.pop()]:
+                if j not in found:
+                    found.add(j)
+                    pending.append(j)
+        return sorted(found)
+
+    def _reachable_kernel(self, starts):
+        """Restrict all physical and marked transitions to the starting support.
+
+        Returns the original state IDs and a kernel in that order. Reachable
+        transient states are retained, including their chance of long survival.
+        """
+        ids = np.arange(self.n)
+        if self.irreducible:
+            return ids, self
+        ids = np.asarray(self._reach(starts, self._out))
+        return ids, self._closed_subkernel(ids)
+
+    def _closed_subkernel(self, ids):
+        """Restriction to an ordered state set which contains its successors."""
+        if len(ids) == self.n:
+            return self
+        selected = np.isin(self.source, ids)
+        projected = AdditiveKernel(
+            len(ids), np.searchsorted(ids, self.source[selected]),
+            np.searchsorted(ids, self.destination[selected]), self.weight[selected],
+            self.reward[selected], self.move[selected], labels=self.labels,
+            block_seconds=self.block_seconds, endpoint_only=self.endpoint_only, drift=self.drift[ids],
+            price_drift=self.price_drift[ids], covariance=self.cov[ids],
+            inventory=None if self.inventory is None else self.inventory[ids],
+            sampled_gain_bounds=(None if self.sampled_gain_bounds is None else self.sampled_gain_bounds[selected]),
+        )
+        return projected
+
+    def long_run_class(self):
+        """Remove only bounded-duration transient prefixes from a block chain.
+
+        Removing zero-indegree vertices exhausts every acyclic transient path.
+        If a transient cycle can survive arbitrarily long, its tilted growth
+        can change downside exponents even if a single recurrent class exists.
+        """
+        ids = np.arange(self.n)
+        if self.irreducible:
+            return ids, self
+        if self.block_seconds is None:
+            self._unique_class()
+        degree = np.bincount(self.destination, minlength=self.n)
+        queue = list(np.flatnonzero(degree == 0))
+        for i in queue:
+            for target in self._out[i]:
+                degree[target] -= 1
+                if degree[target] == 0:
+                    queue.append(target)
+        ids = np.flatnonzero(degree)
+        closed = self._closed_subkernel(ids)
+        if not closed.irreducible:
+            raise ValueError("cyclic transient or multiple closed classes reachable; "
+                             "evaluate their competing tilted rates for this initial law")
+        return ids, closed
+
+    def _unique_class(self):
+        if not self.irreducible:
+            raise ValueError("reducible support; select a closed communicating class "
+                             "for stationary/asymptotic metrics; finite transforms allow any start")
+
+    def _aggregate(self, values):
+        _dense_budget(self.n)
+        matrix = np.zeros((self.n,self.n), dtype=values.dtype)
+        np.add.at(matrix, (self.source,self.destination), values)
+        return matrix
+
+    def _parts(self, theta, phi):
+        z, v = theta, phi
+        if not (np.isfinite(z) and np.isfinite(v)):
+            raise ValueError("tilts must be finite")
+        g = (z*self.wealth_drift + v*self.price_drift
+             + .5*(z*z*self.cov[:,0,0]+2*z*v*self.cov[:,0,1]+v*v*self.cov[:,1,1]))
+        d = self.wealth_drift+z*self.cov[:,0,0]+v*self.cov[:,0,1]
+        mark = z*self.gain+v*self.move
+        if self.block_seconds is not None:
+            mark = mark + self.block_seconds*g[self.source]
+        return g, d, mark
+
+    def _tilted(self, theta, phi, derivative=False):
+        g, d, mark = self._parts(theta,phi)
+        with np.errstate(over="raise",invalid="raise",under="ignore"):
+            if self.block_seconds is None:
+                return self._continuous(g, d, mark, range(self.n), derivative)
+            else:
+                edge = self.weight*np.exp(mark)
+                mat = self._aggregate(edge)
+                if derivative:
+                    first = self._aggregate(edge*(self.gain+self.block_seconds*d[self.source]))
+        return (mat, first) if derivative else mat
+
+    def _continuous(self, g, d, mark, ids, derivative):
+        # Subtract off-state rates only and use expm1 for diagonal self marks.
+        # Large null-event clocks must leave the generator and all tilts intact.
+        ids = np.asarray(ids if not isinstance(ids,range) else list(ids))
+        _dense_budget(len(ids))
+        take = np.isin(self.source,ids)
+        i = np.searchsorted(ids,self.source[take])
+        j = np.searchsorted(ids,self.destination[take])
+        w, x, u = self.weight[take], mark[take], self.gain[take]
+        same = i == j
+        move = ~same
+        H = np.zeros((len(ids),len(ids)), dtype=np.result_type(g,x,float))
+        H[np.diag_indices(len(ids))] = g[ids]
+        with np.errstate(over="raise",invalid="raise",under="ignore"):
+            np.add.at(H,(i[move],j[move]),w[move]*np.exp(x[move]))
+            np.add.at(H,(i[move],i[move]),-w[move])
+            np.add.at(H,(i[same],i[same]),w[same]*np.expm1(x[same]))
+            if derivative:
+                F = np.zeros_like(H)
+                F[np.diag_indices(len(ids))] = d[ids]
+                np.add.at(F,(i,j),w*np.exp(x)*u)
+                return H,F
+        return H
+
+    def matrix(self, theta=0., price_tilt=0.):
+        """K or M under the joint wealth/price tilt, including self marks."""
+        return self._tilted(theta, price_tilt)
+
+    def _scaled_block(self, theta, phi, derivative):
+        _,d,z = self._parts(theta,phi)
+        logs = np.log(self.weight)+z
+        scale = float(np.max(np.real(logs)))
+        with np.errstate(over="raise",invalid="raise",under="ignore"):
+            edges = np.exp(logs-scale)
+            mat = self._aggregate(edges)
+            first = (self._aggregate(edges*(self.gain + self.block_seconds*d[self.source]))
+                     if derivative else None)
+        return mat, first, scale
+
+    def spectral_rate(self, theta):
+        """Real fixed-policy log-MGF rate, per second."""
+        self._unique_class()
+        if not np.isreal(theta):
+            raise ValueError("spectral_rate requires a real tilt")
+        if theta == 0:
+            return 0.
+        if self.block_seconds is None:
+            return float(np.linalg.eigvals(self.matrix(float(theta))).real.max())
+        mat, _, scale = self._scaled_block(float(theta),0.,False)
+        radius = max(abs(np.linalg.eigvals(mat)))
+        if radius == 0:
+            raise FloatingPointError("underflow in tilted spectral radius")
+        return float((scale + np.log(radius))/self.block_seconds)
+
+    def _block_time(self, horizon):
+        ratio = horizon/self.block_seconds
+        nearest = int(round(ratio))
+        if abs(nearest-ratio) <= 8*np.finfo(float).eps*max(1,abs(ratio)):
+            return nearest,0.
+        if self.endpoint_only:
+            raise ValueError("intra-block marks were not observed; supply a whole-block horizon")
+        steps = math.floor(ratio)
+        return steps,horizon-steps*self.block_seconds
+
+    def finite(self, horizon, theta=0., price_tilt=0., *, initial=0,
+               derivative=False, log=False):
+        """Fixed-start transform, optionally paired with its wealth-tilt derivative.
+
+        With log=True returns log(MGF), paired with its log derivative if requested.
+        A fractional block accrues only the final phase's continuous holding law.
+        Complex tilts are supported for transforms; unwrapped complex log is undefined.
+        """
+        T = float(horizon)
+        if not 0 <= T < np.inf:
+            raise ValueError("horizon must be finite and nonnegative")
+        if not isinstance(initial,(int,np.integer)) or not 0 <= initial < self.n:
+            raise ValueError("initial must be a state index")
+        if log and (np.iscomplexobj(theta) or np.iscomplexobj(price_tilt)):
+            raise ValueError("log=True is defined for real tilts only")
+        if T == 0:
+            value = 0. if log else 1.
+            return (value,0.) if derivative else value
+        if theta == 0 and price_tilt == 0:
+            value = 0. if log else 1.
+            return (value, self.finite_mean(T,initial)) if derivative else value
+        ids = list(range(self.n)) if self.irreducible else self._reach((initial,), self._out)
+        loc = ids.index(initial)
+        n = len(ids)
+        _dense_budget(n, 2 if derivative else 1)
+        terminal = np.ones(n)
+        terminal_first = np.zeros(n)
+        if self.block_seconds is None:
+            g, d, marks = self._parts(theta,price_tilt)
+            if derivative:
+                kernel, first = self._continuous(g,d,marks,ids,True)
+            else:
+                kernel = self._continuous(g,d,marks,ids,False)
+            shift = float(np.linalg.eigvals(kernel).real.max())
+            kernel = kernel - shift*np.eye(n)
+            log_factor = shift*T
+        else:
+            steps, residual = self._block_time(T)
+            # Accrue the known in-block holding evolution; a transition only occurs
+            # at a full block boundary. Its first derivative contributes separately.
+            g, d, marks = self._parts(theta,price_tilt)
+            if steps == 0:
+                lgm = T*g[initial]
+                with np.errstate(over="raise",invalid="raise",under="ignore"):
+                    value = lgm if log else np.exp(lgm)
+                scalar = T*d[initial]*(1. if log else value)
+                return (value,scalar) if derivative else value
+            end_log = residual*g[ids]
+            end_scale = max(np.real(end_log))
+            terminal = np.exp(end_log-end_scale)
+            terminal_first = terminal*(residual*d[ids])
+            # Use the reachable subgraph for scaling as well as for matrix powers.
+            mask = np.isin(self.source,ids)
+            logs = np.log(self.weight[mask])+marks[mask]
+            shift = float(np.max(np.real(logs)))
+            with np.errstate(over="raise",invalid="raise",under="ignore"):
+                edges = np.exp(logs-shift)
+            cs=np.searchsorted(ids,self.source[mask])
+            cd=np.searchsorted(ids,self.destination[mask])
+            kernel=np.zeros((n,n),dtype=edges.dtype)
+            np.add.at(kernel,(cs,cd),edges)
+            if derivative:
+                first=np.zeros_like(kernel)
+                np.add.at(first,(cs,cd),edges*(self.gain[mask]+self.block_seconds*d[self.source[mask]]))
+            radius = max(abs(np.linalg.eigvals(kernel)))
+            if radius == 0 and np.iscomplexobj(kernel):
+                # A signed Fourier kernel can be nilpotent at a particular tilt.
+                radius = max(1.,float(np.linalg.norm(kernel,1)))
+            if radius == 0:
+                raise FloatingPointError("underflow in reachable block spectrum")
+            kernel /= radius
+            if derivative:
+                first /= radius
+            log_factor = (shift+np.log(radius))*steps+end_scale
+        if derivative:
+            kernel = np.block([[kernel,first],[np.zeros_like(kernel), kernel]])
+        with np.errstate(over="raise",invalid="raise",under="ignore"):
+            op = (_matrix_exponential(T*kernel) if self.block_seconds is None
+                  else _checked_power(kernel,steps))
+            mass = _checked_product(op[loc,:n], terminal)
+            slope = ((_checked_product(op[loc,n:], terminal) + _checked_product(op[loc,:n], terminal_first))
+                     if derivative else None)
+            if log:
+                if mass <= 0:
+                    raise FloatingPointError("positive transform underflowed")
+                value = np.log(mass) + log_factor
+                return (value,slope/mass) if derivative else value
+            if np.iscomplexobj(mass):
+                if mass != 0:
+                    value = np.exp(log_factor+np.log(abs(mass)))*mass/abs(mass)
+                else:
+                    value = 0j
+                if derivative:
+                    deriv = (np.exp(log_factor+np.log(abs(slope)))*slope/abs(slope)
+                             if slope != 0 else 0j)
+            else:
+                if mass <= 0:
+                    raise FloatingPointError("positive transform underflowed")
+                value = np.exp(log_factor+np.log(mass))
+                if derivative:
+                    deriv = (np.sign(slope)*np.exp(log_factor+np.log(abs(slope)))
+                             if slope != 0 else 0.)
+        return (value,deriv) if derivative else value
+
+    def _reward_rates(self):
+        cash = np.zeros_like(self.drift)
+        np.add.at(cash, self.source, self.weight[:,None]*self.reward)
+        return self.drift + cash/(self.block_seconds or 1.)
+
+    def finite_mean(self, horizon, initial=0):
+        """First derivative at zero, in money, including the boundary/start effect."""
+        T = float(horizon)
+        if not 0 <= T < np.inf:
+            raise ValueError("horizon must be finite and nonnegative")
+        if not isinstance(initial,(int,np.integer)) or not 0 <= initial < self.n:
+            raise ValueError("invalid initial state")
+        if T == 0:
+            return 0.
+        n = self.n
+        _dense_budget(n+1)
+        H = np.zeros((n+1,n+1))
+        H[:n,:n] = self.matrix()
+        H[:n,-1] = self._reward_rates().sum(axis=1)*(self.block_seconds or 1.)
+        if self.block_seconds is None:
+            result = _matrix_exponential(T*H)
+        else:
+            H[-1,-1] = 1
+            blocks,residual = self._block_time(T)
+            result = _checked_power(H,blocks)
+            return float(result[initial,-1] + residual*(_checked_product(result[initial,:n], self.wealth_drift)))
+        return float(result[initial,-1])
+
+    def stationary(self):
+        self._unique_class()
+        Q = self.matrix().copy()
+        if self.block_seconds is not None:
+            Q -= np.eye(self.n)
+        A = Q.T.copy()
+        A[-1,:] = 1.
+        rhs = np.zeros(self.n)
+        rhs[-1] = 1.
+        pi = np.linalg.solve(A,rhs)
+        if (pi <= 0).any() or np.linalg.norm(_checked_product(pi, Q),ord=1) > 1e-10*max(1.,np.linalg.norm(Q,ord=1)):
+            raise FloatingPointError("stationary solve ill-conditioned on this grid")
+        return pi/pi.sum()
+
+    def mean_channels(self):
+        return dict(zip(self.labels, _checked_product(self.stationary(), self._reward_rates())))
+
+    def relaxation(self):
+        """Exponential e-fold time of the full phase chain in seconds."""
+        self._unique_class()
+        if self.n == 1:
+            return 0.
+        eig = np.linalg.eigvals(self.matrix())
+        if self.block_seconds is None:
+            keep = np.delete(eig, np.argmin(abs(eig)))
+            gap = -float(max(keep.real))
+            if gap <= 0:
+                raise FloatingPointError("unresolved nonstationary spectral gap")
+            return 1./gap
+        keep = np.delete(eig,np.argmin(abs(1.-eig)))
+        radius = float(max(abs(keep)))
+        if radius >= 1-32*self.n*np.finfo(float).eps:
+            return np.inf
+        return -self.block_seconds/np.log(radius) if radius > 0 else 0.
+
+    def inventory_stats(self):
+        if self.inventory is None:
+            raise ValueError("inventory coordinates were not supplied")
+        pi = self.stationary()
+        return {"rms":np.sqrt(_checked_product(pi, self.inventory**2)),
+                "bound":np.max(abs(self.inventory),axis=0),
+                "relaxation_seconds":self.relaxation(), "stationary":pi}
+
+    def _jets(self, order):
+        matrices = [self.matrix()]
+        if self.block_seconds is None:
+            coeff = np.ones_like(self.weight)
+            for k in range(1,order+1):
+                coeff *= self.gain/k
+                mat = self._aggregate(self.weight*coeff)
+                if k == 1:
+                    mat[np.diag_indices(self.n)] += self.wealth_drift
+                if k == 2:
+                    mat[np.diag_indices(self.n)] += self.cov[:,0,0]/2
+                matrices.append(mat)
+        else:
+            mean = self.gain+self.block_seconds*self.wealth_drift[self.source]
+            var = self.block_seconds*self.cov[self.source,0,0]
+            prev, current = np.zeros_like(mean), np.ones_like(mean)
+            for k in range(1,order+1):
+                prev, current = current, (mean*current+var*prev)/k
+                matrices.append(self._aggregate(self.weight*current))
+        return matrices
+
+    def cumulants(self, order=4):
+        """First one to four clock-time cumulant rates by eigenpair perturbation."""
+        if order not in (1,2,3,4):
+            raise ValueError("order must be between 1 and 4")
+        pi = self.stationary()
+        K = self._jets(order)
+        discrete = self.block_seconds is not None
+        system = K[0] - (np.eye(self.n) if discrete else 0.)
+        constrained = system.copy()
+        constrained[-1,:] = pi
+        h = [np.ones(self.n)]
+        root = [float(discrete)]
+        for k in range(1,order+1):
+            b = sum(_checked_product(K[j], h[k-j]) for j in range(1,k+1))
+            b -= sum((root[j]*h[k-j] for j in range(1,k)), start=np.zeros(self.n))
+            rk = float(_checked_product(pi, b))
+            root.append(rk)
+            if k < order:
+                rhs = rk-b
+                rhs[-1] = 0
+                h.append(np.linalg.solve(constrained,rhs))
+        if discrete:
+            log_coeff=[0.]
+            for k in range(1,order+1):
+                log_coeff.append(root[k]-sum(j*log_coeff[j]*root[k-j]
+                                             for j in range(1,k))/k)
+            values = np.asarray(log_coeff[1:])/self.block_seconds
+        else:
+            values = np.asarray(root[1:])
+        values *= [math.factorial(k) for k in range(1,order+1)]
+        if not np.isfinite(values).all():
+            raise FloatingPointError("cumulants cannot be represented")
+        return values
+
+    def _downside(self):
+        """Classify repeated arbitrarily deep downside or a provable path lower bound."""
+        if (self.cov[:,0,0] > 0).any():
+            return "unbounded"
+        cost = self.gain.copy()
+        if self.block_seconds is None:
+            if (self.wealth_drift < 0).any():
+                return "unbounded"
+        else:
+            cost += self.block_seconds*self.wealth_drift[self.source]
+        if np.all(cost >= 0):
+            return "monotone"
+        # A negative closed walk can be repeated; without one, potentials give
+        # a finite lower bound to the sum over every finite path.
+        d = np.zeros(self.n)
+        has_cycle = False
+        for _ in range(self.n):
+            nxt = d.copy()
+            np.minimum.at(nxt,self.destination,d[self.source]+cost)
+            change = max(d-nxt)
+            if change == 0:
+                break
+            d = nxt
+        else:
+            tol = 32*self.n*np.finfo(float).eps*max(np.max(abs(cost)),np.max(abs(d)))
+            if change > tol:
+                has_cycle = True
+            else:
+                return "uncertain"
+        if has_cycle:
+            return "unbounded"
+        if self.block_seconds is None:
+            return "eventually_positive" if min(self.wealth_drift)>0 else "bounded"
+        slack = cost + d[self.source]-d[self.destination]
+        tol = 32*self.n*np.finfo(float).eps*max(np.max(abs(cost)),np.max(abs(d)))
+        zero = slack <= tol
+        incoming = np.bincount(self.destination[zero], minlength=self.n)
+        nxt = [[] for _ in range(self.n)]
+        for i,j in zip(self.source[zero], self.destination[zero]):
+            nxt[i].append(j)
+        queue = list(np.flatnonzero(incoming==0))
+        removed = 0
+        while queue:
+            i = queue.pop()
+            removed += 1
+            for j in nxt[i]:
+                incoming[j] -= 1
+                if not incoming[j]:
+                    queue.append(j)
+        return "eventually_positive" if removed == self.n else "bounded"
+
+    def exponents(self):
+        """Strict terminal loss and initial-capital breach, with assessed conditions.
+
+        Infinity for the breach rate denotes bounded attainable depth, not a
+        finite Cramér root. None means the assumptions or numerics are unresolved.
+        """
+        self._unique_class()
+        situation = self._downside()
+        def result(loss, root, status):
+            return {"loss_rate":loss,"drawdown_rate":root,"status":status}
+        if situation in ("monotone","eventually_positive"):
+            return result(np.inf,np.inf,situation)
+        if situation == "bounded":
+            return result(None,np.inf,"bounded loss depth; strict terminal boundary needs initial-state analysis")
+        if situation == "uncertain":
+            return result(None,None,"near-zero cycle cost is numerically unresolved")
+        mu, var = self.cumulants(2)
+        with np.errstate(over="raise",invalid="raise"):
+            absolute_flow = np.bincount(self.source, self.weight*abs(self.gain),
+                                        minlength=self.n)/(self.block_seconds or 1.)
+            scale = float(_checked_product(self.stationary(), abs(self.wealth_drift)+absolute_flow))
+        if mu and abs(mu) <= 64*self.n*np.finfo(float).eps*scale:
+            return result(None,None,"drift sign too small relative to opposing cash flows")
+        if mu < 0:
+            return result(0.,0.,"negative drift")
+        if mu == 0:
+            return (result(0.,0.,"zero drift, positive asymptotic variance") if var > 0
+                    else result(None,None,"zero drift and unresolved variance"))
+        if var <= 0:
+            return result(None,None,"positive drift with inconsistent nonpositive variance")
+        # The positive drift and an unbounded-downside cycle or diffusion give
+        # an interior negative minimum for this finite-atom/Gaussian kernel.
+        guess = mu/var
+        if not (0 < guess < np.inf):
+            return result(None,None,"initial bracket cannot be represented")
+        def f(x): return self.spectral_rate(-x)
+        hi = guess
+        try:
+            for _ in range(100):
+                if f(hi) > 0:
+                    break
+                hi *= 2
+            else:
+                return result(None,None,"no numerical bracket resolved")
+            a,b = 0.,hi
+            ratio = (np.sqrt(5.)-1)/2
+            left, right = b-ratio*(b-a), a+ratio*(b-a)
+            fl,fr = f(left), f(right)
+            for _ in range(96):
+                if fl <= fr:
+                    b,right,fr = right,left,fl
+                    left = b-ratio*(b-a)
+                    fl = f(left)
+                else:
+                    a,left,fl = left,right,fr
+                    right = a+ratio*(b-a)
+                    fr = f(right)
+                if b-a < 1e-11*max(abs(left),np.finfo(float).tiny):
+                    break
+            xmin = (a+b)/2
+            loss = -f(xmin)
+            if loss <= 0:
+                return result(None,None,"negative spectral minimum is not resolved")
+            lo = xmin
+            for _ in range(110):
+                mid=(lo+hi)/2
+                if f(mid) > 0:
+                    hi=mid
+                else:
+                    lo=mid
+                if hi-lo < 1e-12*max(abs(hi),np.finfo(float).tiny):
+                    break
+            return dict(result(loss,(lo+hi)/2,"interior light-tailed roots"), minimizing_tilt=-xmin)
+        except (FloatingPointError,np.linalg.LinAlgError,OverflowError):
+            return result(None,None,"tilted arithmetic exceeded usable range")
+
+
+# Independent fixed-policy paths and moment checks
+
+
+@dataclass
+class PathSample:
+    wealth: np.ndarray
+    price: np.ndarray
+    final_state: np.ndarray
+
+
+class _BranchSampler:
+    """Sparse categorical search within each current state's own branch list."""
+    def __init__(self, kernel):
+        self.order = np.argsort(kernel.source, kind="stable")
+        counts = np.bincount(kernel.source, minlength=kernel.n)
+        self.starts = np.concatenate(([0], np.cumsum(counts)))
+        self.cdf = np.empty(len(self.order))
+        for row in np.flatnonzero(counts):
+            lo, hi = self.starts[row:row+2]
+            mass = np.cumsum(kernel.weight[self.order[lo:hi]])
+            self.cdf[lo:hi] = mass / mass[-1]
+        self.wealth_sd = np.sqrt(kernel.cov[:, 0, 0])
+        self.price_sd = np.sqrt(kernel.cov[:, 1, 1])
+        self.correlation = np.zeros(kernel.n)
+        positive = (self.wealth_sd > 0) & (self.price_sd > 0)
+        self.correlation[positive] = (kernel.cov[positive, 0, 1] /
+                                      self.wealth_sd[positive] / self.price_sd[positive])
+        np.clip(self.correlation, -1, 1, out=self.correlation)
+        # Roundoff in the two square roots and division can push the unit
+        # correlation of a single Brownian driver inward by a few ulps.
+        singular = np.abs(self.correlation) >= 1 - 3*np.finfo(float).eps
+        self.correlation[singular] = np.sign(self.correlation[singular])
+        self.orthogonal = np.sqrt((1-self.correlation)*(1+self.correlation))
+
+    def branches(self, states, rng):
+        lo = self.starts[states].copy()
+        hi = self.starts[states+1]-1
+        u = rng.random(len(states))
+        while np.any(lo < hi):
+            mid = (lo+hi)//2
+            higher = (lo < hi) & (u >= self.cdf[mid])
+            lo = np.where(higher, mid+1, lo)
+            hi = np.where(higher, hi, mid)
+        return self.order[lo]
+
+    def accrue(self, kernel, states, elapsed, rng):
+        """Conditional Gaussian pair, including zero/singular covariance exactly."""
+        z1, z2 = rng.standard_normal((2, len(states)))
+        root = np.sqrt(elapsed)
+        wealth = (kernel.wealth_drift[states]*elapsed
+                  + self.wealth_sd[states]*root*z1)
+        price = (kernel.price_drift[states]*elapsed + self.price_sd[states]*root
+                 * (self.correlation[states]*z1 + self.orthogonal[states]*z2))
+        return wealth, price
+
+
+def _initial_condition(kernel, initial):
+    if isinstance(initial, (int, np.integer)):
+        if not 0 <= initial < kernel.n:
+            raise ValueError("initial state index is outside the grid")
+        return int(initial)
+    if isinstance(initial, str):
+        if initial != "stationary":
+            raise ValueError("unknown starting law")
+        return kernel.stationary()
+    p = np.asarray(initial, dtype=float)
+    if (p.shape != (kernel.n,) or not np.isfinite(p).all() or (p < 0).any()
+            or abs(p.sum()-1) > 2e-13):
+        raise ValueError("supply an initial state or a probability vector over states")
+    return p/p.sum()
+
+
+def _run_batch(kernel, table, horizon, initial, count, rng):
+    state = (np.full(count, initial, dtype=np.intp) if isinstance(initial, int)
+             else rng.choice(kernel.n, count, p=initial))
+    wealth = np.zeros(count)
+    price = np.zeros(count)
+    if kernel.block_seconds is not None:
+        # Brownian accrual uses old inventory. All realized marks take effect at
+        # the boundary, including those that leave the phase unchanged.
+        steps, remainder = kernel._block_time(horizon)
+        for _ in range(steps):
+            dw, ds = table.accrue(kernel, state, kernel.block_seconds, rng)
+            edge = table.branches(state, rng)
+            wealth += dw + kernel.gain[edge]
+            price += ds + kernel.move[edge]
+            state = kernel.destination[edge]
+        if remainder:
+            dw, ds = table.accrue(kernel, state, remainder, rng)
+            wealth += dw
+            price += ds
+    else:
+        active = np.arange(count, dtype=np.intp)
+        remaining = np.full(count, horizon)
+        while active.size and horizon:
+            here = state[active]
+            rates = kernel.row_weight[here]
+            waiting = np.full(len(active), np.inf)
+            movable = rates > 0
+            waiting[movable] = rng.standard_exponential(movable.sum()) / rates[movable]
+            elapsed = np.minimum(waiting, remaining)
+            dw, ds = table.accrue(kernel, here, elapsed, rng)
+            wealth[active] += dw
+            price[active] += ds
+            occurs = waiting < remaining
+            active = active[occurs]
+            if active.size:
+                edge = table.branches(here[occurs], rng)
+                wealth[active] += kernel.gain[edge]
+                price[active] += kernel.move[edge]
+                state[active] = kernel.destination[edge]
+            remaining = remaining[occurs]-elapsed[occurs]
+    if not (np.isfinite(wealth).all() and np.isfinite(price).all()):
+        raise FloatingPointError("path increments exceeded the numeric range")
+    return PathSample(wealth, price, state)
+
+
+def simulate_paths(kernel, horizon, paths, *, seed=0, initial=0, batch_size=65536):
+    """Return net wealth and reference-price changes from a fixed state or start law.
+
+    Block paths start immediately after a boundary, accrue the old state's joint
+    Gaussian holding increments, and apply sampled edge marks at the next boundary.
+    A fractional final block carries holding increments only. No time mesh is
+    used for a continuous clock. The row's full event rate includes self marks.
+    """
+    if not np.isfinite(horizon) or horizon < 0:
+        raise ValueError("horizon must be finite and nonnegative")
+    if (not isinstance(paths, (int, np.integer)) or paths < 1
+            or not isinstance(batch_size, (int, np.integer)) or batch_size < 1):
+        raise ValueError("paths and batch_size must be positive integers")
+    initial = _initial_condition(kernel, initial)
+    table = _BranchSampler(kernel)
+    rng = np.random.default_rng(seed)
+    sample = PathSample(np.empty(paths), np.empty(paths), np.empty(paths, dtype=np.intp))
+    for start in range(0, paths, batch_size):
+        end = min(start+batch_size, paths)
+        part = _run_batch(kernel, table, float(horizon), initial, end-start, rng)
+        sample.wealth[start:end] = part.wealth
+        sample.price[start:end] = part.price
+        sample.final_state[start:end] = part.final_state
+    return sample
+
+
+def fit_convexity(sample):
+    """OLS on 1, price change, price change squared; gamma is the curvature.
+
+    Center and scale the regressor, then convert the coefficients back to raw
+    price-change units. A rank-deficient design returns an explicit status.
+    """
+    y, x = sample.wealth, sample.price
+    center = float(np.mean(x))
+    scale = float(np.std(x))
+    if len(x) < 3 or scale == 0:
+        return {"status":"unidentified", "intercept":None, "beta":None, "gamma":None}
+    z = (x-center)/scale
+    design = np.column_stack((np.ones(len(x)), z, z*z))
+    coef, _, rank, _ = np.linalg.lstsq(design, y, rcond=None)
+    if rank < 3:
+        return {"status":"unidentified", "intercept":None, "beta":None, "gamma":None}
+    quadratic = coef[2]/scale**2
+    beta = coef[1]/scale-2*center*quadratic
+    intercept = coef[0]-coef[1]*center/scale+quadratic*center**2
+    return dict(status="identified", intercept=float(intercept), beta=float(beta),
+                gamma=float(2*quadratic))
+
+
+@dataclass
+class AgreementCheck:
+    name: str
+    estimate: float
+    target: float
+    standard_error: float
+
+    @property
+    def passed(self):
+        return abs(self.estimate-self.target) <= 3*self.standard_error
+
+    @property
+    def signed_errors(self):
+        if self.standard_error == 0:
+            return 0. if self.estimate == self.target else math.copysign(math.inf, self.estimate-self.target)
+        return (self.estimate-self.target)/self.standard_error
+
+
+def _mean_check(name, sample, target):
+    return AgreementCheck(name, float(np.mean(sample)), float(target),
+                          float(np.std(sample, ddof=1)/math.sqrt(len(sample))))
+
+
+def _mgf_check(name, log_sample, log_target):
+    # A common positive scale preserves both the discrepancy and the SE test.
+    # Use raw units where safe, otherwise expose the applied scale in the label.
+    largest = max(float(np.max(log_sample)), float(log_target))
+    smallest = min(float(np.max(log_sample)), float(log_target))
+    shift = largest if largest > 300 or smallest < -300 else 0.
+    with np.errstate(under="ignore", over="raise"):
+        values = np.exp(log_sample-shift)
+        target = np.exp(log_target-shift)
+    return _mean_check(name if shift == 0 else f"{name} / exp({shift:.8g})", values, target)
+
+
+def validate_finite(kernel, horizon, initial, tilts, *, paths=131072, seed=17401,
+                    joint_tilts=(), strict_loss_targets=(), tabulated_mgfs=()):
+    """Check a fixed-start law from independent paths; retry once at four times N.
+
+    Each tabulated MGF is (wealth tilt, value). Strict loss uses wealth < 0;
+    an atom at zero contributes nothing. joint_tilts adds wealth/price pairs.
+    Returns every attempt, including any failed first run. A failed second run
+    returns passed=False with the measured estimates and errors.
+    """
+    if not isinstance(initial,(int,np.integer)):
+        raise ValueError("finite-horizon agreement requires a fixed initial state")
+    if not isinstance(paths,(int,np.integer)) or paths<2:
+        raise ValueError("need two or more paths for sample standard errors")
+    tilts = tuple(sorted(set(float(t) for t in tilts)))
+    if len([t for t in tilts if t != 0])<4 or not (min(tilts)<0<max(tilts)):
+        raise ValueError("use at least four distinct nonzero wealth tilts spanning both signs")
+    pairs = tuple(dict.fromkeys([(t,0.) for t in tilts]+list(joint_tilts)))
+    targets = [(t,p,kernel.finite(horizon,t,p,initial=initial,log=True)) for t,p in pairs]
+    mean = kernel.finite_mean(horizon,initial)
+    attempts = []
+    for count, used_seed in ((paths,seed),(4*paths,seed+1)):
+        sample = simulate_paths(kernel,horizon,count,initial=initial,seed=used_seed)
+        checks = [_mean_check("mean wealth",sample.wealth,mean)]
+        for t,p,log_target in targets:
+            checks.append(_mgf_check(f"MGF({t:g},{p:g})",t*sample.wealth+p*sample.price,log_target))
+        for t,value in tabulated_mgfs:
+            checks.append(_mgf_check(f"tabulated MGF({t:g})",t*sample.wealth,math.log(value)))
+        for name,value in strict_loss_targets:
+            checks.append(_mean_check(name,sample.wealth<0,value))
+        attempts.append({"paths":count,"seed":used_seed,"checks":checks})
+        if all(c.passed for c in checks):
+            return {"passed":True,"attempts":attempts}
+    return {"passed":False,"attempts":attempts}
+
+
+# Mathematical verification contracts
+
+
+def acceptance_kernel():
+    """Seven-state continuous reference fixture in environment.md."""
+    positions = np.arange(-3, 4)
+    sources, destinations, rates, amounts, moves = [], [], [], [], []
+    channels = ("spread", "fees", "fill_mark", "inventory_mark")
+    for i, q in enumerate(positions):
+        for side in (-1, 1):
+            new_q = q + side
+            if not positions[0] <= new_q <= positions[-1]:
+                continue
+            distance = 0.5 + side * 0.08 * q
+            mark_move = -0.05 * side
+            ledger = fill_attribution(q, side, -side*distance, 0., 0., mark_move, 0.)
+            sources.append(i)
+            destinations.append(i + side)
+            rates.append(2 * exp(-1.5 * distance))
+            amounts.append([ledger[name] for name in channels])
+            moves.append(mark_move)
+    loading = 0.6 * np.column_stack((positions, np.ones(len(positions))))
+    covariance = loading[:, :, None] * loading[:, None, :]
+    return AdditiveKernel(len(positions), sources, destinations, rates, amounts,
+                          moves, labels=channels, covariance=covariance, inventory=positions)
+
+
+@dataclass(frozen=True)
+class GaussianBlockMaker:
+    """Synthetic Gaussian block contract, with inputs from environment.md."""
+    interval: float = 60.
+    offered_flow: float = 1/60
+    posted: float = 24.
+    offset: float = .265
+    fee: float = .025
+    toxicity: float = .030
+    age_cost: float = .10
+    noise: float = 1.5/sqrt(60)
+    size_cost: float = .001
+    persistence: float = exp(-1/2.5)
+    capital_mark: float = 10000.
+    margin: float = .20
+
+    @property
+    def fraction(self):
+        arrivals = self.offered_flow * self.interval
+        return arrivals/(1 + arrivals)
+
+    @property
+    def filled(self):
+        return self.posted * self.fraction
+
+    @property
+    def inventory(self):
+        return self.filled/2
+
+    @property
+    def adverse(self):
+        return self.toxicity + self.age_cost*self.noise*sqrt(self.interval) + self.size_cost*self.posted
+
+    @property
+    def net(self):
+        return self.offset - self.adverse - self.fee
+
+    @property
+    def capital(self):
+        return self.margin*self.capital_mark*(self.posted + self.inventory)
+
+    def kernel(self):
+        inventory = np.array([-self.inventory, self.inventory])
+        channels = ("spread", "fees", "fair_value_basis")
+        sources, dests, probabilities, rewards = [], [], [], []
+        for i, q in enumerate(inventory):
+            for j, new_q in enumerate(inventory):
+                buy = (self.filled + new_q - q)/2
+                sell = self.filled - buy
+                if min(buy, sell) < 0 or max(buy, sell) > self.posted:
+                    raise ValueError("joint sweep exceeds posted volume")
+                # Each documented subevent has its own executable peg reference.
+                bid = fill_attribution(q, buy, self.adverse-self.offset, self.adverse, 0., 0., self.fee)
+                ask = fill_attribution(q, -sell, -self.adverse+self.offset, -self.adverse, 0., 0., self.fee)
+                sources.append(i)
+                dests.append(j)
+                probabilities.append((1 + (1 if i == j else -1)*self.persistence)/2)
+                rewards.append([bid[k] + ask[k] for k in channels])
+        loading = self.noise * np.column_stack((inventory, np.ones(len(inventory))))
+        cov = loading[:, :, None] * loading[:, None, :]
+        return AdditiveKernel(2, sources, dests, probabilities, rewards,
+                              labels=channels, block_seconds=self.interval,
+                              covariance=cov, inventory=inventory)
+
+    def closed(self):
+        """Original verification solution, independent of the eigenvalue routine."""
+        z, dt = self.posted, self.interval
+        g, u, sig = self.net, self.inventory, self.noise
+        mu = self.filled * g/dt
+        variance = (u*sig)**2
+        tau = -dt/log(self.persistence)
+
+        def beta(h):
+            n = int(h//dt)
+            return u*(dt*(1-self.persistence**n)/(1-self.persistence)
+                      + (h-n*dt)*self.persistence**n)/h
+
+        elasticities = {
+            "size": 1-self.size_cost*z/g,
+            "vol": -self.age_cost*sig*sqrt(dt)/g,
+            "toxicity": -self.toxicity/g,
+            "flow": 1-self.fraction,
+            "fees": -self.fee/g,
+            "interval": -self.fraction-self.age_cost*sig*sqrt(dt)/(2*g),
+        }
+        cap_before_size = self.offset - self.fee - self.toxicity - self.age_cost*sig*sqrt(dt)
+        cap_before_age = self.offset - self.fee - self.toxicity - self.size_cost*z
+        breaks = {
+            "size_marginal": cap_before_size/(2*self.size_cost),
+            "vol": cap_before_age/(self.age_cost*sqrt(dt)),
+            "toxicity": self.toxicity+g,
+            "flow": 0. if g > 0 else None,
+            "fees": self.fee+g,
+            "interval": (cap_before_age/(self.age_cost*sig))**2 if cap_before_age>0 else None,
+        }
+        return dict(mu=mu, variance=variance, sharpe=mu/sqrt(variance), skew_time=0.,
+                    kurtosis_time=0., loss_rate=mu**2/(2*variance) if mu>0 else 0.,
+                    drawdown_rate=2*mu/variance if mu>0 else 0., rms=u, bound=u,
+                    relaxation=tau, beta_fixed=(beta(dt), beta(tau)), beta_stationary=(0.,0.),
+                    gamma=(0.,0.), capital=self.capital, elasticity=elasticities, breaks=breaks)
+
+    def exact_roi(self, seconds):
+        periods = int(seconds//self.interval)
+        mean = periods*self.filled*self.net/self.capital
+        sd = self.inventory*self.noise*sqrt(seconds)/self.capital
+        return gaussian_roi(mean, sd)
+
+
+def gaussian_roi(mean, sd):
+    probabilities = (.01, .05, .50, .95, .99)
+    if sd == 0:
+        return dict(mean=mean, sd=sd, skew=None, excess=None, loss=float(mean<0),
+                    quantiles=[mean]*len(probabilities), es05=mean)
+    if sd < 0:
+        raise ValueError("standard deviation must be nonnegative")
+    normal = NormalDist()
+    quantiles = [mean + sd*normal.inv_cdf(p) for p in probabilities]
+    es = mean - sd*exp(-normal.inv_cdf(.05)**2/2)/(sqrt(2*pi)*.05)
+    return dict(mean=mean, sd=sd, skew=0., excess=0., loss=.5*erfc(mean/(sqrt(2)*sd)),
+                quantiles=quantiles, es05=es)
+
+
+# Closed-form verification
+
+
+def check_cauchy_derivatives(kernel, radii, nodes=96):
+    """Independent eigenvalue-contour check on an isolated branch around zero."""
+    center = 1. if kernel.block_seconds else 0.
+    expected = kernel.cumulants()
+    measured = []
+    for radius in radii:
+        angles = 2*np.pi*np.arange(nodes)/nodes
+        rates = []
+        for theta in radius*np.exp(1j*angles):
+            eig = np.linalg.eigvals(kernel.matrix(theta))
+            order = np.argsort(abs(eig-center))
+            if len(order)>1 and abs(eig[order[0]]-center) >= abs(eig[order[1]]-center)/2:
+                raise ValueError("Cauchy radius does not isolate the eigenvalue")
+            branch = eig[order[0]]
+            rates.append(np.log(branch)/kernel.block_seconds if kernel.block_seconds else branch)
+        derivatives = np.array([math.factorial(k)*np.mean(rates*np.exp(-1j*k*angles))/radius**k
+                                for k in range(1,5)])
+        measured.append(derivatives)
+    for derivatives in measured:
+        np.testing.assert_allclose(derivatives, expected, rtol=1.e-6, atol=2.e-8)
+    return measured
+
+
+def verify_acceptance():
+    kernel = acceptance_kernel()
+    cumulants = kernel.cumulants()
+    inv = kernel.inventory_stats()
+    tails = kernel.exponents()
+    values = [*cumulants, tails["loss_rate"], tails["drawdown_rate"],
+              float(inv["rms"]), inv["relaxation_seconds"]]
+    for value, target in zip(values, [.7967,1.3430,-.3162,8.529,.1961,.7388,1.654,3.062]):
+        tolerance = .5 * 10**(math.floor(math.log10(abs(target)))-2)
+        if abs(value-target) > tolerance:
+            raise AssertionError(f"seven-state target {target} failed: {value}")
+    np.testing.assert_allclose(sum(kernel.mean_channels().values()), cumulants[0], rtol=1e-12)
+    derivatives = check_cauchy_derivatives(kernel, (.05,.09))
+    sim = validate_finite(kernel, 4., 3, (-.6,-.45,-.3,-.15,.15,.3,.45,.6),
+                          paths=500000, seed=20261211,
+                          strict_loss_targets=(("tabulated strict loss",.0437),),
+                          tabulated_mgfs=((-.6,.3065),(.6,16.958)))
+    if not sim["passed"]:
+        raise AssertionError(f"seven-state simulation failed on retry: {sim['attempts'][-1]}")
+    return values, derivatives, sim
+
+
+def validate_worked():
+    from dataclasses import replace
+    maker = GaussianBlockMaker()
+    for point in (maker, replace(maker, posted=16., noise=.12, fee=.02),
+                  replace(maker, posted=45., offset=.8, interval=20., noise=.3, fee=-.008)):
+        closed = point.closed()
+        kernel = point.kernel()
+        raw = kernel.cumulants()
+        np.testing.assert_allclose(raw[:2], [closed["mu"],closed["variance"]], rtol=1e-10)
+        # Higher Gaussian cumulants vanish; compare to the natural cash scale
+        # of each raw moment rather than dividing by a zero target.
+        scale = sqrt(closed["variance"]*point.interval) + abs(closed["mu"]*point.interval)
+        for k in (3,4):
+            np.testing.assert_allclose(raw[k-1]*point.interval/scale**k, 0., atol=1e-12)
+        for h in (point.interval, 2.5*point.interval):
+            for tilt in (-.03,-.015,.015,.03):
+                target = tilt*math.floor(h/point.interval)*point.filled*point.net
+                target += .5*h*closed["variance"]*tilt**2
+                np.testing.assert_allclose(kernel.finite(h,tilt,initial=1,log=True),
+                                           target, atol=1e-11, rtol=1e-11)
+        roots = kernel.exponents()
+        for field in ("loss_rate","drawdown_rate"):
+            np.testing.assert_allclose(roots[field],closed[field],rtol=1e-7)
+        for name,field in dict(size="posted",vol="noise",toxicity="toxicity",
+                               flow="offered_flow",fees="fee",interval="interval").items():
+            primitive = getattr(point, field)
+            change = 1e-5
+            plus = replace(point, **{field:primitive*(1+change)}).kernel().mean_channels()
+            minus = replace(point, **{field:primitive*(1-change)}).kernel().mean_channels()
+            actual = (sum(plus.values()) - sum(minus.values()))/(2*change*closed["mu"])
+            np.testing.assert_allclose(actual,closed["elasticity"][name],rtol=1e-7,atol=1e-9)
+    sim = validate_finite(maker.kernel(), 6*maker.interval, 1,
+                          (-.03,-.0225,-.015,-.0075,.0075,.015,.0225,.03),
+                          paths=350000,seed=74251)
+    if not sim["passed"]:
+        raise AssertionError(f"Gaussian-block simulation failed on retry: {sim['attempts'][-1]}")
+    return sim
+
+
+def verify_policy_execution():
+    """A fee-adjusted limit meets a displaced book in a single reduced batch.
+
+    Compare fixed-start gains and next inventories to a direct cash ledger.
+    Reflecting the book interchanges the buy and sell roles. There is sufficient
+    contra depth for the one-lot IOC, even when the outside event arrives first.
+    """
+    from dataclasses import replace
+
+    def reservations(snapshot, env, mode):
+        return Reservations(snapshot.reference, snapshot.reference, 1., 1.)
+
+    for tick, slope, duration in ((.25, .8, 1.), (.125, .6, .5), (.5, 1.4, 2.)):
+        spread = 2 * tick
+        price = 16 * tick
+        intercept = .4 / duration
+        cost = tick / 32
+        env = replace(market_preset("Common"), name="Reduced one-visit check",
+                      grid=Grid(tick), half_spread=spread, capital_mark=price,
+                      hit_intercept=intercept, kappa=slope, sigma=0., informed_move=0.,
+                      maker_fee=tick/4, taker_fee=tick/2, new_cost=cost,
+                      dislocation=2*spread, reversion=0., decision=duration,
+                      observation_delay=duration/4, effect_delay=duration/4)
+        model = BatchOpportunity(duration, 0, 2, subdivisions=1)
+        states = model.states()
+        side_visit = -expm1(-2 * intercept * exp(slope * spread) * duration) / 2
+        # Distance to effective best on the two sides is seven ticks and
+        # one tick, respectively, measured from the opposite outside touch.
+        deep_hit = side_visit * exp(-7 * slope * tick)
+        inside_hit = side_visit * exp(-slope * tick)
+        for sign in (-1, 1):
+            start = states.index((1, sign, 0))
+            # In the high book the inside quote sells; in the low book it buys.
+            deep_gain = tick - env.maker_fee
+            inside_gain = 3 * tick - env.maker_fee
+            cross_gain = spread - env.taker_fee
+            outcomes = {
+                "maker": ((deep_hit, sign, deep_gain),
+                          (inside_hit, -sign, inside_gain),
+                          (1-deep_hit-inside_hit, 0, 0.)),
+                "taker": ((1., -sign, cross_gain),),
+                "mixed": ((deep_hit, 0, cross_gain + deep_gain),
+                          (1-deep_hit, -sign, cross_gain)),
+            }
+            for mode, branches in outcomes.items():
+                kernel = compile_policy(model, states, env, mode, reservations)
+                charge = cost if mode == "taker" else 2 * cost
+                law = np.zeros(len(states))
+                for probability, position_change, gain in branches:
+                    law[states.index((1 + position_change, sign, 0))] += probability
+                np.testing.assert_allclose(kernel.matrix()[start], law, atol=1e-14)
+                direct = sum(prob * (gain-charge) for prob, _, gain in branches)
+                np.testing.assert_allclose(kernel.finite_mean(duration, start), direct, atol=1e-14)
+                for tilt in (-1., -.4, .4, 1.):
+                    target = sum(prob * exp(tilt*(gain-charge)) for prob, _, gain in branches)
+                    actual = kernel.finite(duration, tilt, initial=start)
+                    np.testing.assert_allclose(actual, target, rtol=1e-12)
+
+
+# Finite-horizon distributions and joint moments
+
+
+_QUANTILES = (.01, .05, .50, .95, .99)
+_DAY = 86400.
+_KEYS = ((0, 0), (1, 0), (0, 1), (2, 0), (1, 1), (0, 2), (3, 0), (1, 2), (0, 3), (4, 0), (0, 4))
+_SPLITS = {key: [(a, (key[0] - a[0], key[1] - a[1])) for a in _KEYS
+                if a[0] <= key[0] and a[1] <= key[1] and
+                (key[0] - a[0], key[1] - a[1]) in _KEYS] for key in _KEYS}
+
+
+def _start(kernel, initial):
+    if isinstance(initial, str):
+        if initial != 'stationary':
+            raise ValueError("unknown initial law")
+        return kernel.stationary()
+    if isinstance(initial, (int, np.integer)):
+        if not 0 <= initial < kernel.n:
+            raise ValueError("invalid initial state")
+        p = np.zeros(kernel.n)
+        p[initial] = 1
+        return p
+    p = np.asarray(initial, dtype=float)
+    if (p.shape != (kernel.n,) or not np.isfinite(p).all() or min(p) < 0 or
+            not np.isclose(p.sum(), 1, rtol=0, atol=1e-13)):
+        raise ValueError("initial law must be a probability vector")
+    return p / p.sum()
+
+
+
+
+
+def _means(k, T, p):
+    n = k.n
+    a = np.column_stack((k.wealth_drift, k.price_drift))
+    y = np.column_stack((k.gain, k.move))
+    local = np.zeros_like(a)
+    np.add.at(local, k.source, k.weight[:, None] * y)
+    if k.irreducible:
+        P = k.matrix()
+        pi = k.stationary()
+        if k.block_seconds is None:
+            rate = a + local
+            mu = _checked_product(pi, rate)
+            Q = P.copy()
+            Q[-1, :] = pi
+            rhs = mu - rate
+            rhs[-1] = 0.
+            h = np.linalg.solve(Q, rhs)
+            if T >= k.relaxation():
+                return T * mu + _checked_product(p, h) - _checked_product(_checked_product(p, _matrix_exponential(T * P)), h)
+        else:
+            N, part = k._block_time(T)
+            step = k.block_seconds * a + local
+            mu = _checked_product(pi, step)
+            Q = np.eye(n) - P
+            Q[-1, :] = pi
+            rhs = step - mu
+            rhs[-1] = 0.
+            h = np.linalg.solve(Q, rhs)
+            if N >= 2:
+                return N * mu + _checked_product(p, h) + _checked_product(_checked_product(p, _checked_power(P, N)), part * a - h)
+    A = np.zeros((n + 2, n + 2))
+    A[:n, :n] = k.matrix()
+    if k.block_seconds is None:
+        A[:n, n:] = a + local
+        return _checked_product(p, _matrix_exponential(T * A)[:n, n:])
+    B = k.block_seconds
+    N, part = k._block_time(T)
+    A[:n, n:] = B * a + local
+    A[n:, n:] = np.eye(2)
+    op = _checked_power(A, N)
+    return _checked_product(p, op[:n, n:] + _checked_product(part * op[:n, :n], a))
+
+
+def _coeff(means, cov):
+    """Coefficients of the bivariate joint Gaussian MGF for each row or edge."""
+    out = {(0, 0): np.ones(len(means))}
+    for i, j in _KEYS[1:]:
+        if i:
+            v = means[:, 0] * out[i - 1, j]
+            if i > 1:
+                v += cov[:, 0, 0] * out[i - 2, j]
+            if j:
+                v += cov[:, 0, 1] * out[i - 1, j - 1]
+            out[i, j] = v / i
+        else:
+            v = means[:, 1] * out[0, j - 1]
+            if j > 1:
+                v += cov[:, 1, 1] * out[0, j - 2]
+            out[0, j] = v / j
+    return out
+
+
+def _multiply(A, B):
+    return {k: sum((_checked_product(A[a], B[b]) for a, b in _SPLITS[k])) for k in _KEYS}
+
+
+def _normalized(A):
+    # Jointly rescale each conditional MGF by its computed zero-tilt mass.
+    base = A[0, 0].sum(axis=1)
+    if np.any(base <= 0) or not np.isfinite(base).all():
+        raise FloatingPointError("moment kernel lost stochastic mass")
+    return {k: v / base[:, None] for k, v in A.items()}
+
+
+def _identity(n):
+    out = {k: np.zeros((n, n)) for k in _KEYS}
+    out[0, 0] = np.eye(n)
+    return out
+
+
+def _semigroup(K, T, continuous):
+    n = len(K[0, 0])
+    result = _identity(n)
+    if continuous:
+        size = T * sum(np.linalg.norm(v, 1) for v in K.values())
+        if not np.isfinite(size):
+            raise FloatingPointError("unrepresentable jet generator")
+        squares = max(0, math.ceil(math.log2(size) + 1)) if size else 0
+        H = {k: v * T * 2.**(-squares) for k, v in K.items()}
+        term = _identity(n)
+        for j in range(1, 48):
+            term = {k: v / j for k, v in _multiply(term, H).items()}
+            for k in _KEYS:
+                result[k] += term[k]
+            if sum(np.linalg.norm(v, 1) for v in term.values()) < 2e-17:
+                break
+        result = _normalized(result)
+        for _ in range(squares):
+            result = _normalized(_multiply(result, result))
+    else:
+        H = K
+        steps = int(T)
+        while steps:
+            if steps & 1:
+                result = _normalized(_multiply(result, H))
+            steps //= 2
+            if steps:
+                H = _normalized(_multiply(H, H))
+    return result
+
+
+def finite_moments(kernel, horizon, initial=0):
+    """Finite cash/price means; variances and mixed central moments through W X²."""
+    k = kernel
+    T = float(horizon)
+    if not 0 <= T < np.inf:
+        raise ValueError("horizon must be finite and nonnegative")
+    if 12 * 11 * 8 * k.n**2 > 8 * 1024**3:
+        raise MemoryError("joint finite-moment dense workspace exceeds 8 GiB")
+    p = _start(k, initial)
+    if T == 0:
+        return {'means': np.zeros(2), 'central': {key: float(key == (0, 0)) for key in _KEYS},
+                'cumulants': np.zeros(4), 'numeric_residual': np.zeros(2)}
+    means = _means(k, T, p)
+    a = np.column_stack((k.wealth_drift, k.price_drift)) - means / T
+    marks = np.column_stack((k.gain, k.move))
+    local2 = np.zeros_like(a)
+    np.add.at(local2, k.source, k.weight[:, None] * marks**2)
+    local2 /= k.block_seconds or 1.
+    # With centered variables and per-coordinate units, long-clock terms remain
+    # representable even when raw fourth moments would be almost all mean^4.
+    local2 += np.diagonal(k.cov, axis1=1, axis2=2)
+    tau = min(T, k.relaxation()) if k.irreducible else T
+    scale = (np.sqrt(T * local2.max(axis=0)) + np.sqrt(T * tau) * abs(a).max(axis=0)
+           + (np.max(abs(marks), axis=0) if len(marks) else 0))
+    scale = np.where(scale > 0, scale, 1.)
+    a = a / scale
+    marks = marks / scale
+    cov = k.cov / (scale[None, :, None] * scale[None, None, :])
+    B = k.block_seconds
+    if B is None:
+        ec = _coeff(marks, np.zeros((len(marks), 2, 2)))
+        K = {(0, 0): k.matrix()}
+        for key in _KEYS[1:]:
+            K[key] = k._aggregate(k.weight * ec[key])
+        diag = np.diag_indices(k.n)
+        for key, v in [((1, 0), a[:, 0]), ((0, 1), a[:, 1]), ((2, 0), cov[:, 0, 0] / 2),
+                      ((1, 1), cov[:, 0, 1]), ((0, 2), cov[:, 1, 1] / 2)]:
+            K[key][diag] += v
+        result = _semigroup(K, T, True)
+    else:
+        ec = _coeff(marks + B * a[k.source], B * cov[k.source])
+        K = {key: k._aggregate(k.weight * ec[key]) for key in _KEYS}
+        n, part = k._block_time(T)
+        result = _semigroup(K, n, False)
+        if part:
+            end = _coeff(part * a, part * cov)
+            result = {key: sum(result[l] * end[r][None, :] for l, r in _SPLITS[key])
+                    for key in _KEYS}
+    raw = {(i, j): float(_checked_product(p, v.sum(axis=1))) * math.factorial(i) * math.factorial(j)
+         for (i, j), v in result.items()}
+    # Recenter the small numerical residual in the independent initial mean.
+    d = np.array([raw[1, 0], raw[0, 1]])
+    central = {}
+    for i, j in _KEYS:
+        central[i, j] = sum(math.comb(i, h) * math.comb(j, l) * (-d[0])**(i - h) *
+                         (-d[1])**(j - l) * raw[h, l] for h in range(i + 1)
+                         for l in range(j + 1)) * scale[0]**i * scale[1]**j
+    means = means + d * scale
+    var = central[2, 0]
+    if var < 0:
+        if abs(var) > 2e-12 * scale[0]**2:
+            raise FloatingPointError("negative numerical wealth variance")
+        var = central[2, 0] = 0.
+    fourth = central[4, 0] - 3 * var * var
+    if abs(fourth) < 64 * np.finfo(float).eps * (abs(central[4, 0]) + 3 * var * var):
+        fourth = 0.
+    return {'means': means, 'central': central,
+            'cumulants': np.array([means[0], var, central[3, 0], fourth]),
+            'numeric_residual': d * scale}
+
+
+def joint_convexity(kernel, horizon, initial=0):
+    """Population regression W=a+beta*X+Gamma*X²/2 over the actual finite horizon."""
+    if not np.isfinite(horizon):
+        return {'status': 'unavailable', 'reason': 'no finite relaxation horizon'}
+    m = finite_moments(kernel, horizon, initial)
+    c = m['central']
+    v = c[0, 2]
+    if v <= 0:
+        return {'status': 'unavailable', 'reason': 'reference variance is zero'}
+    sx = np.sqrt(v)
+    G = np.array([[1, c[0, 3] / sx**3], [c[0, 3] / sx**3, c[0, 4] / v**2 - 1.]])
+    eig = np.linalg.eigvalsh(G)
+    if eig[0] <= 128 * np.finfo(float).eps * max(1, eig[-1]):
+        return {'status': 'unavailable', 'reason': 'quadratic regression lacks rank', 'gram_eigenvalues': eig}
+    bw, quad = np.linalg.solve(G, [c[1, 1] / sx, c[1, 2] / v])
+    ey, ex = m['means']
+    Gamma = 2 * quad / v
+    beta = bw / sx - Gamma * ex
+    return {'beta': float(beta), 'gamma': float(Gamma),
+            'intercept': float(ey - beta * ex - .5 * Gamma * (v + ex**2)),
+            'status': 'numeric', 'method': 'exact finite joint-moment projection',
+            'gram_condition': float(eig[-1] / eig[0])}
+
+
+def convexity_profile(kernel, decision_seconds, initial='stationary'):
+    return {name: joint_convexity(kernel, h, initial) for name, h in
+            [('decision', decision_seconds), ('relaxation', kernel.relaxation())]}
+
+
+class _Table:
+    """Finite atoms plus piecewise-uniform continuous bin masses in cash units."""
+    def __init__(self, values=(), probabilities=(), edges=(), masses=()):
+        values = np.asarray(values, dtype=float)
+        probabilities = np.asarray(probabilities, dtype=float)
+        edges = np.asarray(edges, dtype=float)
+        masses = np.asarray(masses, dtype=float)
+        if values.shape != probabilities.shape or np.any(probabilities < 0) or np.any(masses < 0):
+            raise ValueError("invalid distribution mass")
+        self.values, rev = np.unique(values, return_inverse=True)
+        self.prob = np.bincount(rev, weights=probabilities, minlength=len(self.values)).astype(float)
+        self.edges = edges
+        self.masses = masses
+        total = self.prob.sum() + masses.sum()
+        if not np.isclose(total, 1., rtol=0, atol=2e-9):
+            raise ValueError("distribution has missing probability mass")
+        self.prob /= total
+        self.masses = self.masses / total
+        self.ap = np.r_[0., np.cumsum(self.prob)]
+        self.am = np.r_[0., np.cumsum(self.prob * self.values)]
+        self.bp = np.r_[0., np.cumsum(self.masses)]
+        self.bm = np.r_[0., np.cumsum(self.masses * (edges[1:] + edges[:-1]) / 2)] if len(masses) else np.array([0.])
+
+    def below(self, x, strict=True):
+        i = np.searchsorted(self.values, x, side='left' if strict else 'right')
+        p = self.ap[i]
+        m = self.am[i]
+        if len(self.masses):
+            j = int(np.clip(np.searchsorted(self.edges, x, side='right') - 1, 0, len(self.masses)))
+            p += self.bp[j]
+            m += self.bm[j]
+            if j < len(self.masses) and x > self.edges[j]:
+                part = self.masses[j] * (x - self.edges[j]) / (self.edges[j + 1] - self.edges[j])
+                p += part
+                m += part * (x + self.edges[j]) / 2
+        return float(p), float(m)
+
+    def quantile(self, p):
+        if len(self.masses) == 0:
+            # Accumulation error matters for exact generalized-inverse boundaries.
+            i = int(np.searchsorted(self.ap[1:], p, side='left'))
+            return float(self.values[min(len(self.values) - 1, i)])
+        lo = min(self.edges[0], self.values.min(initial=np.inf))
+        hi = max(self.edges[-1], self.values.max(initial=-np.inf))
+        for x in self.values:
+            left, _ = self.below(x)
+            right, _ = self.below(x, False)
+            if left < p <= right:
+                return float(x)
+        for _ in range(70):
+            mid = (lo + hi) / 2
+            if self.below(mid, False)[0] >= p:
+                hi = mid
+            else:
+                lo = mid
+        return float(hi)
+
+    def outputs(self, capital):
+        cash_quant = {p: self.quantile(p) for p in _QUANTILES}
+        quant = {p: v / capital for p, v in cash_quant.items()}
+        v = cash_quant[.05]
+        p, m = self.below(v)
+        result = {'loss_probability': self.below(0)[0], 'quantiles': quant,
+                'es05': (m + v * (.05 - p)) / (.05 * capital)}
+        if not len(self.masses):
+            right = float(self.prob[self.values >= 0].sum())
+            if right > 0:
+                result['log_nonloss_probability'] = math.log(right)
+        return result
+
+
+def _normal_logtail(z):
+    """log Phi(-z) for z>=0, including values below floating-point probability."""
+    if z < 0:
+        raise ValueError("tail argument must be nonnegative")
+    if z < 36:
+        return math.log(.5 * math.erfc(z / math.sqrt(2)))
+    # Repeated integration by parts: 1-1/z²+3/z⁴-15/z⁶+105/z⁸ ...
+    corr = 1.
+    term = 1.
+    for j in range(1, 9):
+        term *= -(2 * j - 1) / (z * z)
+        corr += term
+    return -.5 * z * z - math.log(z) - .5 * math.log(2 * math.pi) + math.log(corr)
+
+
+def _tail_logs(log_rare, rare_is_loss):
+    """Strict loss and inclusive nonloss, both preserved in log space."""
+    log_common = math.log(-math.expm1(log_rare)) if log_rare > -.7 and log_rare < 0 else (
+        math.log1p(-math.exp(log_rare)) if log_rare < 0 else -np.inf)
+    return {'log_loss_probability': log_rare if rare_is_loss else log_common,
+            'log_nonloss_probability': log_common if rare_is_loss else log_rare}
+
+
+def _normal_outputs(mean, sd, capital):
+    if sd == 0:
+        result = _Table([mean], [1]).outputs(capital)
+        result.update(_tail_logs(-np.inf, mean >= 0))
+        return result
+    nd = NormalDist()
+    q = {p: (mean + sd * nd.inv_cdf(p)) / capital for p in _QUANTILES}
+    z = -mean / sd
+    logtail = _normal_logtail(abs(z))
+    loss = math.exp(logtail) if z < 0 else -math.expm1(logtail)
+    return dict(_tail_logs(logtail, z < 0), loss_probability=loss, quantiles=q,
+                es05=(mean - sd * nd.pdf(nd.inv_cdf(.05)) / .05) / capital)
+
+
+def _exact_block_cash(k, T):
+    """Exact binary-rational model cash, with holding and boundary terms distinct."""
+    N, remainder = k._block_time(T)
+    B = Fraction.from_float(k.block_seconds)
+    part = Fraction.from_float(float(T)) - N * B if remainder else Fraction(0)
+    drift = [Fraction.from_float(float(v)) for v in k.wealth_drift]
+    marks = [Fraction.from_float(float(v)) for v in k.gain]
+    return N, [B * drift[i] + v for i, v in zip(k.source, marks)], [part * a for a in drift]
+
+
+def _normal_law(k):
+    if np.any(k.cov[:, 0, 0] != k.cov[0, 0, 0]):
+        return False
+    if k.block_seconds is None:
+        return bool(np.all(k.gain == 0) and np.all(k.wealth_drift == k.wealth_drift[0]))
+    if np.any(k.wealth_drift != k.wealth_drift[0]):
+        return False
+    return bool(np.all(k.gain == k.gain[0]))
+
+
+def _finite_block_law(k, T, p, max_ops):
+    """Exact finite branching on binary input marks; caps enumeration work."""
+    if k.block_seconds is None or np.any(k.cov[:, 0, 0] > 0):
+        return None
+    N, part = k._block_time(T)
+    if N * len(k.weight) > max_ops:
+        return None
+    _, steps, terminal = _exact_block_cash(k, T)
+    tables = [({Fraction(0): float(prob)} if prob else {}) for prob in p]
+    ops = 0
+    for _ in range(N):
+        out = [{} for _ in p]
+        for i, j, w, d in zip(k.source, k.destination, k.weight, steps):
+            ops += len(tables[i])
+            if ops > max_ops:
+                return None
+            for v, prob in tables[i].items():
+                result = v + d
+                out[j][result] = out[j].get(result, 0.) + w * prob
+        tables = out
+    law = {}
+    for i, states in enumerate(tables):
+        for v, prob in states.items():
+            x = v + terminal[i]
+            law[x] = law.get(x, 0.) + prob
+    return _Table([float(v) for v in law], list(law.values()))
+
+
+def _mixed_transform(k, T, p, t, derivative=False):
+    vals = [(math.log(p[i]), k.finite(T, t, initial=int(i), derivative=derivative, log=True))
+          for i in np.flatnonzero(p)]
+    log_terms = np.array([v + (m[0] if derivative else m) for v, m in vals])
+    scale = max(log_terms)
+    weight = np.exp(log_terms - scale)
+    logm = scale + math.log(weight.sum())
+    return (logm, float(_checked_product(weight, [m[1] for _, m in vals]) / weight.sum())) if derivative else logm
+
+
+def _char(k, T, p, u):
+    if u == 0:
+        return 1. + 0j
+    H = k.matrix(1j * u)
+    if k.block_seconds is not None:
+        N, rem = k._block_time(T)
+        end = np.exp(rem * (1j * u * k.wealth_drift - .5 * u * u * k.cov[:, 0, 0]))
+        return _checked_product(_checked_product(p, _checked_power(H, N)), end)
+    values, U = np.linalg.eig(H)
+    if np.linalg.cond(U) < 1e6:
+        # The characteristic semigroup is contractive in the maximum norm.
+        ev = np.minimum(values.real, 0.) + 1j * values.imag
+        return _checked_product(_checked_product(p, U), np.exp(T * ev) * np.linalg.solve(U, np.ones(k.n)))
+    return _checked_product(_checked_product(p, _matrix_exponential(T * H)), np.ones(k.n))
+
+
+def _interval(k, T, p, mean, sd, tol=1e-9, base_tilt=0.):
+    # Each pair is a simultaneous bound on outside mass and its cash first moment.
+    # E[(Z-r)+] <= E[exp(tZ)]exp(-tr)/t by integrating Markov's inequality.
+    tests = []
+    norm = _mixed_transform(k, T, p, base_tilt) if base_tilt else 0.
+    for sign in (-1, 1):
+        entries = []
+        for b in (1., 2., 4., 6.):
+            t = b * sign / sd
+            try:
+                ell = _mixed_transform(k, T, p, base_tilt + t) - norm - mean * t
+            except (FloatingPointError, np.linalg.LinAlgError, OverflowError):
+                continue
+            if np.isfinite(ell):
+                entries.append((ell, b))
+        if not entries:
+            raise FloatingPointError("no finite exponential-moment interval bound")
+        tests.append(entries)
+    R = 9.
+    for _ in range(18):
+        bounds = []
+        overs = []
+        for entries in tests:
+            u, b = min(entries, key=lambda a:a[0] - a[1] * R)
+            logb = u - b * R
+            bound = math.exp(min(0., logb))
+            bounds.append(bound)
+            overs.append(math.exp(min(0., logb)) / b)
+        if sum(bounds) <= tol:
+            return R, {'outside_mass_bound': sum(bounds),
+                      'outside_abs_cash_bound': sum(bounds) * (abs(mean) + R * sd) + sd * sum(overs)}
+        R *= 1.45
+    raise FloatingPointError("transform interval cannot be certified to requested mass tolerance")
+
+
+def _block_atoms(k, T, p, tilt, log_norm):
+    # An atom requires all holding intervals with positive length to be noiseless.
+    # Allow a final boundary jump into a diffusing phase if its holding time is zero.
+    B = k.block_seconds
+    steps, rem = k._block_time(T)
+    zero = k.cov[:, 0, 0] == 0
+    ids = np.flatnonzero(zero)
+    if steps == 0:
+        values = T * k.wealth_drift[ids]
+        probs = p[ids]
+        live = probs > 0
+        return list(values[live]), list(np.exp(np.log(probs[live]) + tilt * values[live] - log_norm))
+    internal = zero[k.source] & zero[k.destination]
+    costs = B * k.wealth_drift[k.source] + k.gain
+    base = costs[internal][0] if internal.any() else 0.
+    if not np.any(p[ids]):
+        return [], []
+    if steps > 1 and np.any(costs[internal] != base):
+        return None
+    if steps == 1:
+        phase = p[ids]
+        log_scale = 0.
+    else:
+        P = k.matrix()[np.ix_(ids, ids)]
+        r = max(abs(np.linalg.eigvals(P)))
+        if r == 0:
+            if steps - 1 >= len(ids):
+                return [], []
+            phase = _checked_product(p[ids], _checked_power(P, steps - 1))
+            log_scale = 0.
+        else:
+            phase = _checked_product(p[ids], _checked_power(P / r, steps - 1))
+            log_scale = (steps - 1) * math.log(r)
+    expanded = np.zeros(k.n)
+    expanded[ids] = phase
+    live = zero[k.source] & ((rem == 0) | zero[k.destination]) & (expanded[k.source] > 0)
+    val = (steps - 1) * base + costs[live] + rem * k.wealth_drift[k.destination[live]]
+    with np.errstate(under="ignore"):
+        pr = np.exp(log_scale + np.log(expanded[k.source[live]]) + np.log(k.weight[live]) +
+                  tilt * val - log_norm)
+    unique, rev = np.unique(val, return_inverse=True)
+    prob = np.bincount(rev, pr, minlength=len(unique)).astype(float)
+    live = prob > 0
+    return list(unique[live]), list(prob[live])
+
+
+def _ct_atoms(k, T, p, tilt=0., log_norm=0.):
+    """Complete atoms when all equal-drift transitions among zero-diffusion phases have zero cash mark."""
+    if np.all(k.cov[:, 0, 0] > 0):
+        return [], []
+    if k.block_seconds is not None:
+        return _block_atoms(k, T, p, tilt, log_norm)
+    mask = k.cov[:, 0, 0] == 0
+    Q = k.matrix()
+    vals = []
+    probs = []
+    for d in np.unique(k.wealth_drift[mask]):
+        sel = mask & (k.wealth_drift == d)
+        ids = np.flatnonzero(sel)
+        if np.all(p[ids] == 0):
+            continue
+        internal = sel[k.source] & sel[k.destination]
+        if np.any(k.gain[internal] != 0):
+            return None
+        H = Q[np.ix_(ids, ids)]
+        arg = T * H + (T * tilt * d - log_norm) * np.eye(len(ids))
+        prob = float(_checked_product(_checked_product(p[ids], _matrix_exponential(arg)), np.ones(len(ids))))
+        if prob > 0:
+            vals.append(float(d * T))
+            probs.append(prob)
+    return vals, probs
+
+
+def _atomic_interval(k, T, p, center, sd, tolerance, tilt=0.):
+    """Use finite block support if a rare tilted atom makes variance a poor scale."""
+    if k.block_seconds is not None and not np.any(k.cov[:, 0, 0]):
+        N, step, residual = _exact_block_cash(k, T)
+        low = float(N * min(step) + min(residual))
+        high = float(N * max(step) + max(residual))
+        support = max(abs(center - low), abs(center - high)) / sd
+        # A deterministic window is preferable when already of modest width.
+        if support <= 20:
+            return max(1., support), {'outside_mass_bound': 0., 'outside_abs_cash_bound': 0.}
+        try:
+            R, error = _interval(k, T, p, center, sd, tolerance, base_tilt=tilt)
+            if R < support:
+                return R, error
+        except (FloatingPointError, ValueError, OverflowError, np.linalg.LinAlgError):
+            pass
+        return support, {'outside_mass_bound': 0., 'outside_abs_cash_bound': 0.}
+    return _interval(k, T, p, center, sd, tolerance, base_tilt=tilt)
+
+
+def _uniform_log_mgf(argument, count):
+    r = abs(argument) / count
+    if r < 1e-3:
+        return count * (r * r / 6 - r**4 / 180 + r**6 / 2835)
+    return count * (r + math.log(-math.expm1(-2 * r)) - math.log(2 * r))
+
+
+def _continuous_table(k, T, p, mean, sd, R, atoms, n, cache):
+    av = np.asarray(atoms[0], dtype=float)
+    ap = np.asarray(atoms[1], dtype=float)
+    az = (av - mean) / sd
+    width = 2 * R
+    start = -R
+    dx = width / n
+    modes = np.arange(0, n // 2 + 1)
+    freq = modes * (2 * np.pi / width)
+    for j, u in zip(modes, freq):
+        if j not in cache:
+            phi = _char(k, T, p, u / sd) * np.exp(-1j * u * mean / sd)
+            cache[j] = phi - (_checked_product(ap, np.exp(1j * u * az)) if len(ap) else 0.)
+    # Integrate a wrapped, weakly Gaussian-smoothed continuous density over each bin.
+    # h=2.8 bin widths makes the unresolved Nyquist window smaller than 2e-17.
+    chi = np.array([cache[j] for j in modes])
+    phase = np.exp(-1j * freq * (start + .5 * dx))
+    F = chi * np.sinc(freq * dx / (2 * np.pi)) * np.exp(-.5 * (2.8 * dx * freq)**2) * phase
+    positive = F.copy()
+    positive[-1] = positive[-1].real
+    coeff = np.r_[positive, np.conj(positive[-2:0:-1])]
+    masses = np.fft.fft(coeff).real / n
+    neg = -float(np.minimum(masses, 0).sum())
+    if neg > 2e-8:
+        raise FloatingPointError("Fourier inversion failed positivity check")
+    masses = np.maximum(masses, 0.)
+    cont = max(0., 1 - ap.sum())
+    if cont > 0:
+        masses *= cont / masses.sum()
+    edges = mean + sd * (start + dx * np.arange(n + 1))
+    return _Table(av, ap, edges, masses), {'smoothing_cash_sd': 2.8 * dx * sd, 'negative_mass_clipped': neg}
+
+
+def _infer_tick(values):
+    """Positive exact rational gcd; units can be arbitrarily small."""
+    values = [x if isinstance(x, Fraction) else Fraction.from_float(float(x)) for x in values if x]
+    if not values:
+        return None
+    den = math.lcm(*(x.denominator for x in values))
+    numerator = math.gcd(*(abs(x.numerator) * (den // x.denominator) for x in values))
+    return Fraction(numerator, den)
+
+
+def _lattice_values(offset, tick, lo, count):
+    # Anchor at the exact first nonnegative lattice point. The preceding point
+    # and that point can be much smaller than one ULP of the original offset.
+    first = math.ceil(-offset / tick)
+    remainder = offset + first * tick
+    relative = lo - first
+    vals = float(remainder) + (relative + np.arange(count, dtype=float)) * float(tick)
+    for j in (first - 1, first):
+        if lo <= j < lo + count:
+            vals[j - lo] = float(offset + j * tick)
+    return vals
+
+
+def _lattice_fourier(k, T, p, n, lo, jumps, tail, tilt=0., tick=1.):
+    """DFT of lattice residues, from bounded-size batches of phase matrices.
+
+    All phases are computed from integer residues to avoid subtracting a large
+    30-day deterministic shift from an equally large Fourier argument.
+    """
+    nstate = k.n
+    batch = max(1, min(512, (64 * 1024**2) // (16 * max(1, 6 * nstate**2 + 3 * len(jumps)))))
+    J = np.fromiter((a % n for a in jumps), dtype=np.int64)
+    end = np.fromiter((a % n for a in tail), dtype=np.int64)
+    ns = n // 2 + 1
+    out = np.empty(ns, dtype=complex)
+    scale = 2j * np.pi / n
+    B = k.block_seconds
+    N = k._block_time(T)[0] if B is not None else None
+    # A real tilt around a deep-loss endpoint leaves Fourier calculations centered.
+    weight = k.weight * np.exp(tilt * np.array([float(tick * j) for j in jumps])) if tilt else k.weight
+    terminal = np.exp(tilt * np.array([float(tick * j) for j in tail])) if tilt else np.ones(nstate)
+    ct_shift = 0.
+    if tilt:
+        base = k._aggregate(weight)
+        if B is None:
+            base -= np.diag(k.row_weight)
+            ct_shift = float(np.linalg.eigvals(base).real.max())
+        else:
+            radius = max(abs(np.linalg.eigvals(base)))
+            weight = weight / radius
+    for start in range(0, ns, batch):
+        modes = np.arange(start, min(ns, start + batch), dtype=np.int64)
+        phase = scale * ((modes[:, None] * J[None, :]) % n)
+        A = np.zeros((len(modes), nstate, nstate), dtype=complex)
+        if B is None:
+            for j, (src, dst, w) in enumerate(zip(k.source, k.destination, weight)):
+                if src == dst:
+                    A[:, src, src] += (w * np.expm1(phase[:, j]) + (w - k.weight[j]))
+                else:
+                    A[:, src, src] -= k.weight[j]
+                    A[:, src, dst] += w * np.exp(phase[:, j])
+            if ct_shift:
+                A[:, np.arange(nstate), np.arange(nstate)] -= ct_shift
+            if nstate == 1:
+                raw = np.exp(T * A[:, 0, 0])
+            else:
+                eig, U = np.linalg.eig(A)
+                cond = np.linalg.cond(U)
+                use = cond < 1e6
+                raw = np.empty(len(A), dtype=complex)
+                if np.any(use):
+                    eu = eig[use]
+                    modes_exp = np.exp(T * (np.minimum(eu.real, 0.) + 1j * eu.imag))
+                    rhs = np.ones((int(use.sum()), nstate, 1))
+                    sol = np.linalg.solve(U[use], rhs).squeeze(-1)
+                    raw[use] = ((_checked_product(p, U[use])) * modes_exp * sol).sum(axis=1)
+                for j in np.flatnonzero(~use):
+                    raw[j] = _checked_product(_checked_product(p, _matrix_exponential(T * A[j])), np.ones(nstate))
+        else:
+            for j, (src, dst, w) in enumerate(zip(k.source, k.destination, weight)):
+                A[:, src, dst] += w * np.exp(phase[:, j])
+            endphase = terminal[None, :] * np.exp(scale * ((modes[:, None] * end[None, :]) % n))
+            raw = ((_checked_product(p, _checked_power(A, N))) * endphase).sum(axis=1)
+        out[modes] = raw * np.exp(-scale * ((modes * (lo % n)) % n))
+    norm = out[0].real
+    if norm <= 0 or not np.isfinite(norm):
+        raise FloatingPointError("tilted lattice normalization failed")
+    return out / norm
+
+
+def _lattice_table(k, T, p, mean, sd, atol, max_bins, tick=None):
+    if np.any(k.cov[:, 0, 0] > 0):
+        return None
+    finite_bounds = None
+    if k.block_seconds is None:
+        if np.any(k.wealth_drift != k.wealth_drift[0]):
+            return None
+        step_part = [Fraction.from_float(float(x)) for x in k.gain]
+        last_part = [Fraction(0)] * k.n
+        offset = Fraction.from_float(float(k.wealth_drift[0])) * Fraction.from_float(float(T))
+    else:
+        N, steps, partial = _exact_block_cash(k, T)
+        step_part = [a - steps[0] for a in steps]
+        last_part = [a - partial[0] for a in partial]
+        offset = N * steps[0] + partial[0]
+    vals = step_part + last_part
+    if tick is not None and (not np.isfinite(float(tick)) or tick <= 0):
+        raise ValueError("lattice tick must be finite and positive")
+    tick = _infer_tick(vals) if tick is None else Fraction.from_float(float(tick))
+    if tick is None or not float(tick):
+        return None
+    units = [x / tick for x in vals]
+    if any(x.denominator != 1 for x in units):
+        # A nonzero remainder cannot be rounded to zero at a strict loss boundary.
+        return None
+    jumps = [int(x) for x in units[:len(step_part)]]
+    tail = [int(x) for x in units[len(step_part):]]
+    full = False
+    if k.block_seconds is not None:
+        low = N * min(jumps) + min(tail)
+        high = N * max(jumps) + max(tail)
+        length = high - low + 1
+        full = length <= max_bins
+    if full:
+        R = 0.
+        err = {'outside_mass_bound': 0., 'outside_abs_cash_bound': 0.}
+        lo = low
+    else:
+        R, err = _interval(k, T, p, mean, sd, atol)
+        if 2 * R * sd > float(tick) * max(0, max_bins - 5):
+            return None
+        length = math.ceil(2 * R * sd / float(tick)) + 5
+        lo = math.floor((Fraction.from_float(mean - R * sd) - offset) / tick) - 2
+    n = 1<<(max(2, length) - 1).bit_length()
+    if n > max_bins:
+        return None
+    phi = _lattice_fourier(k, T, p, n, lo, jumps, tail)
+    phi[-1] = phi[-1].real
+    prob = np.fft.fft(np.r_[phi, np.conj(phi[-2:0:-1])]).real / n
+    neg = -np.minimum(prob, 0.).sum()
+    if neg > max(1e-8, atol):
+        raise FloatingPointError("lattice inversion lost positivity")
+    prob = np.maximum(prob, 0.)
+    if full:
+        prob = prob[:length]
+    prob /= prob.sum()
+    vals = _lattice_values(offset, tick, lo, len(prob))
+    return _Table(vals, prob), (offset, jumps, tail, tick), dict(err, method='full-support lattice DFT' if full else 'lattice DFT with bounded wrap mass',
+                                  tick=float(tick), roundoff_neg_mass=float(neg), bins=n, R=R,
+                                  lower=float(vals.min()), upper=float(vals.max()))
+
+
+def _saddle_loss(k, T, p, mean, var, lattice=None):
+    """Finite-horizon rare-tail estimate from a Gaussian *under the endpoint tilt*.
+
+    Also returns the rigorous Chernoff bound, since a Gaussian tilt approximation
+    alone is not a certified extreme-tail probability.
+    """
+    if mean == 0 or var <= 0:
+        return None
+    sign = -1. if mean > 0 else 1.
+    target = 0.
+    if lattice is not None:
+        origin, tick = lattice
+        idx = math.ceil(-origin / tick)
+        target = float(origin + (idx - 1 if sign < 0 else idx) * tick)
+        tick = float(tick)
+    hi = min(abs(mean) / var, 1 / math.sqrt(var))
+    lo = 0.
+    try:
+        for _ in range(90):
+            ell, d = _mixed_transform(k, T, p, sign * hi, True)
+            if sign * (d - target) >= 0:
+                break
+            hi *= 2
+        else:
+            return None
+        for _ in range(60):
+            mid = (hi + lo) / 2
+            ell, d = _mixed_transform(k, T, p, sign * mid, True)
+            if sign * (d - target) >= 0:
+                hi = mid
+            else:
+                lo = mid
+            if hi - lo < 1e-10 * max(hi, 1e-16):
+                break
+        t = sign * (hi + lo) / 2
+        ell = _mixed_transform(k, T, p, t)
+        h = max(.025 / math.sqrt(var), 16 * np.finfo(float).eps * abs(t))
+        def slope(x):
+            return _mixed_transform(k, T, p, x, True)[1]
+        v = (slope(t + h) - slope(t - h)) / (2 * h)
+        v2 = (slope(t + h / 2) - slope(t - h / 2)) / h
+        if v <= 0 or v2 <= 0 or abs(v2 / v - 1) > .03:
+            return None
+        r = abs(t) * np.sqrt(v2)
+        if r > 36:
+            # Evaluate exp(r²/2) Phi(−r) without cancelling its quadratic term.
+            z = 1 / (r * r)
+            ratio = 1 - z + 3 * z * z - 15 * z**3 + 105 * z**4
+            correction = -math.log(r) - .5 * math.log(2 * math.pi) + math.log(ratio)
+        else:
+            correction = .5 * r * r + _normal_logtail(r)
+        mode = "finite endpoint exponential tilt with Gaussian approximation"
+        if lattice is not None:
+            step = tick / math.sqrt(v2)
+            # Sum tilted normal cell masses at the actual strict/inclusive boundary.
+            stops = min(40 / max(abs(t) * tick, 1e-300), 11 / max(step, 1e-300))
+            if stops < 100000:
+                j = np.arange(int(math.ceil(stops)) + 1)
+                approx = step * np.exp(-abs(t) * tick * j - .5 * (j * step)**2).sum() / math.sqrt(2 * math.pi)
+                if not 0 < approx < 1.05:
+                    return None
+                correction = math.log(min(1., approx))
+            else:
+                # Euler boundary term for an almost continuous local lattice.
+                correction = math.log(math.exp(correction) + .5 * step / math.sqrt(2 * math.pi))
+            mode = "finite endpoint exponential tilt with lattice local-normal approximation"
+        log_bound = ell - t * target
+        lp = min(0., log_bound + correction)
+        return {'loss_probability': math.exp(lp) if sign < 0 else -math.expm1(lp),
+                'log_rare_side_probability': lp, 'log_loss_probability': lp if sign < 0 else math.log(-math.expm1(lp)),
+                'log_chernoff_bound_for_rare_side': float(min(0., log_bound)),
+                'rare_side': 'loss' if sign < 0 else 'nonloss',
+                'method': mode, 'strict_boundary': float(target),
+                'tilt': float(t), 'tilted_variance': float(v2)}
+    except (FloatingPointError, OverflowError, np.linalg.LinAlgError, ValueError):
+        return None
+
+
+def _tilted_lattice_loss(k, T, p, proposal, parts, tick, max_bins):
+    t = proposal['tilt']
+    target = proposal['strict_boundary']
+    v = proposal['tilted_variance']
+    offset, jumps, tail, tick = parts
+    try:
+        R, bound = _interval(k, T, p, target, math.sqrt(v), 1e-13, base_tilt=t)
+        width = R * math.sqrt(v)
+        if 2 * width > float(tick) * max(0, max_bins - 5):
+            return None
+        n = 1<<(max(2, math.ceil(2 * width / float(tick)) + 5) - 1).bit_length()
+        if n > max_bins:
+            return None
+        lo = math.floor((Fraction.from_float(target - width) - offset) / tick) - 2
+        F = _lattice_fourier(k, T, p, n, lo, jumps, tail, t, tick)
+        F[-1] = F[-1].real
+        pp = np.fft.fft(np.r_[F, np.conj(F[-2:0:-1])]).real / n
+        negative = -np.minimum(pp, 0.).sum()
+        if negative > 2e-8:
+            return None
+        pp = np.maximum(pp, 0.)
+        pp /= pp.sum()
+        x = _lattice_values(offset, tick, lo, n)
+        first = math.ceil(-offset / tick) - lo
+        active = (np.arange(n) < first) if t < 0 else (np.arange(n) >= first)
+        factor = np.sum(pp[active] * np.exp(-t * (x[active] - target)))
+        if factor <= 0:
+            return None
+        ell = _mixed_transform(k, T, p, t)
+        lp = min(0., ell - t * target + math.log(factor))
+        return {'loss_probability': math.exp(lp) if t < 0 else -math.expm1(lp),
+                'log_rare_side_probability': lp, 'log_loss_probability': lp if t < 0 else math.log(-math.expm1(lp)),
+                'method': 'endpoint-tilted finite lattice inversion', 'tilt': t,
+                'rare_side': proposal['rare_side'], 'strict_boundary': target,
+                'log_chernoff_bound_for_rare_side': ell - t * target,
+                'outside_tilted_mass_bound': bound['outside_mass_bound'],
+                'negative_mass_clipped': float(negative),
+                'conditional_factor': factor, 'bins': n}
+    except (FloatingPointError, OverflowError, ValueError, np.linalg.LinAlgError):
+        return None
+
+
+def _tilted_cf(k, T, p, t):
+    """Normalized E[exp((t+iu)Y)]/E[exp(tY)] without forming huge real MGFs."""
+    B = k.block_seconds
+    a = k.wealth_drift
+    v = k.cov[:, 0, 0]
+    if B is None:
+        K = k.matrix(t)
+        shift = float(np.linalg.eigvals(K).real.max())
+        base = K - shift * np.eye(k.n)
+        w = k.weight * np.exp(t * k.gain)
+        def raw(u):
+            H = base.astype(complex)
+            np.add.at(H, (k.source, k.destination), w * np.expm1(1j * u * k.gain))
+            H[np.diag_indices(k.n)] += 1j * u * (a + t * v) - .5 * u * u * v
+            eig, U = np.linalg.eig(H)
+            if np.linalg.cond(U) < 1e6:
+                ex = np.exp(T * (np.minimum(eig.real, 0.) + 1j * eig.imag))
+                return _checked_product(_checked_product(p, U), ex * np.linalg.solve(U, np.ones(k.n)))
+            return _checked_product(_checked_product(p, _matrix_exponential(T * H)), np.ones(k.n))
+    else:
+        N, rem = k._block_time(T)
+        mean = k.gain + B * a[k.source]
+        variance = B * v[k.source]
+        logw = np.log(k.weight) + t * mean + .5 * t * t * variance
+        wm = np.exp(logw - max(logw))
+        M = k._aggregate(wm)
+        wm /= max(abs(np.linalg.eigvals(M)))
+        endlog = rem * (t * a + .5 * t * t * v)
+        end = np.exp(endlog - max(endlog))
+        def raw(u):
+            H = k._aggregate(wm * np.exp(1j * u * (mean + t * variance) - .5 * u * u * variance))
+            endpoint = end * np.exp(rem * (1j * u * (a + t * v) - .5 * u * u * v))
+            return _checked_product(_checked_product(p, _checked_power(H, N)), endpoint)
+    norm = raw(0).real
+    if not np.isfinite(norm) or norm <= 0:
+        raise FloatingPointError("real tilted norm unresolved")
+    return lambda u:raw(u) / norm
+
+
+def _tilted_continuous_loss(k, T, p, proposal, atoms, automatic):
+    t = proposal['tilt']
+    sd = math.sqrt(proposal['tilted_variance'])
+    # Reflect the upper tail to a lower tail; include a zero atom for nonloss only.
+    sign = 1. if t < 0 else -1.
+    a = abs(t) * sd
+    if a < .05:
+        return None
+    try:
+        ell = _mixed_transform(k, T, p, t)
+        phi = _tilted_cf(k, T, p, t)
+        if automatic:
+            tilted_atoms = _ct_atoms(k, T, p, t, ell)
+            if tilted_atoms is None:
+                return None
+            ay, ap = map(np.asarray, tilted_atoms)
+        else:
+            ay, base = map(np.asarray, atoms)
+            nonzero = base > 0
+            ay = ay[nonzero]
+            base = base[nonzero]
+            ap = np.exp(np.log(base) + t * ay - ell)
+        az = sign * ay / sd
+        take = (az < 0) if sign > 0 else (az <= 0)
+        af = float(_checked_product(ap[take], np.exp(a * az[take]))) if len(ap) else 0.
+        cache = {}
+        def eval_u(u):
+            if u not in cache:
+                ch = phi(sign * u / sd) - (_checked_product(ap, np.exp(1j * u * az)) if len(ap) else 0.)
+                cache[u] = float((ch / (a - 1j * u)).real) / math.pi
+            return cache[u]
+        nodes, w = np.polynomial.legendre.leggauss(10)
+        total = 0.
+        prev = None
+        check = 0
+        start = 0
+        for bound in (12, 24, 48, 96, 192, 384, 768):
+            for i in range(start, bound, 2):
+                points = i + 1 + nodes
+                total += sum(weight * eval_u(u) for u, weight in zip(points, w))
+            factor = total + af
+            change = abs(factor - prev) if prev is not None else np.inf
+            if factor > 0 and change < max(2e-12, 3e-6 * factor):
+                check += 1
+            else:
+                check = 0
+            if check == 2:
+                break
+            prev = factor
+            start = bound
+        else:
+            return None
+        lp = min(0., ell + math.log(factor))
+        return {'loss_probability': math.exp(lp) if sign > 0 else -math.expm1(lp),
+                'log_rare_side_probability': lp, 'log_loss_probability': lp if sign > 0 else math.log(-math.expm1(lp)),
+                'method': 'endpoint-tilted finite Fourier integral with atoms restored',
+                'rare_side': proposal['rare_side'], 'log_chernoff_bound_for_rare_side': ell,
+                'tilt': t, 'conditional_factor': factor, 'last_integral_change': change,
+                'cutoff_standardized_frequency': bound, 'tilted_atom_probability': float(ap.sum())}
+    except (FloatingPointError, OverflowError, ValueError, np.linalg.LinAlgError):
+        return None
+
+
+def _empirical_outputs(samples, capital):
+    a = np.asarray(samples.wealth if hasattr(samples, 'wealth') else samples, dtype=float)
+    if a.ndim != 1 or len(a) < 2 or not np.isfinite(a).all():
+        raise ValueError("need finite independent cash paths")
+    n = len(a)
+    s = np.sort(a)
+    index = lambda p: max(0, min(n - 1, math.ceil(n * p) - 1))
+    q = {p: float(s[index(p)] / capital) for p in _QUANTILES}
+    v = s[index(.05)]
+    influence = (v + np.minimum(a - v, 0) / .05) / capital
+    loss = float(np.mean(a < 0))
+    ranks = {p: (float(s[index(max(0, p - 3 * math.sqrt(p * (1 - p) / n)))] / capital),
+              float(s[index(min(1, p + 3 * math.sqrt(p * (1 - p) / n)))] / capital)) for p in _QUANTILES}
+    return {'quantiles': q, 'es05': float(influence.mean()), 'loss_probability': loss,
+            'diagnostics': {'method': 'empirical from supplied independent finite-horizon paths', 'paths': n,
+                           'loss_standard_error': math.sqrt(loss * (1 - loss) / (n - 1)),
+                           'zero_observed_loss_upper_95': -math.expm1(math.log(.05) / n) if loss == 0 else None,
+                           'es05_standard_error': float(influence.std(ddof=1) / math.sqrt(n)),
+                           'quantile_rank_ranges_approx_3se': ranks}}
+
+
+def _half_block_outputs(k, T, p, capital, budget):
+    """Finite atomic CDF/ES by conditioning between two enumerated subpaths.
+
+    Each double input mark is taken as its exact binary rational, so support
+    comparisons at zero and at an atom need no invented fixed cash quantum.
+    """
+    if k.block_seconds is None or np.any(k.cov[:, 0, 0] > 0):
+        return None
+    N, rem = k._block_time(T)
+    if N < 2 or N * len(k.weight) > budget:
+        return None
+    _, cash, terminal = _exact_block_cash(k, T)
+    den = max(x.denominator for x in cash + terminal)
+    integers = [x.numerator * (den // x.denominator) for x in cash + terminal]
+    step, tail = integers[:len(cash)], integers[len(cash):]
+    # Aggregate indistinguishable branches before extending a partial path.
+    branches = [{} for _ in p]
+    for i, j, w, value in zip(k.source, k.destination, k.weight, step):
+        key = (int(j), value)
+        branches[i][key] = branches[i].get(key, 0.) + w
+    work = 0
+    def propagate(dist, count):
+        nonlocal work
+        for _ in range(count):
+            out = [{} for _ in p]
+            for i, prior in enumerate(dist):
+                work += len(prior) * len(branches[i])
+                if work > budget:
+                    return None
+                for (j, gain), rate in branches[i].items():
+                    dest = out[j]
+                    for x, prob in prior.items():
+                        new = x + gain
+                        dest[new] = dest.get(new, 0.) + rate * prob
+            dist = out
+        return dist
+
+    left_steps = N // 2
+    prefix = propagate([({0: float(prob)} if prob else {}) for prob in p], left_steps)
+    if prefix is None:
+        return None
+    halves = []
+    for j, prefix_law in enumerate(prefix):
+        if not prefix_law:
+            continue
+        start = [{} for _ in p]
+        start[j][0] = 1.
+        suffix = propagate(start, N - left_steps)
+        if suffix is None:
+            return None
+        joint = {}
+        for end, d in enumerate(suffix):
+            for g, weight in d.items():
+                v = g + tail[end]
+                joint[v] = joint.get(v, 0.) + weight
+        x = sorted(prefix_law)
+        y = sorted(joint)
+        wx = np.array([prefix_law[u] for u in x])
+        py = np.array([joint[v] for v in y])
+        py /= py.sum()
+        # Integer vectorized search can safely use int64 only if adding or
+        # subtracting a bracket point cannot overflow. Otherwise use Python ints.
+        span = max(map(abs, (x[0], x[-1], y[0], y[-1])))
+        dtype = np.int64 if span <= (2**62 - 1) // 3 else object
+        xa = np.array(x, dtype=dtype)
+        ya = np.array(y, dtype=dtype)
+        xc = np.array([u / den for u in x])
+        yc = np.array([v / den for v in y])
+        pc = np.r_[0., np.cumsum(py)]
+        mc = np.r_[0., np.cumsum(py * yc)]
+        survival = np.r_[np.cumsum(py[::-1])[::-1], 0.]
+        halves.append((xa, wx, xc, ya, pc, mc, survival))
+
+    low = min(int(x[0]) + int(y[0]) for x, _, _, y, _, _, _ in halves)
+    high = max(int(x[-1]) + int(y[-1]) for x, _, _, y, _, _, _ in halves)
+    total = sum(wx.sum() for _, wx, _, _, _, _, _ in halves)
+    def below(bound, inclusive, need_moment=False, complement=False):
+        prob = first = 0.
+        for x, wx, xc, y, pc, mc, survival in halves:
+            at = np.searchsorted(y, bound - x, side='right' if inclusive else 'left')
+            local = survival[at] if complement else pc[at]
+            prob += np.sum(wx * local)
+            if need_moment:
+                first += np.sum(wx * (xc * local + mc[at]))
+        return float(prob / total), float(first / total)
+    def inverse(alpha):
+        l, h = low, high
+        while l < h:
+            mid = (l + h) // 2
+            if below(mid, True)[0] >= alpha:
+                h = mid
+            else:
+                l = mid + 1
+        return h
+    quant = {alpha: inverse(alpha) for alpha in _QUANTILES}
+    cut = quant[.05]
+    prob, first = below(cut, False, True)
+    nonloss = below(0, False, complement=True)[0]
+    return {'log_nonloss_probability': math.log(nonloss) if nonloss else -np.inf,
+            'loss_probability': below(0, False)[0],
+            'quantiles': {alpha: v / den / capital for alpha, v in quant.items()},
+            'es05': (first + (cut / den) * (.05 - prob)) / (.05 * capital),
+            'distribution_status': 'exact',
+            'diagnostics': {'method': 'finite conditional half-path sums', 'branch_extensions': work,
+                           'support_low': low / den, 'support_high': high / den,
+                           'prefix_entries': sum(len(t[0]) for t in halves),
+                           'suffix_entries': sum(len(t[3]) for t in halves)}}
+
+
+def _bounded_histogram(characteristic, center, sd, half_width, n, cache):
+    """Periodic cell probabilities after adding a sum of eight bounded uniforms."""
+    order = 8
+    width = 2 * half_width * sd
+    dx = width / n
+    epsilon = 16 * dx
+    start = center - width / 2
+    modes = np.arange(n // 2 + 1)
+    u = modes * (2 * np.pi / width)
+    for index, frequency in zip(modes, u):
+        if index not in cache:
+            cache[index] = characteristic(frequency) * np.exp(-1j * frequency * center)
+    coeff = np.array([cache[i] for i in modes])
+    window = np.sinc(u * epsilon / (order * np.pi))**order
+    cell = np.sinc(u * dx / (2 * np.pi))
+    F = coeff * window * cell * np.exp(1j * u * (width / 2 - dx / 2))
+    F[-1] = F[-1].real
+    mass = np.fft.fft(np.r_[F, np.conj(F[-2:0:-1])]).real / n
+    negative = -float(np.minimum(mass, 0.).sum())
+    if negative > 3e-5:
+        raise FloatingPointError("bounded-jitter Fourier inversion lost positivity")
+    mass = np.maximum(mass, 0.)
+    mass /= mass.sum()
+    edges = start + np.arange(n + 1) * dx
+    cutoff = n // 2
+    factor = (order * width / (2 * np.pi * epsilon * cutoff))**order
+    fourier_bound = (2 / (np.pi * order) + 2 / (np.pi * cutoff)) * factor
+    return _Table((), (), edges, mass), {
+        'jitter_cash_bound': epsilon, 'cell_cash_width': dx,
+        'fourier_cdf_truncation_bound': fourier_bound, 'clipped_negative_mass': negative,
+        'jitter_uniform_count': order, 'bins': n,
+    }
+
+
+def _cash_band(table, diagnostic, outside, cash_first, capital):
+    eps = diagnostic['jitter_cash_bound']
+    dx = diagnostic['cell_cash_width']
+    eta = min(1., outside + diagnostic['fourier_cdf_truncation_bound'] +
+              2 * diagnostic['clipped_negative_mass'] + 32 * np.finfo(float).eps)
+    D = eps + dx
+    left, right = table.edges[0], table.edges[-1]
+    quantile_ranges = {}
+    for q in _QUANTILES:
+        qlo = table.quantile(q - eta) - D if q > eta else -np.inf
+        qhi = table.quantile(q + eta) + D if q + eta < 1 else np.inf
+        quantile_ranges[q] = (qlo / capital, qhi / capital)
+    strict = (max(0., table.below(-D)[0] - eta), min(1., table.below(D)[0] + eta))
+    es = table.outputs(capital)['es05']
+    transport = ((right - left) * eta + cash_first +
+                 (max(abs(left), abs(right)) + eps) * outside)
+    es_error = (D + transport / .05) / capital
+    return {'cdf_error_at_bin_edges': eta, 'strict_loss_bounds': strict,
+            'quantile_bounds_roi': quantile_ranges,
+            'es05_bounds_roi': (es - es_error, es + es_error)}
+
+
+def _truncated_weight(table, rate, stop):
+    """Integral of exp(rate*(x-stop)) on x<stop against a uniform-bin histogram."""
+    lo, hi = table.edges[:-1], table.edges[1:]
+    upper = np.minimum(hi, stop)
+    width = np.maximum(upper - lo, 0.)
+    use = (width > 0) & (table.masses > 0)
+    if not np.any(use):
+        return 0.
+    # Since upper<=stop, neither exponential grows at a far-loss endpoint.
+    value = (table.masses[use] * np.exp(rate * (upper[use] - stop)) *
+             (-np.expm1(-rate * width[use])) / (rate * (hi[use] - lo[use])))
+    return float(np.sum(value))
+
+
+def _atomic_numeric(k, T, p, mean, sd, capital, max_bins, wrap_tolerance):
+    """Bounded-jitter approximation when atomic support is too large or incommensurate."""
+    R, wrap = _atomic_interval(k, T, p, mean, sd, wrap_tolerance)
+    radius = 1.25 * R
+    # For n>=256, radius minus the maximum perturbation is >=R.
+    cache = {}
+    previous = None
+    n = 256
+    while n <= max_bins:
+        table, diag = _bounded_histogram(lambda u: _char(k, T, p, u), mean, sd, radius, n, cache)
+        current = table.outputs(capital)
+        diff = (np.inf if previous is None else
+                max(abs(current['quantiles'][q] - previous['quantiles'][q]) for q in _QUANTILES))
+        if 2 * n > max_bins:
+            break
+        previous = current
+        n *= 2
+    band = _cash_band(table, diag, wrap['outside_mass_bound'],
+                      wrap['outside_abs_cash_bound'], capital)
+    current['distribution_status'] = 'numeric'
+    current['diagnostics'] = dict(diag, **band, **wrap,
+                                  method='bounded terminal jitter on an unresolved atomic support',
+                                  quantile_grid_change_roi=diff)
+    # A one-sided perturbation excludes the zero atom from strict loss, even
+    # in the refinement limit. A centered CDF would count half of that atom.
+    current['loss_probability'] = table.below(-diag['jitter_cash_bound'])[0]
+    loss = current['loss_probability']
+    lo, hi = band['strict_loss_bounds']
+    if lo <= loss <= hi and min(loss, 1 - loss) >= 1e-6 and abs(mean) < radius * sd:
+        return current
+    if k._downside() == 'monotone':
+        current['loss_probability'] = 0.
+        current['diagnostics']['loss_method'] = 'pathwise nondecreasing'
+        current['diagnostics']['strict_loss_bounds'] = (0., 0.)
+        return current
+    proposal = _saddle_loss(k, T, p, mean, sd * sd)
+    if proposal is None:
+        current['loss_probability'] = None
+        current['diagnostics']['loss_method'] = 'strict probability bracket only'
+        return current
+    t = proposal['tilt']
+    sign = 1. if t < 0 else -1.
+    st = math.sqrt(proposal['tilted_variance'])
+    ell = _mixed_transform(k, T, p, t)
+    try:
+        R, tail_wrap = _atomic_interval(k, T, p, 0., st, min(1e-12, wrap_tolerance), tilt=t)
+        phi = _tilted_cf(k, T, p, t)
+        U, info = _bounded_histogram(lambda u: phi(sign * u), 0., st, 1.25 * R, n, {})
+        D = info['jitter_cash_bound'] + info['cell_cash_width']
+        eps_cdf = (tail_wrap['outside_mass_bound'] + info['fourier_cdf_truncation_bound']
+                   + 2 * info['clipped_negative_mass'] + 32 * np.finfo(float).eps)
+        a = abs(t)
+        left = max(0., _truncated_weight(U, a, -D) - 2 * eps_cdf)
+        right = min(1., _truncated_weight(U, a, D) + 2 * eps_cdf)
+        lower_log = ell - 2 * a * D + math.log(left) if left else -np.inf
+        upper_log = min(ell, ell + 2 * a * D + math.log(right)) if right else ell
+        if sign < 0:
+            lower_log = max(lower_log, _zero_path_log(k, T, p, require_nonpositive=False))
+        # V=Y<0 for loss, V=-Y<=0 for inclusive nonloss.
+        boundary = -D if sign > 0 else D
+        factor = _truncated_weight(U, a, boundary)
+        if factor <= 0:
+            raise FloatingPointError("unresolved conditional tail")
+        log_device = _uniform_log_mgf(a * info['jitter_cash_bound'], info['jitter_uniform_count'])
+        log_factor = a * boundary + math.log(factor) - log_device
+        lp = float(np.clip(ell + log_factor, lower_log, upper_log))
+        current['loss_probability'] = math.exp(lp) if sign > 0 else -math.expm1(lp)
+        current['log_loss_probability'] = lp if sign > 0 else math.log(-math.expm1(lp))
+        current.update(_tail_logs(lp, sign > 0))
+        current['loss_status'] = 'numeric'
+        current['diagnostics']['loss_tail'] = {
+            'method': 'finite endpoint tilt with bounded terminal jitter',
+            'rare_side': 'loss' if sign > 0 else 'nonloss',
+            'log_rare_side_probability': lp, 'log_rare_side_bounds': (lower_log, upper_log),
+            'log_chernoff_bound_for_rare_side': ell, 'tilt': t,
+            'log_conditional_factor': log_factor, 'cash_bound': D, 'bins': n,
+            'conditional_cdf_error_at_bin_edges': eps_cdf,
+        }
+        if lower_log > -700:
+            lpr, upr = math.exp(lower_log), math.exp(upper_log)
+            current['diagnostics']['strict_loss_bounds'] = ((lpr, upr) if sign > 0
+                                                            else (1 - upr, 1 - lpr))
+    except (FloatingPointError, OverflowError, ValueError, np.linalg.LinAlgError):
+        current['loss_probability'] = proposal.pop('loss_probability')
+        current['log_loss_probability'] = proposal.pop('log_loss_probability')
+        current.update(_tail_logs(proposal['log_rare_side_probability'], proposal['rare_side'] == 'loss'))
+        current['loss_status'] = 'leading order'
+        current['diagnostics']['loss_tail'] = proposal
+    return current
+
+
+def _zero_path_log(k, T, p, *, require_nonpositive):
+    """Log mass of paths with zero cash in every holding interval and at every mark.
+
+    If all attainable increments are nonpositive, these paths exhaust nonloss.
+    For a signed kernel their probability supplies a lower bound on inclusive nonloss.
+    """
+    ids = list(range(k.n)) if k.irreducible else k._reach(np.flatnonzero(p), k._out)
+    reachable = np.zeros(k.n, dtype=bool)
+    reachable[ids] = True
+    usable = reachable[k.source]
+    if require_nonpositive and np.any(k.cov[ids, 0, 0] > 0):
+        return None
+    if k.block_seconds is None:
+        if require_nonpositive and (np.any(k.gain[usable] > 0) or np.any(k.wealth_drift[ids] > 0)):
+            return None
+        zero = reachable & (k.wealth_drift == 0) & (k.cov[:, 0, 0] == 0)
+        start = np.flatnonzero(zero & (p > 0))
+        if not len(start):
+            return -np.inf
+        adjacency = [[] for _ in range(k.n)]
+        keep = zero[k.source] & zero[k.destination] & (k.gain == 0)
+        for i, j in zip(k.source[keep], k.destination[keep]):
+            if i != j:
+                adjacency[i].append(j)
+        allowed = k._reach(start, adjacency)
+        generator = np.zeros((k.n, k.n))
+        off = k.source != k.destination
+        kill_or_move = off | (k.gain != 0)
+        np.add.at(generator, (k.source[kill_or_move], k.source[kill_or_move]), -k.weight[kill_or_move])
+        move = off & keep
+        np.add.at(generator, (k.source[move], k.destination[move]), k.weight[move])
+        G = generator[np.ix_(allowed, allowed)]
+        shift = float(np.linalg.eigvals(G).real.max())
+        mass = float(_checked_product(_checked_product(p[allowed], _matrix_exponential(T * (G - shift * np.eye(len(G))))), np.ones(len(G))))
+        if mass <= 0:
+            raise FloatingPointError("zero-cash survival is numerically unresolved")
+        return min(0., T * shift + math.log(mass))
+    N, remainder = k._block_time(T)
+    if require_nonpositive and np.any((k.gain + k.block_seconds * k.wealth_drift[k.source])[usable] > 0):
+        return None
+    if require_nonpositive and remainder and np.any(k.wealth_drift[ids] > 0):
+        return None
+    _, step, residual = _exact_block_cash(k, T)
+    if require_nonpositive and any(u > 0 for i, u in zip(k.source, step) if reachable[i]):
+        return None
+    edges = np.array([u == 0 for u in step]) & (k.cov[k.source, 0, 0] == 0)
+    A = k._aggregate(k.weight * edges)
+    # Nonnegative log-semiring powers retain arbitrarily small endpoint mass.
+    logP = np.full_like(A, -np.inf)
+    logP[A > 0] = np.log(A[A > 0])
+    row = np.full(k.n, -np.inf)
+    row[p > 0] = np.log(p[p > 0])
+    while N:
+        if N & 1:
+            row = np.logaddexp.reduce(row[:, None] + logP, axis=0)
+        N //= 2
+        if N:
+            squared = np.full_like(logP, -np.inf)
+            for i in range(k.n):
+                squared = np.logaddexp(squared, logP[:, i, None] + logP[None, i, :])
+            logP = squared
+    terminal = np.array([u == 0 for u in residual]) & ((remainder == 0) | (k.cov[:, 0, 0] == 0))
+    return min(0., float(np.logaddexp.reduce(row[terminal]))) if terminal.any() else -np.inf
+
+
+def _complete_loss(k, T, p, result):
+    # A strict loss excludes the zero atom; its complement includes all of it.
+    loss = result.get('loss_probability')
+    if T > 0 and (loss is None or loss > .99):
+        zero_log = _zero_path_log(k, T, p, require_nonpositive=True)
+        if zero_log is not None:
+            result['loss_probability'] = -math.expm1(zero_log)
+            result.update(_tail_logs(zero_log, False))
+            result['diagnostics']['loss_method'] = 'exact nonpositive-path zero-cash survival'
+            result['loss_status'] = 'exact'
+    loss = result.get('loss_probability')
+    if loss is not None and 0 < loss < 1:
+        result.setdefault('log_loss_probability', math.log(loss))
+        result.setdefault('log_nonloss_probability', math.log1p(-loss))
+    return result
+
+
+def roi_horizon(kernel, horizon, capital, *, initial=0, samples=None, atoms=None,
+                lattice_tick=None, max_enumeration_ops=150000, max_lattice_bins=262144,
+                max_fourier_bins=8192, wrap_tolerance=1e-9):
+    """Finite-horizon ROI profile. Capital and all cash-support inputs are in quote currency.
+
+    Optional atoms=(cash_values, probabilities) certifies the complete atomic component.
+    Supplied samples are independent terminal cash, or a simulator PathSample, at this
+    exact horizon and initial law. Sampling avoids generic inversion when requested.
+    """
+    k = kernel
+    T = float(horizon)
+    C = float(capital)
+    p = _start(k, initial)
+    if not (np.isfinite(C) and C > 0):
+        raise ValueError("capital must be positive and finite")
+    if not (0 < wrap_tolerance < .01):
+        raise ValueError("invalid inversion error target")
+    if max_fourier_bins < 256:
+        raise ValueError("Fourier grid needs at least 256 cells")
+    automatic_atoms = atoms is None
+    m = finite_moments(k, T, p)
+    mean, var, k3, k4 = m['cumulants']
+    sd = math.sqrt(var)
+    ans = {'horizon_seconds': T, 'capital': C, 'mean': float(mean / C), 'sd': sd / C,
+         'skew': float(k3 / sd**3) if sd > 0 else None,
+         'excess_kurtosis': float(k4 / var**2) if sd > 0 else None,
+         'cash_cumulants': m['cumulants'], 'moment_method': 'finite centered transform coefficients',
+         'mean_residual_cash': m['numeric_residual'][0]}
+    if sd == 0 or _normal_law(k):
+        ans.update(_normal_outputs(mean, sd, C))
+        ans['distribution_status'] = 'exact'
+        ans['diagnostics'] = {'method': 'degenerate atom' if sd == 0 else 'Gaussian finite law'}
+        return _complete_loss(k, T, p, ans)
+    if samples is not None:
+        ans.update(_empirical_outputs(samples, C))
+        ans['distribution_status'] = 'numeric'
+        return _complete_loss(k, T, p, ans)
+    table = _finite_block_law(k, T, p, max_enumeration_ops)
+    if table is not None:
+        ans.update(table.outputs(C))
+        ans['distribution_status'] = 'exact'
+        ans['diagnostics'] = {'method': 'finite discrete enumeration', 'atoms': len(table.values)}
+        _complete_loss(k, T, p, ans)
+        lp = ans['loss_probability']
+        rare_missing = ((lp == 0 and min(table.values) < 0 and 'log_loss_probability' not in ans)
+                      or (lp == 1 and max(table.values) >= 0 and
+                          (not np.isfinite(ans.get('log_nonloss_probability', -np.inf)))))
+        if not rare_missing:
+            return ans
+    halves = _half_block_outputs(k, T, p, C, 8 * max_enumeration_ops)
+    if halves is not None:
+        ans.update(halves)
+        _complete_loss(k, T, p, ans)
+        lp = ans['loss_probability']
+        rare_missing = ((lp == 0 and halves['diagnostics']['support_low'] < 0 and
+                       'log_loss_probability' not in ans) or
+                      (lp == 1 and halves['diagnostics']['support_high'] >= 0 and
+                       not np.isfinite(ans.get('log_nonloss_probability', -np.inf))))
+        if not rare_missing:
+            return ans
+    lat = _lattice_table(k, T, p, mean, sd, wrap_tolerance, max_lattice_bins, lattice_tick)
+    lattice = None
+    if lat:
+        table, lattice_spec, diag = lat
+        ans.update(table.outputs(C))
+        ans['diagnostics'] = diag
+        ans['distribution_status'] = 'numeric'
+        lattice = lattice_spec[0], lattice_spec[3]
+        outside = (0 < table.values[0] or 0 > table.values[-1])
+        complete = (diag['method'] == 'full-support lattice DFT')
+        if complete and min(ans['loss_probability'], 1 - ans['loss_probability']) >= 5e-9:
+            return _complete_loss(k, T, p, ans)
+        if complete and table.values[0] >= 0:
+            ans['loss_probability'] = 0.
+            ans['diagnostics']['loss_method'] = 'finite lower support'
+            return _complete_loss(k, T, p, ans)
+        if complete and table.values[-1] < 0:
+            ans['loss_probability'] = 1.
+            ans['diagnostics']['loss_method'] = 'finite upper support'
+            return _complete_loss(k, T, p, ans)
+    else:
+        if atoms is None:
+            atoms = _ct_atoms(k, T, p)
+        if atoms is None:
+            ans.update(_atomic_numeric(k, T, p, mean, sd, C, max_fourier_bins, wrap_tolerance))
+            return _complete_loss(k, T, p, ans)
+        av, ap = np.asarray(atoms[0], dtype=float), np.asarray(atoms[1], dtype=float)
+        if (av.shape != ap.shape or av.ndim != 1 or not np.isfinite(av).all() or
+                not np.isfinite(ap).all() or np.any(ap < 0) or ap.sum() > 1 + 2e-12):
+            raise ValueError("invalid atoms")
+        if ap.sum() >= 1.:
+            ans.update(_Table(av, ap / ap.sum()).outputs(C))
+            ans['distribution_status'] = 'exact'
+            ans['diagnostics'] = {'method': 'specified atomic law'}
+            return _complete_loss(k, T, p, ans)
+        R, bounds = _interval(k, T, p, mean, sd, wrap_tolerance)
+        cache = {}
+        prev = None
+        n = 256
+        while n <= max_fourier_bins:
+            table, diag = _continuous_table(k, T, p, mean, sd, R, (av, ap), n, cache)
+            current = table.outputs(C)
+            dq = de = dl = None
+            if prev is not None:
+                dq = max(abs(current['quantiles'][q] - prev['quantiles'][q]) for q in _QUANTILES)
+                de = abs(current['es05'] - prev['es05'])
+                dl = abs(current['loss_probability'] - prev['loss_probability'])
+            converged = (prev is not None and max(dq, de) < 8e-4 * sd / C and dl < 2e-5)
+            if converged or 2 * n > max_fourier_bins:
+                break
+            prev = current
+            n *= 2
+        ans.update(current)
+        ans['distribution_status'] = 'numeric'
+        ans['diagnostics'] = dict(bounds, **diag, method='finite characteristic inversion, known atoms restored',
+                                bins=n, half_width_sd=R, atom_count=len(av), atom_probability=float(ap.sum()),
+                                converged=converged, quantile_grid_change_roi=dq,
+                                es05_grid_change_roi=de, loss_grid_change=dl)
+        outside = (abs(mean) > R * sd)
+    if outside or min(ans['loss_probability'], 1 - ans['loss_probability']) < 5e-9 or (
+            lattice is None and len(atoms[0]) > 0 and mean != 0):
+        if k._downside() == 'monotone':
+            ans['loss_probability'] = 0.
+            ans['diagnostics']['loss_method'] = 'pathwise nondecreasing'
+        else:
+            tail = _saddle_loss(k, T, p, mean, var, lattice)
+            estimated = True
+            if tail is not None and lattice is not None:
+                exact_tail = _tilted_lattice_loss(k, T, p, tail, lattice_spec, lattice[1], max_lattice_bins)
+                if exact_tail is not None:
+                    tail = exact_tail
+                    estimated = False
+            if tail is not None and lattice is None:
+                ev = _tilted_continuous_loss(k, T, p, tail, atoms, automatic_atoms)
+                if ev is not None:
+                    tail = ev
+                    estimated = False
+                elif not outside and min(ans['loss_probability'], 1 - ans['loss_probability']) >= 5e-9:
+                    # For a central threshold retain the integrated grid estimate.
+                    return _complete_loss(k, T, p, ans)
+            if tail is not None:
+                ans['loss_probability'] = tail.pop('loss_probability')
+                ans['log_loss_probability'] = tail.pop('log_loss_probability')
+                ans.update(_tail_logs(tail['log_rare_side_probability'], tail['rare_side'] == 'loss'))
+                ans['diagnostics']['loss_tail'] = tail
+                ans['loss_status'] = 'leading order' if estimated else 'numeric'
+            else:
+                ans['loss_probability'] = None
+                ans['diagnostics']['loss_method'] = 'rare side unresolved; see wrap-mass bound'
+    return _complete_loss(k, T, p, ans)
+
+
+def roi_profile(kernel, capital, *, initial=0, **options):
+    """One day and thirty days using the actual transient law at each horizon."""
+    if 'samples' in options:
+        raise ValueError("use roi_horizon for horizon-specific path samples")
+    return {d: roi_horizon(kernel, d * _DAY, capital, initial=initial, **options) for d in (1, 30)}
+
+
+# Policies on finite market grids
+
+
+class MarketBranch(NamedTuple):
+    """Atomic event or block branch. Cash is in the owning model's channel order."""
+    next_state: object
+    weight: float
+    cash: tuple
+    price_move: float
+
+
+def compile_policy(model, states, env, mode, policy):
+    """Apply policy(observation, env, mode) to the shared model on a declared grid.
+
+    A state must be hashable. All positive-weight successors must be declared.
+    The model owns observation filtering, execution, exogenous transitions and
+    the joint cash/price holding coefficients. A policy only produces controls.
+    """
+    if mode not in ("maker", "taker", "mixed"):
+        raise ValueError("mode must be maker, taker or mixed")
+    states = tuple(states)
+    ids = {s:i for i,s in enumerate(states)}
+    if not states or len(ids) != len(states):
+        raise ValueError("empty or duplicate physical states")
+    sources, destinations, weights, rewards, moves = [], [], [], [], []
+    drifts, price_drifts, covariances, inventories = [], [], [], []
+    for i, state in enumerate(states):
+        decision = policy(model.observe(state, env), env, mode)
+        drift, price_drift, covariance, inventory = model.holding(state, env, decision)
+        drifts.append(drift)
+        price_drifts.append(price_drift)
+        covariances.append(covariance)
+        inventories.append(inventory)
+        for branch in model.branches(state, env, mode, decision):
+            if branch.weight == 0:
+                continue
+            if branch.next_state not in ids:
+                raise ValueError(f"transition outside declared state grid: {state} -> {branch.next_state}")
+            sources.append(i)
+            destinations.append(ids[branch.next_state])
+            weights.append(branch.weight)
+            rewards.append(branch.cash)
+            moves.append(branch.price_move)
+    cash = np.asarray(rewards,dtype=float).reshape(len(rewards),len(model.channels))
+    return AdditiveKernel(len(states), sources, destinations, weights, cash, moves,
+                          labels=model.channels, block_seconds=model.block_seconds,
+                          drift=drifts, price_drift=price_drifts, covariance=covariances,
+                          inventory=inventories)
+
+
+@dataclass(frozen=True)
+class Reservations:
+    """Max all-in buy, minimum net sale, side sizes in base, expressed at decision."""
+    buy: float
+    sell: float
+    buy_size: float
+    sell_size: float
+
+    def __post_init__(self):
+        if not all(isfinite(v) for v in (self.buy,self.sell,self.buy_size,self.sell_size)):
+            raise ValueError("nonfinite reservation or quantity")
+        if min(self.buy_size,self.sell_size) < 0:
+            raise ValueError("negative offered size")
+
+
+class BookObservation(NamedTuple):
+    inventory: float
+    outside: Touch
+    reference: float
+    decision_interval: float
+
+
+@dataclass(frozen=True)
+class BatchOpportunity:
+    """Reduced fixed-period, one-external-order batch with absolute limit prices.
+
+    The public snapshot at the end of the last batch is the decision input.
+    All orders expire after their eligible batch. An independent outside order
+    has side/size/reach marks. A batch's price innovation precedes trading at
+    that batch. Price increments in the market law are discretized by normal
+    bin probabilities. No future signal is supplied to the policy.
+    """
+    block_seconds: float
+    lower_lots: int
+    upper_lots: int
+    subdivisions: int = 2
+    sigma_cutoff: float = 6.
+    channels = ("spread","fees","fair_value_basis","fill_mark","inventory_mark","messages")
+
+    def __post_init__(self):
+        if not isfinite(self.block_seconds) or self.block_seconds < .001:
+            raise ValueError("invalid decision interval")
+        if any(not isinstance(k,int) for k in (self.lower_lots,self.upper_lots,self.subdivisions)):
+            raise ValueError("integer grid required")
+        if self.lower_lots >= self.upper_lots or self.subdivisions<1 or self.sigma_cutoff<2:
+            raise ValueError("invalid inventory bounds or price projection")
+
+    def states(self):
+        return [(q,sign,phase) for q in range(self.lower_lots,self.upper_lots+1)
+                for sign in (-1,1) for phase in range(self.subdivisions)]
+
+    def _mark(self, env, phase):
+        anchor = env.grid.price_index(env.capital_mark,"floor")
+        return env.grid.price(anchor) + phase*env.grid.tick/self.subdivisions
+
+    def _touch(self, env, mark, sign):
+        snapshot = env.outside_book(mark, sign*env.dislocation, 1)
+        return Touch(snapshot.bid,snapshot.ask,env.size_at_depth,env.size_at_depth)
+
+    def observe(self, state, env):
+        q, sign, phase = state
+        mark = self._mark(env,phase)
+        return BookObservation(q*env.grid.lot,self._touch(env,mark,sign),mark,self.block_seconds)
+
+    def holding(self, state, env, decision):
+        # Diffusive endpoint increments are integrated as joint marked branches.
+        return (0.,)*len(self.channels), 0., np.zeros((2,2)), state[0]*env.grid.lot
+
+    def _price_steps(self, env):
+        sd = env.sigma*sqrt(self.block_seconds)
+        if sd==0:
+            return [(0,1.)]
+        spacing = env.grid.tick/self.subdivisions
+        if not isfinite(sd) or sd < 0:
+            raise ValueError("invalid Brownian scale")
+        extent = max(1,int(math.ceil(self.sigma_cutoff*sd/spacing)))
+        steps = []
+        for k in range(-extent,extent+1):
+            # erfc at positive arguments gives small tail masses without 1-CDF cancellation.
+            lo = max(0.,(abs(k)-.5)*spacing/sd)
+            hi = (abs(k)+.5)*spacing/sd
+            right_tail = 0. if abs(k)==extent else .5*erfc(hi/sqrt(2))
+            mass = .5*erfc(lo/sqrt(2))-right_tail
+            if k==0:
+                mass *= 2
+            if mass>0:
+                steps.append((k,mass))
+        return steps
+
+    def _orders(self, state, env, mode, decision):
+        if not isinstance(decision, Reservations):
+            raise TypeError("expected Reservations from the policy")
+        q = state[0]
+        snap = self.observe(state,env)
+        orders = []
+        for side, value, size, available in (
+                (1,decision.buy,decision.buy_size,self.upper_lots-q),
+                (-1,decision.sell,decision.sell_size,q-self.lower_lots)):
+            order = mode_order(mode,side,value,min(size,env.grid.units(available)),snap.outside,
+                               env.grid, Fee(env.maker_fee), Fee(env.taker_fee))
+            if order is not None:
+                orders.append(order)
+        return orders
+
+    def _reachable_passive(self, orders, touch, env):
+        resting = []
+        for order in orders:
+            if order.kind != "post_only":
+                continue
+            contra = list(touch.ladder(order.side,order.lots,env.size_at_depth))
+            contra.extend((other.limit,other.lots,True) for other in resting if other.side==-order.side)
+            contra.sort(key=lambda level:order.side*level[0])
+            _, remainder = match_at_effect(order,contra)
+            if remainder:
+                resting.append(order)
+        return resting
+
+    def _passive_events(self, live, touch, env):
+        """Reduced tagged-order hit per batch; crowd reach is folded into the distance curve."""
+        max_rate = env.hit_intercept*exp(env.kappa*env.half_spread)
+        p_outside = -expm1(-2*max_rate*self.block_seconds)
+        hit_probability = 0.
+        for order in live:
+            price = env.grid.price(order.limit)
+            distance = order.side*(touch.midpoint(env.grid)-price)
+            reach = hawkes_reach(distance,env.half_spread,env.kappa)
+            p = .5*p_outside*reach
+            hit_probability += p
+            for lots, shock, probability in env.passive_marks(order.side,order.lots):
+                yield order,lots,shock!=0.,p*probability
+        yield None,0,False,1-hit_probability
+
+    def branches(self, state, env, mode, decision):
+        if env.observation_delay+env.effect_delay > self.block_seconds:
+            raise ValueError("instruction cannot reach this batch from the previous public snapshot")
+        q, sign, phase = state
+        orders = self._orders(state,env,mode,decision)
+        initial_mark = self._mark(env,phase)
+        spacing = env.grid.tick/self.subdivisions
+        flip = sign_transition_probability(env.reversion/2,self.block_seconds)
+        # Amount at chance of informed hit is stochastically rounded to the
+        # price grid, preserving conditional signed mean at every refinement.
+        informed_units = env.informed_move/spacing
+        low = math.floor(informed_units)
+        rem = informed_units-low
+        jump_law = [(low,1-rem),(low+1,rem)]
+        for steps, step_mass in self._price_steps(env):
+            mark = initial_mark+steps*spacing
+            for end_sign, sign_mass in ((sign,1-flip),(-sign,flip)):
+                book = self._touch(env,mark,end_sign)
+                live = self._reachable_passive(orders,book,env)
+                for filled,lots,informed,fill_mass in self._passive_events(live,book,env):
+                    if fill_mass == 0:
+                        continue
+                    for magnitude, mark_mass in (jump_law if informed else [(0,1.)]):
+                        if mark_mass == 0:
+                            continue
+                        signed_jump = -filled.side*magnitude if filled else 0
+                        jump = signed_jump*spacing
+                        cash = dict.fromkeys(self.channels,0.)
+                        cash["messages"] = -env.new_cost*len(orders)
+                        cash["inventory_mark"] = q*env.grid.lot*steps*spacing
+                        new_q = q
+                        if filled is not None:
+                            qty = filled.side*env.grid.units(lots)
+                            passive = fill_attribution(q*env.grid.lot,qty,env.grid.price(filled.limit),
+                                                       book.midpoint(env.grid),mark,jump,env.maker_fee)
+                            for label, value in passive.items():
+                                cash[label] += value
+                            new_q += filled.side*lots
+                        for ioc in orders:
+                            if ioc.kind!="ioc":
+                                continue
+                            contra = list(book.ladder(ioc.side,ioc.lots,env.size_at_depth))
+                            for resting in live:
+                                remaining = resting.lots-(lots if resting is filled else 0)
+                                if resting.side==-ioc.side and remaining:
+                                    contra.append((resting.limit,remaining,True))
+                            # Outside volume at identical prices has earlier time priority.
+                            contra.sort(key=lambda level:ioc.side*level[0])
+                            executions,_ = match_at_effect(ioc,contra,current_position_lots=new_q)
+                            for tick,quantity in executions:
+                                qty = ioc.side*env.grid.units(quantity)
+                                active = fill_attribution(new_q*env.grid.lot,qty,env.grid.price(tick),
+                                                          book.midpoint(env.grid),mark+jump,0.,env.taker_fee)
+                                for label,value in active.items():
+                                    cash[label] += value
+                                new_q += ioc.side*quantity
+                        if not self.lower_lots<=new_q<=self.upper_lots:
+                            raise ArithmeticError("inventory limit violated")
+                        nxt = (new_q,end_sign,(phase+steps+signed_jump)%self.subdivisions)
+                        yield MarketBranch(nxt,step_mass*sign_mass*fill_mass*mark_mass,
+                                           tuple(cash[k] for k in self.channels),(steps+signed_jump)*spacing)
+
+
+# FIFO path simulation on the illustrative primary venue
+
+
+@dataclass(frozen=True)
+class QuoteIntent:
+    """Signed side, fee-inclusive reservation and quantity in shares."""
+    side: int
+    reservation: float
+    size: float
+    good_through: Optional[float] = None
+    expiry_clock: str = "time"
+    reduce_only: bool = False
+
+
+@dataclass(frozen=True)
+class CancelIntent:
+    identifier: int
+
+
+class OrderNotice(NamedTuple):
+    source: float
+    identifier: int
+    status: str
+    side: int
+    tick: Optional[int]
+    fill_lots: int
+    remaining: int
+
+
+class PublicTrade(NamedTuple):
+    source: float
+    taker_side: int
+    tick: int
+    lots: int
+
+
+class PublicBookEvent(NamedTuple):
+    source: float
+    kind: str
+    side: int
+    tick: int
+    lots: int
+
+
+class MarketImage(NamedTuple):
+    source: float
+    touch: object
+    direction: Optional[int]
+    stress: Optional[int]
+    oracle: Optional[float]
+    perp_mark: Optional[float]
+    bids: tuple
+    asks: tuple
+    own_displayed: tuple
+
+
+class KnownOrder(NamedTuple):
+    identifier: int
+    submitted: float
+    order: object
+    remaining: int
+    status: str
+
+
+class PathObservation(NamedTuple):
+    time: float
+    image: MarketImage
+    inventory: float
+    orders: tuple
+    notices: tuple
+    trades: tuple
+    book_events: tuple
+
+
+class _PathQueueBook:
+    """Infinite default-depth outside ladder plus sparse deviations and ordered own slices.
+
+    owner 0 means external lots. Anchors delimit the two outside half-lines.
+    Empty overrides are real depleted levels until retired by the reference.
+    """
+    def __init__(self, touch, depth, level_cap):
+        self.anchors = {1:touch.bid, -1:touch.ask}
+        self.depth = depth
+        self.levels = {}
+        self.level_cap = level_cap
+        self.store(1,touch.bid,[(0,touch.bid_lots)])
+        self.store(-1,touch.ask,[(0,touch.ask_lots)])
+
+    def row(self, side, tick):
+        level = self.levels.get((side,tick))
+        if level is not None:
+            return level
+        return [(0,self.depth)] if side*(self.anchors[side]-tick)>=0 else []
+
+    def store(self, side, tick, row):
+        compact = []
+        for owner, size in row:
+            if size:
+                if not owner and compact and not compact[-1][0]:
+                    compact[-1] = (0,compact[-1][1]+size)
+                else:
+                    compact.append((owner,size))
+        default = [(0,self.depth)] if side*(self.anchors[side]-tick)>=0 else []
+        if compact==default:
+            self.levels.pop((side,tick),None)
+        else:
+            self.levels[side,tick] = compact
+        if len(self.levels)>self.level_cap:
+            raise RuntimeError("FIFO level cap exceeded; increase level_cap")
+
+    def external(self, side, tick):
+        return sum(n for owner,n in self.row(side,tick) if not owner)
+
+    def outside_best(self, side):
+        tick = self.anchors[side]
+        while not self.external(side,tick):
+            tick -= side
+        return tick
+
+    def outside(self):
+        bid,ask = self.outside_best(1),self.outside_best(-1)
+        return Touch(bid,ask,self.external(1,bid),self.external(-1,ask))
+
+    def best(self, side):
+        tick = self.outside_best(side)
+        for (level_side,price), row in self.levels.items():
+            if level_side==side and side*(price-tick)>0 and row:
+                tick = price
+        return tick
+
+    def displayed_levels(self, side, count):
+        tick = self.best(side)
+        levels = []
+        while len(levels)<count:
+            row = self.row(side,tick)
+            lots = sum(n for _,n in row)
+            if lots:
+                levels.append((tick,lots))
+            # An isolated improving dealer price can be far from the implicit
+            # outside ladder. Jump over empty ticks in that gap.
+            outside = self.outside_best(side)
+            if side*(tick-outside)>0:
+                tick = max((p for (s,p),r in self.levels.items()
+                            if s==side and r and side*outside<side*p<side*tick),
+                           key=lambda p:side*p,default=outside)
+            else:
+                tick -= side
+        return tuple(levels)
+
+    def displayed(self):
+        bid,ask = self.best(1),self.best(-1)
+        return Touch(bid,ask,sum(n for _,n in self.row(1,bid)),sum(n for _,n in self.row(-1,ask)))
+
+    def join(self, side, tick, owner, lots):
+        self.store(side,tick,[*self.row(side,tick),(owner,lots)])
+
+    def delete(self, side, tick, owner):
+        self.store(side,tick,[(o,n) for o,n in self.row(side,tick) if o!=owner])
+
+    def cancel_outside(self, side, tick, lots, rng):
+        row = self.row(side,tick)
+        population = self.external(side,tick)
+        draws = min(population,lots)
+        new = []
+        for owner,n in row:
+            removed = 0
+            if not owner:
+                if draws:
+                    removed = draws if population==n else int(rng.hypergeometric(n,population-n,draws))
+                    draws -= removed
+                population -= n
+            new.append((owner,n-removed))
+        self.store(side,tick,new)
+
+    def sweep(self, taker_side, lots, limit, own_aggressor, execute, reducible):
+        """Execute one incoming sweep. execute(owner,tick,n) receives each physical slice.
+
+        A reduce-only passive order can shrink at the instant it is reached.
+        Its ineligible residual is canceled without consuming aggressor volume.
+        """
+        side = -taker_side
+        while lots:
+            tick = self.best(side)
+            if limit is not None and taker_side*(limit-tick)<0:
+                break
+            row = self.row(side,tick)
+            new = []
+            for j,(owner,n) in enumerate(row):
+                if owner and own_aggressor:
+                    self.store(side,tick,new+row[j:])
+                    return lots
+                eligible = reducible(owner,n) if owner else n
+                fill = min(eligible,lots)
+                if fill:
+                    execute(owner,tick,fill)
+                    lots -= fill
+                if eligible>fill:
+                    new.append((owner,eligible-fill))
+                if not lots:
+                    new.extend(row[j+1:])
+                    break
+            self.store(side,tick,new)
+        return lots
+
+    def reanchor(self, bid, ask, execute, reducible, new_depth=None):
+        """Incoming new levels cross the old queue in price/time order, with one volume each.
+
+        A crossed outside level and a dealer at the same price compete for that one
+        volume. The leftover goes behind any dealer already resting at the new level.
+        Retiring a level withdraws external interest; dealer limits never shift.
+        """
+        for side,target in ((1,bid),(-1,ask)):
+            old = self.anchors[side]
+            if side*(target-old)<=0:
+                continue
+            volume=(lambda tick:self.depth) if new_depth is None else (lambda tick:new_depth(side,tick))
+            # If no old contra order is marketable, all implicit levels have default
+            # depth. Only an existing tagged row needs an explicit outside tail.
+            nearest = self.best(-side)
+            start_cross = max(side*(old+side),side*nearest)
+            for (s,tick),row in list(self.levels.items()):
+                if s==side and side*old<side*tick<min(side*target+1,start_cross):
+                    self.store(side,tick,[*row,(0,volume(tick))])
+            if new_depth is not None and side*target<start_cross and (side,target) not in self.levels:
+                self.store(side,target,[(0,volume(target))])
+            if side*target-start_cross>self.level_cap:
+                raise RuntimeError("reference jump exceeds level_cap")
+            for signed_tick in range(start_cross,side*target+1):
+                tick = side*signed_tick
+                residual = self.sweep(side,volume(tick),tick,False,execute,reducible)
+                self.store(side,tick,[*self.row(side,tick),(0,residual)])
+                # An all-consumed new level is empty inside the new outside band.
+                if not residual and (side,tick) not in self.levels:
+                    self.levels[side,tick] = []
+            self.anchors[side]=target
+        # Retire old contra liquidity after the arriving sweep(s) have competed
+        # against its ranks. Surviving levels retain their complete FIFO slices.
+        for side,target in ((1,bid),(-1,ask)):
+            self.anchors[side]=target
+            for (s,tick),row in list(self.levels.items()):
+                if s==side:
+                    if side*(tick-target)>0:
+                        row = [(o,n) for o,n in row if o]
+                    self.store(side,tick,row)
+
+class _MarketDriver:
+    def __init__(self, env, product, seed, wallet, path_cap, level_cap, trace, depth_levels=5):
+        self.env = env
+        self.product = product
+        self.depth_levels = _count(depth_levels)
+        if not 1<=self.depth_levels<=level_cap:
+            raise ValueError("displayed depth must be positive and within level_cap")
+        self.publish_enabled = True
+        self.direction = None
+        self.on_spot_move = None
+        self.path_cap = _count(path_cap)
+        self.trace = [] if trace else None
+        self.events = 0
+        # Fixed independent streams keep exogenous trade times and marks the same
+        # across policies. Queue-cancel allocations can depend on actual occupancy.
+        streams = np.random.SeedSequence(seed).spawn(5)
+        self.calendar_rng,self.mark_rng,self.price_rng,self.rank_rng,self.sign_rng = (
+            np.random.default_rng(s) for s in streams)
+        self.common = env.name=="Common"
+        self.law = env.reference_laws(catalogue_common=self.common)
+        self.sign = {k:int(self.sign_rng.choice((-1,1))) for k in
+                     ("depth","dislocation","activity","volatility","basis","stress")}
+        self.spot = env.capital_mark
+        self.account = preset_account(env,"A",product,check_wallet=wallet)
+        self.wallet = wallet
+        self.deficit = 0.
+        self.initial_mark = self.mark()
+        self.initial_nav = self.account.equity(self.initial_mark)
+        self.initial_spot = self.spot
+        base = self.project()
+        self.book = _PathQueueBook(Touch(base.bid,base.ask,env.size_at_depth,env.size_at_depth),
+                                   env.size_at_depth,level_cap)
+        self.incentives = IncentiveClock(env,self.common,self.common)
+        self.window = MessageWindow(env.message_window,env.max_messages)
+        self.now = 0.
+        self.sequence = 0
+        self.messages = {}
+        self.resting = {}
+        self.tape = []
+        self.image = None
+        self.known = {}
+        self.confirmed_q = self.account.quantity
+        self.flows = dict.fromkeys(("spread","fees","fair_value_basis","fill_mark","inventory_mark",
+                                   "funding","rewards","messages","liquidation_penalty"),0.)
+        self.counts = {}
+        self.min_q=self.max_q=self.account.quantity
+        self.integral_q2 = 0.
+        self.maker_lots=self.taker_lots=0
+        self.waiting = []
+        self.tape_seq = 0
+        self.pending_seq = 0
+        self.expiries = []
+        self.calendar = []
+        self.clock_rates = {}
+        self.fixed_steps = {}
+        self.clock_n = {}
+
+    def mark(self):
+        return self.spot+self.basis()
+
+    def basis(self):
+        return self.sign["basis"]*self.law["basis_amplitude"] if self.product=="perpetual" else 0.
+
+    def project(self):
+        return self.env.outside_book(self.mark(),self.sign["dislocation"]*self.env.dislocation,self.sign["depth"])
+
+    def record(self, kind, *values):
+        self.counts[kind] = self.counts.get(kind,0)+1
+        if self.trace is not None:
+            if len(self.trace)>=self.path_cap:
+                raise RuntimeError("trace cap exceeded; increase path_cap or disable the trace")
+            self.trace.append((self.now,kind,*values))
+
+    def publish(self, value):
+        if not self.publish_enabled:
+            return
+        self.tape_seq += 1
+        timestamp = value.source
+        heappush(self.tape,(float(_decimal(timestamp)+_decimal(self.env.observation_delay)),
+                            self.tape_seq,value))
+
+    def notice(self, identifier, status, order, tick=None, fill=0, remaining=0, source=None):
+        self.publish(OrderNotice(self.now if source is None else source,identifier,status,
+                                 order.side,tick,fill,remaining))
+        self.record(status,identifier,tick,fill,remaining)
+
+    def end_order(self, identifier, status, source=None):
+        order = self.account.release(identifier)
+        live = self.resting.pop(identifier,None)
+        if live:
+            if order is not None:
+                self.publish(PublicBookEvent(self.now if source is None else source,"cancel",live.side,
+                                             live.limit,order.remaining))
+            self.book.delete(live.side,live.limit,identifier)
+        if order is not None:
+            self.notice(identifier,status,order.order,source=source)
+
+    def observation(self):
+        notices,trades,events = [],[],[]
+        while self.tape and self.tape[0][0]<=self.now:
+            _,_,v = heappop(self.tape)
+            if isinstance(v,MarketImage):
+                self.image=v
+            elif isinstance(v,PublicTrade):
+                trades.append(v)
+            elif isinstance(v,PublicBookEvent):
+                events.append(v)
+            else:
+                notices.append(v)
+                self.confirmed_q += v.side*self.env.grid.units(v.fill_lots)
+                if v.identifier in self.known:
+                    if v.remaining:
+                        self.known[v.identifier] = self.known[v.identifier]._replace(remaining=v.remaining,status=v.status)
+                    else:
+                        self.known.pop(v.identifier)
+        if self.image is None or self.account.stopped:
+            return
+        return PathObservation(self.now,self.image,self.confirmed_q,tuple(self.known.values()),
+                               tuple(notices),tuple(trades),tuple(events))
+
+    def deliver(self, policy, mode):
+        observation = self.observation()
+        if observation is None:
+            return
+        self.dispatch(policy(observation,self.env,mode),mode)
+
+    def dispatch(self, intents, mode):
+        if isinstance(intents,Reservations):
+            intents = (QuoteIntent(1,intents.buy,intents.buy_size),QuoteIntent(-1,intents.sell,intents.sell_size))
+        if intents is None:
+            return
+        for j,intent in enumerate(intents):
+            if j>=self.path_cap:
+                raise RuntimeError("policy command cap exceeded")
+            self.submit(intent,mode)
+
+    def submit(self, intent, mode):
+        if isinstance(intent,CancelIntent):
+            if intent.identifier not in self.known:
+                return
+            identifier = intent.identifier
+            kind = "cancel"
+            order = self.known[identifier].order
+        elif isinstance(intent,QuoteIntent):
+            if not np.isfinite([intent.reservation,intent.size]).all() or intent.size<0:
+                raise ValueError("invalid reservation or size")
+            if intent.reduce_only and self.product!="perpetual":
+                raise ValueError("reduce-only requires a perpetual")
+            if intent.expiry_clock=="height" and not self.env.batch_interval:
+                raise ValueError("height expiry requires block matching")
+            # A resting order may outlast its current tier. Preserve the
+            # submitted all-in reservation even if its fee resets next epoch.
+            order = mode_order(mode,intent.side,intent.reservation,intent.size,self.image.touch,
+                               self.env.grid,self.env.trading_fee("maker"),self.env.trading_fee("taker"),
+                               intent.reduce_only,intent.good_through,intent.expiry_clock)
+            if order is None:
+                return
+            self.sequence+=1
+            identifier=self.sequence
+            kind=order.kind
+        else:
+            raise TypeError("expected QuoteIntent or CancelIntent")
+        if not self.window.admit(self.now):
+            self.record("throttled",identifier)
+            return
+        cost = self.env.message_cost("cancel" if kind=="cancel" else "new")
+        self.account.cash-=cost
+        self.flows["messages"]-=cost
+        if kind!="cancel":
+            self.known[identifier]=KnownOrder(identifier,self.now,order,order.lots,"pending")
+            expiry = order.good_through
+            if expiry is not None and order.expiry_clock=="height":
+                expiry = float(_decimal(expiry)*_decimal(self.env.batch_interval))
+            if expiry is not None and expiry<self.now:
+                self.notice(identifier,"expired",order)
+                return
+            fee=self.env.trading_fee("taker" if kind=="ioc" else "maker")
+            mark=self.mark() if self.wallet else self.env.capital_mark
+            if not self.account.reserve(identifier,order,fee,mark):
+                self.notice(identifier,"risk_reject",order)
+                return
+            if expiry is not None:
+                heappush(self.expiries,(expiry,identifier))
+        self.pending_seq+=1
+        due=self.env.effect_at(self.now)
+        self.messages.setdefault(due,[]).append((kind,self.pending_seq,identifier))
+        self.record("submit",identifier,kind,due)
+
+    def reducible(self, owner, n):
+        hold=self.account.holds[owner]
+        if not hold.order.reduce_only:
+            return n
+        eligible=min(n,self.env.grid.lot_count(max(0.,-hold.order.side*self.account.quantity)))
+        if eligible<n:
+            if eligible:
+                if owner in self.resting:
+                    self.publish(PublicBookEvent(self.now,"cancel",hold.order.side,hold.order.limit,n-eligible))
+                self.account.holds[owner]=Hold(hold.order,eligible,hold.fee_bound)
+                self.notice(owner,"reduce_clip",hold.order,remaining=eligible)
+            else:
+                if owner in self.resting:
+                    self.publish(PublicBookEvent(self.now,"cancel",hold.order.side,hold.order.limit,n))
+                self.account.release(owner)
+                self.resting.pop(owner,None)
+                self.notice(owner,"reduce_cancel",hold.order)
+        return eligible
+
+    def fill(self, owner,tick,n,midpoint):
+        hold = self.account.holds[owner]
+        order = hold.order
+        role = "maker" if order.kind=="post_only" else "taker"
+        pieces = self.account.fill(owner,tick,n,self.incentives.fee(role),midpoint,self.mark())
+        for k,v in pieces.items():
+            self.flows[k]+=v
+        self.min_q=min(self.min_q,self.account.quantity)
+        self.max_q=max(self.max_q,self.account.quantity)
+        if role=="maker":
+            self.maker_lots+=n
+            credit=self.incentives.record_maker_fill(self.now,self.env.grid.units(n))
+            self.flows["rewards"]+=credit
+            self.account.cash+=credit
+        else:
+            self.taker_lots+=n
+        remain=hold.remaining-n
+        if not remain:
+            self.resting.pop(owner,None)
+        self.notice(owner,role+"_fill",order,tick,n,remain)
+
+    def outer_execution(self, sign, mid):
+        def execute(owner,tick,n):
+            self.publish(PublicTrade(self.now,sign,tick,n))
+            if owner:
+                self.fill(owner,tick,n,mid)
+        return execute
+
+    def move_anchors(self,bid,ask):
+        side=1 if bid>self.book.anchors[1] else -1
+        mid=self.book.outside().midpoint(self.env.grid)
+        self.book.reanchor(bid,ask,self.outer_execution(side,mid),self.reducible)
+
+    def normalize_book(self):
+        bid,ask=self.book.outside_best(1),self.book.outside_best(-1)
+        shift=(bid-self.book.anchors[1])+(ask-self.book.anchors[-1])
+        if shift:
+            self.move_anchors(self.book.anchors[1]+shift,self.book.anchors[-1]+shift)
+
+    def execute(self, kind, identifier):
+        if kind=="outside_aggressive":
+            self.external_sweep(*identifier)
+            return
+        if kind=="cancel":
+            self.end_order(identifier,"canceled")
+            return
+        hold=self.account.holds.get(identifier)
+        if hold is None:
+            return
+        order=hold.order
+        mid=self.book.outside().midpoint(self.env.grid)
+        first=self.book.best(-order.side)
+        if kind=="post_only":
+            crossed=order.side*(order.limit-first)>=0
+            if crossed:
+                self.end_order(identifier,"cross_reject")
+            else:
+                n=self.reducible(identifier,hold.remaining)
+                if n:
+                    self.resting[identifier]=order
+                    self.book.join(order.side,order.limit,identifier,n)
+                    self.publish(PublicBookEvent(self.now,"add",order.side,order.limit,n))
+                    self.notice(identifier,"live",order,remaining=n)
+            return
+        remaining=self.reducible(identifier,hold.remaining)
+        def trade(owner,tick,n):
+            self.fill(identifier,tick,n,mid)
+            self.publish(PublicTrade(self.now,order.side,tick,n))
+        self.book.sweep(order.side,remaining,order.limit,True,trade,self.reducible)
+        self.end_order(identifier,"ioc_done")
+        self.normalize_book()
+
+    def external_sweep(self, side, lots, informed):
+        mid=self.book.outside().midpoint(self.env.grid)
+        prev=self.account.quantity
+        self.book.sweep(side,lots,None,False,self.outer_execution(side,mid),self.reducible)
+        if informed:
+            move=side*self.env.informed_move
+            self.spot+=move
+            self.flows["inventory_mark"]+=prev*move
+            self.flows["fill_mark"]+=(self.account.quantity-prev)*move
+            if self.on_spot_move is not None:
+                self.on_spot_move(move)
+        self.normalize_book()
+        self.record("sweep",side,lots,informed)
+
+    def settle_liquidation(self):
+        if not self.wallet or not self.account.breached(self.mark()):
+            return
+        for oid in list(self.account.holds):
+            self.end_order(oid,"liquidation_cancel")
+        self.messages.clear()
+        q=self.account.quantity
+        tick_qty=self.env.grid.lot_count(abs(q))
+        if self.env.grid.units(tick_qty)!=abs(q):
+            raise ValueError("liquidation requires whole lots")
+        side=-1 if q>0 else 1
+        mid=self.book.outside().midpoint(self.env.grid)
+        fee=self.incentives.fee("taker")
+        def close(owner,tick,n):
+            if owner:
+                raise ArithmeticError("liquidation left a resting order")
+            qty=side*self.env.grid.units(n)
+            px=self.env.grid.price(tick)
+            f=fee.at(px)
+            for k,v in fill_attribution(self.account.quantity,qty,px,mid,self.mark(),0.,f).items():
+                self.flows[k]+=v
+            penalty=abs(qty)*self.env.half_spread
+            self.flows["liquidation_penalty"]-=penalty
+            self.account.cash-=qty*px+abs(qty)*f+penalty
+            self.account.quantity+=qty
+            self.publish(PublicTrade(self.now,side,tick,n))
+            self.taker_lots+=n
+        self.book.sweep(side,tick_qty,None,False,close,self.reducible)
+        self.normalize_book()
+        self.account.stopped=True
+        self.deficit=max(0.,-self.account.cash)
+        self.record("liquidation",self.deficit)
+
+    def add_clock(self, key, rate):
+        if not isfinite(rate) or rate<0:
+            raise ValueError("invalid event clock")
+        if rate>0:
+            self.clock_rates[key]=rate
+            heappush(self.calendar,(self.now+self.calendar_rng.exponential(1/rate),key))
+
+    def fixed_clock(self, key, step, start_n=1):
+        if not isfinite(step) or step<=0:
+            raise ValueError("invalid periodic clock")
+        self.clock_n[key]=start_n
+        self.fixed_steps[key]=_decimal(step)
+        heappush(self.calendar,(float(start_n*self.fixed_steps[key]),key))
+
+    def install(self, horizon):
+        e=self.env
+        self.fixed_clock("mesh",e.snapshot_interval,0)
+        self.fixed_clock("decision",e.decision,0)
+        if e.batch_interval:
+            self.fixed_clock("block",e.batch_interval,0)
+        else:
+            # The exogenous price skeleton contains every possible command
+            # effect, even for an idle policy. Optional expiry and delivery
+            # times only change local order state, not Brownian partitions.
+            self.clock_n["effect"]=0
+            self.fixed_steps["effect"]=_decimal(e.decision)
+            heappush(self.calendar,(e.effect_at(0.),"effect"))
+        if self.product=="perpetual":
+            self.fixed_clock("funding",e.funding_period)
+            self.add_clock("basis",self.law["basis_flip"])
+        if self.common:
+            self.fixed_clock("incentive",e.reward_period)
+            self.add_clock("activity",self.law["activity_flip"])
+            self.add_clock("volatility",self.law["volatility_flip"])
+            if self.product=="perpetual":
+                self.add_clock("stress",e.stress_switch_rate)
+                self.add_clock("forced",e.liquidation_rate)
+        self.add_clock("dislocation",self.law["dislocation_flip"])
+        self.add_clock("depth",self.law["depth_flip"])
+        self.add_clock("news",e.news_rate)
+        for s in ("bid","ask"):
+            self.add_clock(s+"_add",self.law["add_rate"])
+            self.add_clock(s+"_cancel",self.law["cancel_rate"])
+            scale=self.law["activity_scales"][1] if self.common else 1.
+            self.add_clock(s+"_take",self.law["remove_rate"]*scale)
+        heappush(self.calendar,(horizon,"end"))
+
+    def advance_price(self, now):
+        dt=now-self.now
+        if dt>0:
+            e=self.env
+            scale=self.law["volatility_scales"][int(self.sign["volatility"]==1)] if self.common else 1.
+            drift=self.sign["depth"]*e.drift_amplitude if self.common else 0.
+            move=float(price_increment(self.price_rng,dt,drift,e.sigma*scale)[0])
+            self.spot+=move
+            self.flows["inventory_mark"]+=self.account.quantity*move
+            self.integral_q2+=dt*self.account.quantity**2
+        self.now=now
+
+    def size_mark(self):
+        u=self.mark_rng.random()
+        mass=0.
+        for lots,p in self.env.size_law:
+            mass+=p
+            if u<mass:
+                return lots
+        raise ValueError("size law probabilities must sum to one")
+
+    def stochastic(self,key):
+        if key in self.sign:
+            delta_before=self.basis()
+            self.sign[key]*=-1
+            self.flows["inventory_mark"]+=self.account.quantity*(self.basis()-delta_before)
+        elif key=="news":
+            move=self.env.news_move*(1 if self.mark_rng.random()<.5 else -1)
+            self.spot+=move
+            self.flows["inventory_mark"]+=self.account.quantity*move
+            if self.on_spot_move is not None:
+                self.on_spot_move(move)
+        elif key=="forced":
+            self.aggress(self.sign["stress"],self.law["force_lots"],False)
+        else:
+            side,kind=key.split("_")
+            resting_side=1 if side=="bid" else -1
+            n=self.size_mark()
+            if kind=="take":
+                # Both acceptance and informed uniforms are drawn irrespective of
+                # whether this policy has a live order or whether activity admits it.
+                u,mark=self.mark_rng.random(2)
+                scale=self.law["activity_scales"][int(self.sign["activity"]==1)] if self.common else 1.
+                upper=self.law["activity_scales"][1] if self.common else 1.
+                if u*upper<scale:
+                    self.aggress(-resting_side,n,mark<self.env.informed_probability)
+            elif self.env.batch_interval:
+                self.pending_seq+=1
+                self.waiting.append((kind,self.pending_seq,(resting_side,n)))
+            else:
+                self.depth_change(kind,resting_side,n)
+
+    def depth_change(self,kind,side,n):
+        tick=self.book.outside_best(side)
+        if kind=="add":
+            self.book.join(side,tick,0,n)
+            self.publish(PublicBookEvent(self.now,"add",side,tick,n))
+        else:
+            actual=min(n,self.book.external(side,tick))
+            self.book.cancel_outside(side,tick,n,self.rank_rng)
+            if actual:
+                self.publish(PublicBookEvent(self.now,"cancel",side,tick,actual))
+            self.normalize_book()
+
+    def aggress(self,side,n,informed):
+        if self.env.batch_interval:
+            self.pending_seq+=1
+            self.waiting.append(("outside_aggressive",self.pending_seq,(side,n,informed)))
+        else:
+            self.external_sweep(side,n,informed)
+
+    def expire_to(self, t, inclusive):
+        while self.expiries and (self.expiries[0][0]<t or inclusive and self.expiries[0][0]==t):
+            boundary,identifier=heappop(self.expiries)
+            self.end_order(identifier,"expired",source=boundary)
+
+    def refresh_book(self):
+        projection=self.project()
+        self.move_anchors(projection.bid,projection.ask)
+
+    def process(self, keys, mode, policy, horizon, *, publish_mesh=True):
+        e=self.env
+        if "funding" in keys and not self.account.stopped:
+            cash=self.account.apply_funding(e,self.basis())
+            self.flows["funding"]+=cash
+            self.record("funding",self.account.quantity,self.basis(),cash)
+        if "incentive" in keys and not self.account.stopped:
+            credit=self.incentives.advance(self.now)
+            self.account.cash+=credit
+            self.flows["rewards"]+=credit
+            self.record("incentive",credit,self.incentives.previous_volume)
+        self.expire_to(self.now,False)
+        for k in keys:
+            if k in self.clock_rates:
+                self.stochastic(k)
+        block="block" in keys
+        refresh=block if e.batch_interval else "mesh" in keys
+        if refresh:
+            self.refresh_book()
+        incoming=self.messages.pop(self.now,[])
+        if block:
+            # Cancels and new passive outside quantity are part of their
+            # respective groups, with FIFO by the ingress sequence.
+            groups={"cancel":0,"cancel_outside":0,"post_only":1,"add":1,"outside_aggressive":2,"ioc":3}
+            for kind,seq,data in self.waiting:
+                incoming.append(("cancel_outside" if kind=="cancel" else kind,seq,data))
+            self.waiting=[]
+            for kind,seq,data in sorted(incoming,key=lambda item:(groups[item[0]],item[1])):
+                if kind in ("cancel_outside","add"):
+                    self.depth_change("cancel" if kind=="cancel_outside" else "add",*data)
+                else:
+                    self.execute(kind,data)
+        else:
+            for kind,_,identifier in incoming:
+                self.execute(kind,identifier)
+        self.settle_liquidation()
+        self.expire_to(self.now,True)
+        if publish_mesh and "mesh" in keys:
+            self.publish_image()
+        if policy is not None and "decision" in keys and self.now<horizon:
+            self.deliver(policy,mode)
+            # With zero effect delay a newly admitted action can act after older
+            # messages at this timestamp. Preserve batch ordering for those actions.
+            self.immediate(block)
+
+    def publish_image(self):
+        perpetual=self.product=="perpetual"
+        own=tuple((oid,order.side,order.limit,self.account.holds[oid].remaining)
+                  for oid,order in self.resting.items())
+        self.publish(MarketImage(self.now,self.book.displayed(),
+                                 (self.sign["depth"] if self.direction is None else self.direction)
+                                 if self.common else None,
+                                 self.sign["stress"] if perpetual and self.common else None,
+                                 self.spot if perpetual else None,self.mark() if perpetual else None,
+                                 self.book.displayed_levels(1,self.depth_levels),
+                                 self.book.displayed_levels(-1,self.depth_levels),own))
+
+    def immediate(self, block):
+        fresh=self.messages.pop(self.now,[])
+        for kind,_,data in (sequential_batch(fresh) if block else fresh):
+            self.execute(kind,data)
+        self.expire_to(self.now,True)
+        self.settle_liquidation()
+
+    def evaluator_book(self):
+        marks=self.env
+        def until(period):
+            if not period:
+                return None
+            time=_decimal(self.now)
+            step=_decimal(period)
+            return float(step-time%step)
+        clock={label:until(getattr(marks,key)) for label,key in (
+            ("funding","funding_period"),("reward","reward_period"),("tier","tier_period"),("batch","batch_interval"),
+            ("decision","decision"),("mesh","snapshot_interval"),("messages","message_window"))}
+        positions=tuple((oid,h.order,h.remaining,"live" if oid in self.resting else "pending")
+                        for oid,h in self.account.holds.items())
+        messages=tuple((due,kind,seq,oid) for due,group in self.messages.items() for kind,seq,oid in group)
+        ranks=tuple((s,t,tuple(row)) for (s,t),row in self.book.levels.items())
+        return MappingProxyType(dict(spot=self.spot,mark=self.mark(),equity=self.account.equity(self.mark()),
+            cash=self.account.cash,q=self.account.quantity,holds=positions,pending_messages=messages,
+            sign=MappingProxyType(dict(self.sign)),clock=MappingProxyType(clock),basis=self.basis(),
+            maker_volume=self.incentives.maker_volume,previous_volume=self.incentives.previous_volume,
+            stopped=self.account.stopped,anchors=MappingProxyType(dict(self.book.anchors)),queue=ranks,
+            pending_batch=tuple(self.waiting),message_used=self.window.used,information_in_flight=tuple(self.tape),
+            private_known_orders=tuple(self.known.values()),delivered_image=self.image,
+            confirmed_inventory=self.confirmed_q,
+            integrated_q2=self.integral_q2,in_transit_to_account=self.account.incoming))
+
+    def pop_due(self,t):
+        keys=[]
+        while self.calendar and self.calendar[0][0]==t:
+            _,key=heappop(self.calendar)
+            keys.append(key)
+            if key in self.fixed_steps:
+                self.clock_n[key]+=1
+                occurrence=float(self.clock_n[key]*self.fixed_steps[key])
+                if key=="effect":
+                    occurrence=self.env.effect_at(occurrence)
+                if occurrence<=t:
+                    raise ValueError("periodic clock cannot advance at this precision")
+                heappush(self.calendar,(occurrence,key))
+            elif key in self.clock_rates:
+                heappush(self.calendar,(t+self.calendar_rng.exponential(1/self.clock_rates[key]),key))
+        return keys
+
+    def simulate(self, horizon, mode, policy, tap=None):
+        self.install(horizon)
+        while self.calendar:
+            t=self.calendar[0][0]
+            keys=self.pop_due(t)
+            self.events+=len(keys)
+            if self.events>self.path_cap:
+                raise RuntimeError("event cap exceeded; increase path_cap or shorten horizon")
+            self.advance_price(t)
+            self.process(keys,mode,None,horizon)
+            if tap is not None and tap.due(t,horizon):
+                name="P1" if self.product=="perpetual" else "A1"
+                tap.capture(t,{name:self},self.initial_nav,self.flows,(),0.)
+            if "decision" in keys and t<horizon:
+                self.deliver(policy,mode)
+                self.immediate("block" in keys)
+            if "end" in keys:
+                break
+        nav=self.account.equity(self.mark())
+        return dict(gain=nav-self.initial_nav,channels=dict(self.flows),initial_nav=self.initial_nav,
+                    final_nav=nav,mark_increment=self.mark()-self.initial_mark,
+                    spot_increment=self.spot-self.initial_spot,final_cash=self.account.cash,
+                    final_inventory=self.account.quantity,min_inventory=self.min_q,max_inventory=self.max_q,
+                    integral_inventory_squared=self.integral_q2,stopped=self.account.stopped,deficit=self.deficit,
+                    maker_lots=self.maker_lots,taker_lots=self.taker_lots,counts=dict(self.counts),
+                    events=self.events,trace=tuple(self.trace) if self.trace is not None else None)
+
+
+def common_path(env, product, mode, policy, horizon, seed, *, wallet=False, trace=False,
+                path_cap=1000000, level_cap=4096, depth_levels=5, evaluator=None,
+                sample_interval=None, sample_fields=None):
+    """One synthetic path on the primary venue's spot A or linear perpetual on A.
+
+    Common activates all its single-book factors and FIFO reach. Using another
+    preset runs the explicitly named FIFO comparison at that preset's primitives,
+    not its default reduced Poisson-hit law. The driver always uses one external
+    market sweep clock per side, including when the dealer has no live orders.
+    Public sweeps can walk deeper levels and draw one adverse mark per sweep.
+    Forced orders do not receive a second independent informed shock.
+
+    Sign coordinates are independent fair at inception. The initial t=0 image
+    is delivered after feed latency. No order can use a book before it arrives.
+    New decisions are taken on [0,horizon), while already due events settle at
+    the endpoint. Policy returns Reservations, a sequence of QuoteIntent and
+    CancelIntent, or None. Each new quote is GTC unless an expiry is supplied.
+    Order IDs are assigned in sending order, visible through observation.orders.
+    Posting a replacement does not implicitly cancel an old quote.
+
+    Public directional/stress flags are disseminated explicitly on the snapshot
+    mesh. Trade reports are ordered and delayed by the same feed latency. Only
+    the perpetual exposes its published oracle and contract mark. The snapshot
+    between sequential blocks is the last executable standing book. Mark changes
+    continue between blocks. Own interest is included in the displayed touch.
+
+    Without wallet checks the operating capital/position-cap convention applies.
+    wallet=True tests margin on event dates, including diffusion sampled on the
+    event mesh; it does not continuously monitor Brownian paths between events.
+    Each venue image includes its first depth_levels occupied displayed prices per
+    side plus the private, same-source-time list of confirmed standing order IDs,
+    prices and remaining lots. Anonymous order-entry/cancel volume and the trade
+    tape carry the matcher event time and arrive after feed delay. A reference
+    projection changes the mesh image; it is not attributed to a private order.
+    At t=0, each chosen sample and the terminal endpoint, evaluator(t, view)
+    samples after eligible old orders, exogenous events, settlement, expiry and
+    source-time images, but before the new local decision and all of its effects.
+    Thus its first wealth is W0, and adjacent sampled gains sum to W_H-W0.
+    Event, trace and sparse-level limits raise errors rather than dropping data.
+    """
+    _validate_path(env,product,mode,horizon)
+    driver=_MarketDriver(env,product,seed,wallet,path_cap,level_cap,trace,depth_levels)
+    tap=_EvaluationTap(env,evaluator,sample_interval,sample_fields) if evaluator is not None else None
+    return driver.simulate(horizon,mode,policy,tap)
+
+class _EvaluationTap:
+    """Post-matching, pre-decision physical snapshots delivered only to the evaluator."""
+    fields=frozenset(("equity","gain","channels","marks","inventory","integral_q2","books","transfers"))
+
+    def __init__(self,env,evaluator,interval,fields):
+        if not callable(evaluator):
+            raise TypeError("evaluator must be callable")
+        self.callback=evaluator
+        self.interval=_decimal(env.decision if interval is None else interval)
+        if self.interval<=0 or (self.interval!=_decimal(env.decision) and
+                                    self.interval%_decimal(env.snapshot_interval)!=0):
+            raise ValueError("sample interval must be the decision period or a positive multiple of the snapshot mesh")
+        self.selected=self.fields if fields is None else frozenset(fields)
+        if not self.selected<=self.fields:
+            raise ValueError("unknown evaluation snapshot field")
+        self.next=0
+
+    def due(self,t,horizon):
+        if t==float(self.next*self.interval):
+            self.next+=1
+            return True
+        return t==horizon
+
+    def capture(self,t,books,initial,channels,transfers,in_transit):
+        fields={}
+        if self.selected & {"equity","gain"}:
+            nav=sum(d.account.equity(d.mark()) for d in books.values())+in_transit
+            fields.update(equity=nav,gain=nav-initial)
+        if "channels" in self.selected:
+            fields["channels"]=MappingProxyType(dict(channels))
+        for key,lookup in (("marks",lambda d:d.mark()),("inventory",lambda d:d.account.quantity),
+                           ("integral_q2",lambda d:d.integral_q2),("books",lambda d:d.evaluator_book())):
+            if key in self.selected:
+                fields[key]=MappingProxyType({k:lookup(d) for k,d in books.items()})
+        if "transfers" in self.selected:
+            fields["transfers"]=tuple(transfers)
+        self.callback(t,MappingProxyType({k:v for k,v in fields.items() if k in self.selected}))
+
+
+def _validate_path(env,product,mode,horizon):
+    if mode not in ("maker","taker","mixed") or product not in ("spot","perpetual"):
+        raise ValueError("unknown execution mode or instrument")
+    if not isfinite(horizon) or horizon<=0 or env.decision<.001:
+        raise ValueError("positive finite horizon and legal decision interval required")
+    if min(env.observation_delay,env.effect_delay)<0:
+        raise ValueError("negative feed or effect latency")
+    if env.matching not in ("continuous","sequential batch") or (
+            (env.matching=="continuous")!= (env.batch_interval==0)):
+        raise ValueError("unsupported matching clock")
+    if not env.size_law or any(n<1 or int(n)!=n or p<0 for n,p in env.size_law) or (
+            abs(sum(p for _,p in env.size_law)-1)>1e-12):
+        raise ValueError("invalid lot mark law")
+
+
+# Distance-dependent flow on the other illustrative presets
+
+
+class _ReducedMarketDriver(_MarketDriver):
+    def __init__(self,env,product,seed,wallet,path_cap,level_cap,trace,depth_levels=5):
+        super().__init__(env,product,seed,wallet,path_cap,level_cap,trace,depth_levels)
+        self.common=False
+        self.law=env.reference_laws(catalogue_common=False)
+        self.incentives=IncentiveClock(env,False,False)
+        self.book=_PathQueueBook(self.project(),env.size_at_depth,level_cap)
+        self.opportunity_rate=env.hit_intercept*exp(env.kappa*env.half_spread)
+
+    def add_clock(self,key,rate):
+        if key.endswith("_add") or key.endswith("_cancel"):
+            return
+        super().add_clock(key,self.opportunity_rate if key.endswith("_take") else rate)
+
+    def stochastic(self,key):
+        if not key.endswith("_take"):
+            return super().stochastic(key)
+        taker_side=-1 if key=="bid_take" else 1
+        n=self.size_mark()
+        informed=self.mark_rng.random()<self.env.informed_probability
+        distance=(-self.env.half_spread+self.mark_rng.exponential(1/self.env.kappa)
+                  if self.env.kappa else float("inf"))
+        if self.env.batch_interval:
+            self.pending_seq+=1
+            self.waiting.append(("outside_aggressive",self.pending_seq,(taker_side,n,informed,distance)))
+        else:
+            self.external_sweep(taker_side,n,informed,distance)
+
+    def refresh_book(self):
+        projection=self.project()
+        old=dict(self.book.anchors)
+        side=1 if projection.bid>old[1] else -1
+        mid=self.book.outside().midpoint(self.env.grid)
+        def target_volume(s,tick):
+            if s==1 and tick==projection.bid:
+                return projection.bid_lots
+            if s==-1 and tick==projection.ask:
+                return projection.ask_lots
+            return self.env.size_at_depth
+        self.book.reanchor(projection.bid,projection.ask,self.outer_execution(side,mid),
+                           self.reducible,target_volume)
+        # At surviving levels the mesh redraws the external quantity. Preserve
+        # surviving ranks: increases join behind, decreases remove only outside.
+        # Newly incoming levels have already spent their crossing volume.
+        for s,touch in ((1,projection.bid),(-1,projection.ask)):
+            occupied={t for (level_side,t) in self.book.levels if level_side==s}
+            for tick in occupied|{touch}:
+                if s*(tick-touch)>0 or s*(tick-old[s])>0:
+                    continue
+                desired=target_volume(s,tick)
+                outside=self.book.external(s,tick)
+                if outside<desired:
+                    delta=desired-outside
+                    contra=self.book.best(-s)
+                    if s*(tick-contra)>=0:
+                        delta=self.book.sweep(s,delta,tick,False,self.outer_execution(s,mid),self.reducible)
+                    if delta:
+                        self.book.join(s,tick,0,delta)
+                elif outside>desired:
+                    self.book.cancel_outside(s,tick,outside-desired,self.rank_rng)
+
+        self.complete_spread(projection)
+
+    def normalize_book(self):
+        super().normalize_book()
+        self.complete_spread(self.project())
+
+    def complete_spread(self,projection):
+        """A depleted incoming quote translates the paired outside snapshot.
+
+        The new far side can join at an existing dealer level, behind its rank.
+        No extra incoming volume is allowed to trade on the crossing update.
+        """
+        outside=self.book.outside()
+        width=projection.ask-projection.bid
+        if outside.ask-outside.bid==width:
+            return
+        bids=[o.limit for o in self.resting.values() if o.side==1]
+        asks=[o.limit for o in self.resting.values() if o.side==-1]
+        lo=max(outside.bid,max(bids,default=outside.bid-1)+1-width)
+        hi=min(outside.ask-width,min(asks,default=outside.ask+1)-1)
+        if lo>hi:
+            raise ArithmeticError("no uncrossed paired snapshot within the two existing outside prices")
+        bid=min(hi,max(lo,projection.bid))
+        ask=bid+width
+        self.move_anchors(bid,ask)
+        for side,tick,depth in ((1,bid,projection.bid_lots),(-1,ask,projection.ask_lots)):
+            if not self.book.external(side,tick):
+                self.book.join(side,tick,0,depth)
+
+    def external_sweep(self,side,lots,informed,distance):
+        mid=self.book.outside().midpoint(self.env.grid)
+        before=self.account.quantity
+        # A threshold represents reach through other traders' queued volume.
+        # Among this participant's eligible orders keep price/time priority.
+        # A second active quote cannot reuse already allocated customer volume.
+        eligible=[]
+        for oid,o in self.resting.items():
+            if o.side==-side:
+                x=o.side*(mid-self.env.grid.price(o.limit))
+                if x < -self.env.half_spread-16*max(ulp(mid),ulp(self.env.half_spread)):
+                    raise ValueError("live quote outside the passive reduced reach domain")
+                if x<=distance:
+                    eligible.append((side*o.limit,oid))
+        remaining=lots
+        for _,oid in sorted(eligible):
+            if not remaining:
+                break
+            hold=self.account.holds[oid]
+            o=hold.order
+            available=self.reducible(oid,hold.remaining)
+            take=min(remaining,available)
+            row=self.book.row(o.side,o.limit)
+            if take:
+                self.fill(oid,o.limit,take,mid)
+                self.publish(PublicTrade(self.now,side,o.limit,take))
+                remaining-=take
+            self.book.store(o.side,o.limit,[(owner,available-take if owner==oid else n) for owner,n in row])
+        # The residual can trade with the displayed outside book when the same
+        # threshold reaches it. If no dealer or outside price is reached the
+        # latent opportunity produces no fabricated public print.
+        if remaining:
+            limit=(None if not isfinite(distance) else
+                   self.env.grid.price_index(mid+side*distance,"floor" if side==1 else "ceil"))
+            self.book.sweep(side,remaining,limit,False,self.outer_execution(side,mid),self.reducible)
+        if informed:
+            shock=side*self.env.informed_move
+            self.spot+=shock
+            self.flows["inventory_mark"]+=before*shock
+            self.flows["fill_mark"]+=(self.account.quantity-before)*shock
+            if self.on_spot_move is not None:
+                self.on_spot_move(shock)
+        self.normalize_book()
+        self.record("opportunity",side,lots,informed,distance)
+
+
+def reduced_path(env, product, mode, policy, horizon, seed, *, wallet=False,trace=False,
+                 path_cap=1000000,level_cap=4096,depth_levels=5,evaluator=None,
+                 sample_interval=None,sample_fields=None):
+    """Reduced snapshot law with an actual delayed policy and partially executable orders.
+
+    Each side has an exogenous opportunity clock L=A exp(kappa*w). A threshold
+    X=-w+Exp(kappa) reaches a passive price at distance x from the outside
+    midpoint iff X>=x. Thus the isolated quote's opportunity rate is
+    L Pr(X>=x)=A exp(-kappa*x), on x>=-w. At kappa=0 the rate is A and the
+    threshold unbounded. Size is shared across reached orders, price then
+    FIFO, truncating to remaining size; competing orders can reduce deeper
+    fills. The threshold already includes the outside queue's effect.
+    Applying a second external queue-ahead test would duplicate reach.
+
+    A single informed flag is drawn on the external opportunity. It causes one
+    signed fundamental shock even when the dealer is absent. This specifies the
+    otherwise undetermined off-fill price law and keeps the exogenous price tape
+    common across policies. It adds 2*L*p_inf*j_inf^2 to unconditional reference
+    variance per second; the markout conditional on an isolated fill remains
+    p_inf*j_inf per share. A candidate below every displayed price produces no
+    public print. New depth images use the preset's thick/thin touch; IOCs
+    deplete actual displayed quantity. When an incoming level spends its entire
+    refresh volume before clearing a displaced dealer, its paired quote follows
+    the nearest noncrossing fixed-width outside band inside the resulting gap.
+    Newly exposed outside depth joins behind any surviving own rank. Thus
+    currently passive prices remain in the stated support x>=-w and the incoming
+    volume is never reused to manufacture another dealer fill. Scheduled matching, legal limits,
+    expiries, delayed observations, funding and accounting use the shared driver.
+
+    On Common this is a reduced experiment, not the full FIFO comparison.
+    Use the same pre-decision tap and evaluator keywords as common_path.
+    """
+    _validate_path(env,product,mode,horizon)
+    driver=_ReducedMarketDriver(env,product,seed,wallet,path_cap,level_cap,trace,depth_levels)
+    tap=_EvaluationTap(env,evaluator,sample_interval,sample_fields) if evaluator is not None else None
+    return driver.simulate(horizon,mode,policy,tap)
+
+
+def preset_path(env,product,mode,policy,horizon,seed,**options):
+    """Select the catalogue Common one-book FIFO law or another row's reduced law."""
+    run=common_path if env.name=="Common" else reduced_path
+    return run(env,product,mode,policy,horizon,seed,**options)
+
+
+# Correlated books, hedging and transfers
+
+
+# The names fix an instrument, venue and custody account. The order fixes the
+# tie rule across books after each book's own class-ordered matching.
+PORTFOLIO_BOOKS={"A1":("A",1,"spot"),"A2":("A",2,"spot"),
+                 "B1":("B",1,"spot"),"P1":("A",1,"perpetual")}
+
+
+class RoutedIntent(NamedTuple):
+    book: str
+    intent: object
+
+
+class TransferIntent(NamedTuple):
+    source: str
+    destination: str
+    lots: int
+
+
+class TransferReport(NamedTuple):
+    source_time: float
+    identifier: int
+    source: str
+    destination: str
+    units: float
+    status: str
+
+
+class PortfolioObservation(NamedTuple):
+    time: float
+    books: object
+    transfers: tuple
+    pending_transfers: tuple
+
+
+class _PortfolioDriver:
+    def __init__(self,env,universe,seed,wallet,path_cap,level_cap,trace,depth_levels,lead_lag,funded_books,observed_books,book_law):
+        self.env=env
+        if book_law not in ("fifo","reduced","preset"):
+            raise ValueError("choose FIFO, reduced or preset book_law")
+        use_reduced=book_law=="reduced" or book_law=="preset" and env.name!="Common"
+        driver_type=_ReducedMarketDriver if use_reduced else _MarketDriver
+        ordered=tuple(k for k in PORTFOLIO_BOOKS if k in universe)
+        if not ordered or len(ordered)!=len(universe):
+            raise ValueError("book universe must contain distinct names from PORTFOLIO_BOOKS")
+        self.funded=frozenset(ordered if funded_books is None else funded_books)
+        self.observed=frozenset(self.funded if observed_books is None else observed_books)
+        if not self.funded<=self.observed<=set(ordered):
+            raise ValueError("funded books must be observable; every observed book must be in the physical universe")
+        self.path_cap=_count(path_cap)
+        self.books={}
+        self.assets={k:PORTFOLIO_BOOKS[k][0] for k in ordered}
+        self.leaders={a:next(k for k in ordered if self.assets[k]==a) for a in set(self.assets.values())}
+        self.primary=self.leaders.get("A",ordered[0])
+        self.lead_lag=lead_lag
+        if lead_lag and set(self.leaders)!={"A","B"}:
+            raise ValueError("lag requires two distinct underlying assets")
+        # An isolated primary book reuses precisely its single-book seed.
+        streams=np.random.SeedSequence(seed).spawn(8)
+        self.route_rng=np.random.default_rng(streams[4])
+        self.bridge_rng=np.random.default_rng(streams[5])
+        self.lag_rng=np.random.default_rng(streams[6])
+        self.history=(self.lag_rng.standard_normal(),) if lead_lag else ()
+        for idx,k in enumerate(ordered):
+            asset,venue,product=PORTFOLIO_BOOKS[k]
+            local=env if venue==1 else replace(env,effect_delay=env.second_effect_delay,
+                       maker_fee=env.trading_fee("maker",2).per_share,
+                       taker_fee=env.trading_fee("taker",2).per_share,
+                       new_cost=env.message_cost("new",2),cancel_cost=env.message_cost("cancel",2))
+            child_seed=seed if k==self.primary else int(streams[idx].generate_state(1)[0])
+            d=driver_type(local,product,child_seed,wallet,path_cap,level_cap,trace,depth_levels)
+            d.account.asset=asset
+            d.publish_enabled=k in self.observed
+            if k not in self.funded:
+                # The book, its competitors and its price shocks still exist.
+                # A hypothetical dealer account there has zero assets and rights.
+                d.account.lower=d.account.upper=0.
+                d.account.cash=d.account.quantity=d.initial_nav=0.
+                d.confirmed_q=d.min_q=d.max_q=0.
+                d.account.max_orders=0
+            if venue==2:
+                d.incentives=IncentiveClock(local,False,False)
+            d.on_spot_move=lambda delta,key=k:self.shared_jump(key,delta)
+            self.books[k]=d
+        self.transfers=TransferBook()
+        self.transfer_meta={}
+        self.transfer_seq=0
+        self.transfer_tape=[]
+        self.delivery_heap=[]
+        self.receipt_seq=0
+        self.known_transfers={}
+        self.route_channels={"transfer_cost":0.,"transit_mark":0.}
+        self.transfer_log=[] if trace else None
+        self.now=0.
+        self.capital_by_book={k:d.initial_nav for k,d in self.books.items() if k in self.funded}
+        self.initial=sum(self.capital_by_book.values())
+        self.start_marks={k:d.mark() for k,d in self.books.items()}
+        self.events=0
+        self._sync_public_sign()
+
+    def _sync_public_sign(self):
+        if not self.books[self.primary].common:
+            return
+        for k,d in self.books.items():
+            d.direction=self.books[self.leaders[self.assets[k]]].sign["depth"]
+            if k!=self.primary:
+                d.sign["activity"]=self.books[self.primary].sign["activity"]
+                d.sign["volatility"]=self.books[self.primary].sign["volatility"]
+
+    def shared_jump(self, origin, delta):
+        """A single order/news shock propagates to every claim on its asset."""
+        for k,d in self.books.items():
+            if k!=origin and self.assets[k]==self.assets[origin]:
+                d.spot+=delta
+                d.flows["inventory_mark"]+=d.account.quantity*delta
+        self.transit_move(self.assets[origin],delta)
+
+    def transit_move(self,asset,delta):
+        units=sum(t.units for t in self.transfers.outstanding.values() if t.source.asset==asset)
+        self.route_channels["transit_mark"]+=units*delta
+
+    def move(self,asset,delta):
+        for k,d in self.books.items():
+            if self.assets[k]==asset:
+                d.spot+=delta
+                d.flows["inventory_mark"]+=d.account.quantity*delta
+        self.transit_move(asset,delta)
+
+    def install(self,horizon):
+        """Use one clock for each shared shock, and one per actual venue order stream."""
+        for k,d in self.books.items():
+            d.install(horizon)
+            drop=set()
+            if k!=self.primary:
+                drop.update(("activity","volatility"))
+            if k!=self.leaders[self.assets[k]]:
+                drop.add("news")
+            # Clock random draws already allocated during construction; a removed
+            # clock never fires. Each remaining rate then renews on its own book.
+            for key in drop:
+                d.clock_rates.pop(key,None)
+            d.calendar=[(t,x) for t,x in d.calendar if x not in drop]
+            heapify(d.calendar)
+        if self.lead_lag:
+            d=self.books[self.primary]
+            d.fixed_clock("lag_slot",d.law["lead_lag_slot"])
+
+    def advance(self,t):
+        dt=t-self.now
+        if dt<0:
+            raise ArithmeticError("portfolio clock moved backwards")
+        d=self.books[self.primary]
+        assets=tuple(a for a in ("A","B") if a in self.leaders)
+        scale=d.law["volatility_scales"][int(d.sign["volatility"]==1)] if d.common else 1.
+        sig=self.env.sigma*scale
+        rho=self.env.correlation
+        loading=(sig*np.array([[1.,0.],[rho,sqrt(1.-rho**2)]]) if len(assets)==2
+                 else np.array([[sig]]))
+        drift=np.array([d.sign["depth"]*self.env.drift_amplitude if a=="A" and d.common else 0.
+                        for a in assets])
+        if self.lead_lag:
+            loading=np.zeros_like(loading)
+        if dt:
+            # Fix the shared exogenous endpoint before bridging any policy-dependent
+            # transfer times. The bridge stream never enters prices seen at market
+            # events or changes any public flow or message clock.
+            endpoint=(drift*dt if self.lead_lag else price_increment(d.price_rng,dt,drift,loading))
+            initial={a:self.books[self.leaders[a]].spot for a in assets}
+            remaining=endpoint.copy()
+            cursor=self.now
+            def accrue(when,moves):
+                duration=when-cursor
+                for b in self.books.values():
+                    b.integral_q2+=duration*b.account.quantity**2
+                    b.now=when
+                for a,move in zip(assets,moves):
+                    self.move(a,float(move))
+            while self.delivery_heap and self.delivery_heap[0][0]<t:
+                when=self.delivery_heap[0][0]
+                fraction=(when-cursor)/(t-cursor)
+                bridge_sd=sqrt(max(0.,(when-cursor)*(1-fraction)))
+                piece=fraction*remaining+bridge_sd*loading.dot(self.bridge_rng.standard_normal(len(assets)))
+                accrue(when,piece)
+                remaining-=piece
+                cursor=when
+                self.settle_transfers(when)
+            accrue(t,remaining)
+            for a,increment in zip(assets,endpoint):
+                # Pin the endpoint against floating-point summation differences.
+                desired=initial[a]+float(increment)
+                self.move(a,desired-self.books[self.leaders[a]].spot)
+        self.now=t
+        for b in self.books.values():
+            b.now=t
+
+    def lag_step(self):
+        d=self.books[self.primary]
+        moves,self.history=lead_lag_step(self.lag_rng,self.history,d.law["lead_lag_slot"],
+                          self.env.sigma,self.env.sigma,d.law["lead_lag_correlation"])
+        for a,move in zip(("A","B"),moves):
+            self.move(a,move)
+
+    def transfer_report(self,source_time,ident,status):
+        src,dst,units=self.transfer_meta[ident]
+        report=TransferReport(source_time,ident,src,dst,units,status)
+        self.receipt_seq+=1
+        heappush(self.transfer_tape,(float(_decimal(source_time)+_decimal(self.env.observation_delay)),
+                                    self.receipt_seq,report))
+        if self.transfer_log is not None:
+            if len(self.transfer_log)>=self.path_cap:
+                raise RuntimeError("transfer trace cap exceeded")
+            self.transfer_log.append(report)
+
+    def send(self,intent):
+        src,dst=intent.source,intent.destination
+        if src not in self.funded or dst not in self.funded:
+            raise ValueError("transfer requires two funded locations")
+        if src not in self.books or dst not in self.books or not _count(intent.lots):
+            raise ValueError("a route needs two active books and positive whole lots")
+        a,b=self.books[src],self.books[dst]
+        if src==dst or a.product!="spot" or b.product!="spot" or self.assets[src]!=self.assets[dst]:
+            raise ValueError("only the same deliverable can transfer between distinct spot buckets")
+        self.transfer_seq+=1
+        ident=self.transfer_seq
+        units=self.env.grid.units(intent.lots)
+        cost=self.env.route_cost(units)
+        self.transfer_meta[ident]=(src,dst,units)
+        delay=self.route_rng.exponential(self.env.transfer_mean)
+        accepted=self.transfers.send(ident,a.account,b.account,units,self.now,delay,fee_cash=cost)
+        # Locally submitted intent is known immediately. Acceptance, debit and
+        # destination arrival are revealed only by delayed account confirmations.
+        self.known_transfers[ident]=(src,dst,units,"pending")
+        if accepted:
+            a.min_q=min(a.min_q,a.account.quantity)
+            self.route_channels["transfer_cost"]-=cost
+            heappush(self.delivery_heap,(self.transfers.outstanding[ident].arrives,ident))
+        self.transfer_report(self.now,ident,"sent" if accepted else "rejected")
+
+    def settle_transfers(self,t):
+        while self.delivery_heap and self.delivery_heap[0][0]<=t:
+            when,_=self.delivery_heap[0]
+            for ident in self.transfers.settle(when):
+                dst=self.books[self.transfer_meta[ident][1]]
+                dst.max_q=max(dst.max_q,dst.account.quantity)
+                self.transfer_report(when,ident,"arrived")
+            while self.delivery_heap and self.delivery_heap[0][0]==when:
+                heappop(self.delivery_heap)
+
+    def transfer_observations(self):
+        notices=[]
+        while self.transfer_tape and self.transfer_tape[0][0]<=self.now:
+            _,_,r=heappop(self.transfer_tape)
+            notices.append(r)
+            if r.status=="sent":
+                self.books[r.source].confirmed_q-=r.units
+                self.known_transfers[r.identifier]=(r.source,r.destination,r.units,"in_transit")
+            else:
+                if r.status=="arrived":
+                    self.books[r.destination].confirmed_q+=r.units
+                del self.known_transfers[r.identifier]
+                del self.transfer_meta[r.identifier]
+        return tuple(notices)
+
+    def decide(self,mode,policy,block):
+        reports=self.transfer_observations()
+        snapshots={k:d.observation() for k,d in self.books.items() if k in self.observed}
+        if not any(v is not None for v in snapshots.values()):
+            return
+        view=PortfolioObservation(self.now,MappingProxyType(snapshots),reports,
+                                  tuple((i,*v) for i,v in self.known_transfers.items()))
+        actions=policy(view,self.env,mode)
+        if actions is None:
+            return
+        for n,action in enumerate(actions):
+            if n>=self.path_cap:
+                raise RuntimeError("portfolio policy command cap exceeded")
+            if isinstance(action,TransferIntent):
+                self.send(action)
+            elif isinstance(action,RoutedIntent):
+                if action.book not in self.funded:
+                    raise ValueError("order targets an unfunded book")
+                if snapshots[action.book] is None:
+                    continue
+                d=self.books[action.book]
+                if isinstance(action.intent,Reservations):
+                    d.dispatch(action.intent,mode)
+                else:
+                    d.submit(action.intent,mode)
+            else:
+                raise TypeError("expected RoutedIntent or TransferIntent")
+        for k,d in self.books.items():
+            d.immediate(block[k])
+
+    def channels(self):
+        totals=dict(self.route_channels)
+        for d in self.books.values():
+            for k,v in d.flows.items():
+                totals[k]=totals.get(k,0.)+v
+        return totals
+
+    def transit_value(self):
+        return self.transfers.value({a:self.books[k].spot for a,k in self.leaders.items()})
+
+    def true_transfers(self):
+        return tuple((i,*self.transfer_meta[i],v.arrives) for i,v in self.transfers.outstanding.items())
+
+    def simulate(self,horizon,mode,policy,tap):
+        self.install(horizon)
+        while True:
+            t=min(d.calendar[0][0] for d in self.books.values())
+            keys={}
+            for k,d in self.books.items():
+                due=d.pop_due(t)
+                keys[k]=due
+                self.events+=len(due)
+            if self.events>self.path_cap:
+                raise RuntimeError("portfolio event cap exceeded")
+            self.advance(t)
+            self.settle_transfers(t)
+            if "lag_slot" in keys[self.primary]:
+                self.lag_step()
+            for k,d in self.books.items():
+                if keys[k]:
+                    d.process(keys[k],mode,None,horizon,publish_mesh=False)
+                else:
+                    d.expire_to(t,True)
+                if k==self.primary:
+                    self._sync_public_sign()
+            # Same-time funding on each left-limit holdings precedes decisions.
+            # A shared mark jump can also trigger another bucket's margin stop.
+            for k,d in self.books.items():
+                d.settle_liquidation()
+                if "mesh" in keys[k]:
+                    d.publish_image()
+            block={k:"block" in due for k,due in keys.items()}
+            if tap is not None and tap.due(t,horizon):
+                tap.capture(t,self.books,self.initial,self.channels(),self.true_transfers(),self.transit_value())
+            if any("decision" in due for due in keys.values()) and t<horizon:
+                self.decide(mode,policy,block)
+            if t==horizon:
+                break
+        nav=sum(d.account.equity(d.mark()) for d in self.books.values())+self.transit_value()
+        return dict(gain=nav-self.initial,channels=self.channels(),initial_nav=self.initial,
+            capital=self.initial,capital_by_book=dict(self.capital_by_book),
+            funded_inventory={k:d.account.quantity for k,d in self.books.items() if k in self.funded},
+            exposure_by_asset={a:sum(d.account.quantity for k,d in self.books.items() if self.assets[k]==a)
+                               +sum(v.units for v in self.transfers.outstanding.values() if v.source.asset==a)
+                               for a in self.leaders},
+            final_nav=nav,in_transit=self.true_transfers(),in_transit_value=self.transit_value(),
+            transfers=tuple(self.transfer_log) if self.transfer_log is not None else None,events=self.events,
+            books={k:dict(final_cash=d.account.cash,initial_nav=d.initial_nav,final_nav=d.account.equity(d.mark()),
+                    final_inventory=d.account.quantity,mark_increment=d.mark()-self.start_marks[k],
+                    spot_increment=d.spot-d.initial_spot,min_inventory=d.min_q,max_inventory=d.max_q,
+                    integral_inventory_squared=d.integral_q2,maker_lots=d.maker_lots,taker_lots=d.taker_lots,
+                    counts=dict(d.counts),trace=tuple(d.trace) if d.trace is not None else None,
+                    stopped=d.account.stopped,deficit=d.deficit) for k,d in self.books.items()})
+
+
+def portfolio_path(env, mode, policy, horizon, seed, *, books=("A1","A2","B1","P1"), funded_books=None, observed_books=None, lead_lag=False, book_law="fifo",
+                   wallet=False, trace=False, path_cap=1000000, level_cap=4096, depth_levels=5,
+                   evaluator=None, sample_interval=None, sample_fields=None):
+    """Joint FIFO comparison across named primary, secondary and derivative books.
+
+    'A1' and 'A2' share the same deliverable. 'B1' is asset B; 'P1' is a
+    linear perpetual on A. The physical book universe must be held fixed
+    across policies. funded_books defaults to the full physical universe. An
+    unfunded location contributes zero capital, stock and trading rights.
+    observed_books defaults to the funded subset; add a view-only location to
+    publish its delayed images without opening an account there. The universe
+    determines which exogenous incoming trades can cause
+    a common price shock. B has its own independent news and informed jumps.
+    Common's activity and volatility signs are shared across books. The public
+    drift of A uses its leader's published sign; B has zero directional drift.
+    All venues have their own books, local flow clocks, dislocation, balance
+    bucket and tier/reward account. The comparison grants no margin netting.
+    Only venue 1 books earn the enabled rewards/tier credit.
+
+    By default the instantaneous Brownian correlation between A and B is the
+    preset value. lead_lag=True replaces this Brownian column with equal-slot
+    finite increments, a one-slot lag, stationary independent prehistory and
+    the preset reference volatilities (no intra-slot diffusive interpolation).
+    Scheduled funding remains a cash settlement using the left-limit position.
+    book_law="fifo" uses the queue comparison at each preset. book_law="preset"
+    uses FIFO on Common and the reduced snapshot model on the other rows;
+    book_law="reduced" explicitly requests the reduced model even for Common.
+
+    The policy receives PortfolioObservation. Each book maps to its own
+    delayed PathObservation or None when there is no accessible image.
+    Actions are RoutedIntent(book, QuoteIntent/CancelIntent/Reservations) or
+    TransferIntent(from_book,to_book,whole_lots). A transfer cannot deliver
+    a different asset, use reserved base or exceed the receiver's physical
+    cap. Sending and arrival each emit a delayed private confirmation. The
+    evaluator arguments and pre-decision observation boundary match common_path.
+    New instructions, transfers and all immediate effects belong to the following
+    sample interval. The evaluator is never passed to the policy.
+    """
+    _validate_path(env,"spot",mode,horizon)
+    p=_PortfolioDriver(env,tuple(books),seed,wallet,path_cap,level_cap,trace,depth_levels,lead_lag,
+                       funded_books,observed_books,book_law)
+    tap=_EvaluationTap(env,evaluator,sample_interval,sample_fields) if evaluator is not None else None
+    return p.simulate(horizon,mode,policy,tap)
+
+
+# Fixed-clock estimation on simulated paths
+
+
+@dataclass
+class _SampledMark:
+    count: int
+    cash: np.ndarray
+    price: float
+    min_gain: float
+    max_gain: float
+    min_move: float
+    max_move: float
+
+    def add(self, cash, move, gain):
+        self.count += 1
+        self.cash += (cash - self.cash) / self.count
+        self.price += (move - self.price) / self.count
+        self.min_gain = min(self.min_gain, gain)
+        self.max_gain = max(self.max_gain, gain)
+        self.min_move = min(self.min_move, move)
+        self.max_move = max(self.max_move, move)
+
+
+class SampledPolicyGrid:
+    """Estimate the joint *one-block* law of cash, price and destination.
+
+    Declare the projection and the fixed policy before collecting paths. A row
+    is conditional on its starting state, including policy memory when needed.
+    The finite projection can be biased by omitted history or unvisited events.
+    Use independent holdouts, longer lags, smaller bins and finer phase grids.
+    Synthetic transitions supply evidence about the model, never market data.
+    """
+    def __init__(self, states, inventory, channels, block_seconds, *,
+                 cash_bin, price_bin, max_groups=100000):
+        self.states = tuple(states)
+        self.ids = {state: j for j, state in enumerate(self.states)}
+        if not self.states or len(self.ids) != len(self.states):
+            raise ValueError("the declared grid needs distinct states")
+        self.inventory = np.array(inventory, dtype=float)
+        if (self.inventory.ndim not in (1, 2) or len(self.inventory) != len(self.states)
+                or not np.isfinite(self.inventory).all()):
+            raise ValueError("each phase needs a finite inventory coordinate")
+        self.channels = tuple(channels)
+        if not self.channels or len(set(self.channels)) != len(self.channels):
+            raise ValueError("name each cash channel once")
+        if not np.isfinite([block_seconds, cash_bin, price_bin]).all() or min(block_seconds, cash_bin, price_bin) <= 0:
+            raise ValueError("positive finite block duration and cash/price bin widths required")
+        if not isinstance(max_groups, int) or max_groups < 1:
+            raise ValueError("positive limit on mark groups required")
+        self.block_seconds = block_seconds
+        self.cash_bin = cash_bin
+        self.price_bin = price_bin
+        self.max_groups = max_groups
+        self.counts = np.zeros(len(self.states), dtype=np.int64)
+        self.groups = {}
+
+    def add(self, source, destination, cash, price_move):
+        """Add one adjacent, equal-duration transition on a single path."""
+        i, j = self.ids[source], self.ids[destination]
+        amounts = np.asarray(cash, dtype=float)
+        if amounts.shape != (len(self.channels),) or not np.isfinite(amounts).all() or not isfinite(price_move):
+            raise ValueError("nonfinite move or incomplete block cash channels")
+        gain = float(amounts.sum())
+        key = i, j, gain == 0., math.floor(gain / self.cash_bin), math.floor(price_move / self.price_bin)
+        group = self.groups.get(key)
+        if group is None:
+            if len(self.groups) >= self.max_groups:
+                raise MemoryError("sampled mark group limit exceeded")
+            self.groups[key] = _SampledMark(1, amounts.copy(), price_move, gain, gain, price_move, price_move)
+        else:
+            group.add(amounts, price_move, gain)
+        self.counts[i] += 1
+
+    def path_evaluator(self, phase, reference):
+        """Build a new tap for one path. phase(view) and reference(view) are causal.
+
+        Select at least channels and the fields used by the two callbacks in
+        the driver's evaluator snapshot. Start a separate tap for each path.
+        The terminal partial interval is recorded by the simulator but excluded
+        here; the compiled model describes completed intervals only.
+        """
+        previous = None
+
+        def observe(t, view):
+            nonlocal previous
+            if observe.finished:
+                raise ValueError("a partial interval must be the last observation of a path")
+            state = phase(view)
+            mark = reference(view)
+            cash = np.array([view["channels"][name] for name in self.channels], dtype=float)
+            if state not in self.ids or not np.isfinite(cash).all() or not isfinite(mark):
+                raise ValueError("invalid evaluator phase, reference or cash")
+            if previous is not None:
+                last_time, last_state, last_mark, last_cash = previous
+                elapsed = t - last_time
+                if elapsed <= 0:
+                    raise ValueError("unordered path evaluation times")
+                # Comparing endpoint times avoids cancellation at long horizons.
+                full = abs(t - (last_time + self.block_seconds)) <= 8 * ulp(max(t, self.block_seconds))
+                if full:
+                    self.add(last_state, state, cash-last_cash, mark-last_mark)
+                elif elapsed > self.block_seconds:
+                    raise ValueError("missing path evaluation time")
+                else:
+                    previous = (t, state, mark, cash)
+                    observe.finished = True
+                    return
+            previous = (t, state, mark, cash)
+
+        observe.finished = False
+        return observe
+
+    def compile(self):
+        """Return a numeric projected kernel and the observed discretization errors.
+
+        Replacing all samples in a bin by their channel averages preserves the
+        row's mean reward and transition counts. Absolute errors below bound
+        this replacement for observed increments; they exclude sampling error
+        and changes of conditional law from the phase projection.
+        """
+        missing = [state for state, count in zip(self.states, self.counts) if not count]
+        if missing:
+            raise ValueError(f"no outgoing samples for {len(missing)} phases, first {missing[0]!r}")
+        source, destination, probability, cash, price = [], [], [], [], []
+        gain_error, price_error = 0., 0.
+        bounds = []
+        for (i, j, _, _, _), group in self.groups.items():
+            source.append(i)
+            destination.append(j)
+            probability.append(group.count / self.counts[i])
+            cash.append(group.cash)
+            price.append(group.price)
+            total = float(group.cash.sum())
+            bounds.append((min(group.min_gain, total), max(group.max_gain, total)))
+            gain_error = max(gain_error, abs(total-group.min_gain), abs(group.max_gain-total))
+            price_error = max(price_error, abs(group.price-group.min_move), abs(group.max_move-group.price))
+        kernel = AdditiveKernel(len(self.states), source, destination, probability, cash, price,
+                                labels=self.channels, block_seconds=self.block_seconds,
+                                inventory=self.inventory, endpoint_only=True, sampled_gain_bounds=bounds)
+        diagnostic = dict(row_counts=self.counts.copy(), states=self.states, groups=len(self.groups),
+                          observed_cash_bin_error=gain_error, observed_price_bin_error=price_error)
+        return kernel, diagnostic
+
+
+
+def projected_roi(kernel, horizon, capital, *, initial, options):
+    """One-horizon estimate and mark-binning envelope on the fitted phase law.
+
+    Couple each empirical branch to its observed minimum and maximum cash
+    at the same destination. Ordered increments give ordered terminal gains.
+    The lower path bounds all observed quantiles and signed ES from below.
+    Its strict loss probability bounds observed strict loss from above.
+    """
+    center = roi_horizon(kernel, horizon, capital, initial=initial, **options)
+    bounds = kernel.sampled_gain_bounds
+    if bounds is None or not np.any(bounds[:, 0] != bounds[:, 1]):
+        return center
+    if options.get("samples") is not None or options.get("atoms") is not None:
+        raise ValueError("supply physical path estimates separately from the sampled-bin envelope")
+    outcomes = []
+    for gains in bounds.T:
+        envelope = AdditiveKernel(kernel.n, kernel.source, kernel.destination, kernel.weight, gains,
+                                  kernel.move, block_seconds=kernel.block_seconds,
+                                  endpoint_only=True, inventory=kernel.inventory)
+        outcomes.append(roi_horizon(envelope, horizon, capital, initial=initial, **options))
+    lower, upper = outcomes
+    center["observed_cash_bin_envelope"] = {
+        "loss_low": upper, "loss_high": lower,
+        "quantiles": {p: (lower["quantiles"][p],upper["quantiles"][p]) for p in center["quantiles"]},
+        "es05": (lower["es05"], upper["es05"]),
+    }
+    return center
+
+
+# Independent path estimates and projected-law checks
+
+
+def _independent_cash(sample):
+    values = np.asarray(sample.wealth if hasattr(sample, "wealth") else sample, dtype=float)
+    if values.ndim != 1 or len(values) < 4 or not np.isfinite(values).all():
+        raise ValueError("supply at least four finite, independent terminal cash paths")
+    return values
+
+
+def _sample_cumulants(y):
+    """Unbiased finite-sample cumulants and first-order influences at the empirical law."""
+    n = len(y)
+    mean = float(np.mean(y))
+    u = y - mean
+    scale = float(np.max(abs(u)))
+    if scale == 0:
+        return np.array([mean, 0., 0., 0.]), np.zeros((n, 4))
+    z = u / scale
+    r2 = z*z
+    m2 = r2.mean()
+    m3 = (r2*z).mean()
+    m4 = (r2*r2).mean()
+    k = np.array([mean, n*m2/(n-1),
+                  n*n*m3/((n-1)*(n-2)),
+                  n*n*((n+1)*m4-3*(n-1)*m2*m2)/((n-1)*(n-2)*(n-3))])
+    k[1:] *= [scale**2, scale**3, scale**4]
+    influence = np.column_stack((z, r2-m2, r2*z-m3-3*m2*z,
+                                 r2*r2-m4-4*m3*z-6*m2*(r2-m2)))
+    influence *= [scale,scale**2,scale**3,scale**4]
+    return k,influence
+
+
+def _binary_kl(x,p):
+    if x == p:
+        return 0.
+    if p == 0. or p == 1.:
+        return np.inf
+    if x == 0.:
+        return -math.log1p(-p)
+    if x == 1.:
+        return -math.log(p)
+    return x*math.log(x/p)+(1-x)*math.log((1-x)/(1-p))
+
+
+def _prob_interval(count,n,alpha):
+    """Binomial Chernoff inversion for an unknown success probability."""
+    if count == 0:
+        return 0., -math.expm1(math.log(alpha/2)/n)
+    if count == n:
+        return math.exp(math.log(alpha/2)/n), 1.
+    rate = count/n
+    critical = math.log(2/alpha)/n
+    a,b = 0.,rate
+    for _ in range(60):
+        mid = (a+b)/2
+        if _binary_kl(rate,mid) > critical:
+            a = mid
+        else:
+            b = mid
+    lo = a
+    a,b = rate,1.
+    for _ in range(60):
+        mid = (a+b)/2
+        if _binary_kl(rate,mid) > critical:
+            b = mid
+        else:
+            a = mid
+    return lo,b
+
+
+def _rank_interval(x,p,alpha):
+    """Order-statistic interval for the population lower quantile, allowing atoms."""
+    n=len(x)
+    critical=math.log(2/alpha)
+    def safe(rank):
+        return n*_binary_kl(rank/n,p) >= critical
+    l,h=0,math.floor(p*n)
+    if not safe(0):
+        lower=-np.inf
+    else:
+        while l<h:
+            mid=(l+h+1)//2
+            if safe(mid):
+                l=mid
+            else:
+                h=mid-1
+        # P(Bin(n,p)<k)=P(Bin<=k-1); valid lower is X_(k).
+        lower=x[l] if l<n else -np.inf
+    l,h=math.ceil(p*n),n
+    if not safe(n):
+        upper=np.inf
+    else:
+        while l<h:
+            mid=(l+h)//2
+            if safe(mid):
+                h=mid
+            else:
+                l=mid+1
+        # P(Bin(n,p)>=k) bounds P(X_(k)<Q_p).
+        upper=x[max(0,l-1)]
+    return float(lower),float(upper)
+
+
+def _sample_projection(sample):
+    fit=fit_convexity(sample)
+    if fit["status"] != "identified":
+        return fit
+    x=np.asarray(sample.price,dtype=float)
+    y=np.asarray(sample.wealth,dtype=float)
+    center=x.mean()
+    sx=x.std()
+    z=(x-center)/sx
+    design=np.column_stack((np.ones(len(y)),z,z*z))
+    coefficient,_,rank,_=np.linalg.lstsq(design,y,rcond=None)
+    if rank<3 or len(y)<=3:
+        return dict(fit,standard_error=None)
+    residual=y-np.einsum("ij,j->i",design,coefficient)
+    gram=np.einsum("ij,ik->jk",design,design)
+    weighted=design*residual[:,None]
+    transform=np.array([[1.,-center/sx,(center/sx)**2],
+                        [0.,1/sx,-2*center/sx**2],
+                        [0.,0.,2/sx**2]])
+    # Sandwich OLS covariance, with independent paths as the sampling unit.
+    right=np.linalg.solve(gram.T,transform.T)
+    responses=np.einsum("ij,jk->ik",weighted,right)
+    se=np.sqrt(np.sum(responses*responses,axis=0)*len(y)/(len(y)-3))
+    return dict(fit,standard_error=dict(zip(("intercept","beta","gamma"),map(float,se))))
+
+
+def sampled_terminal(sample,horizon,capital,*,channels=None,price=None,confidence=.95,
+                     initial_description=None, nav_scale=None):
+    """Profile actual terminal gains at one horizon. No rescaling to longer horizons.
+
+    Each row is one independently generated full trajectory under the same policy,
+    initial law, and horizon. Optionally supply column-name -> path-cash arrays.
+    An event stream, rolling overlapping windows, and importance-weighted samples
+    do not satisfy this direct-law interface.
+    """
+    y=_independent_cash(sample)
+    n=len(y)
+    T=float(horizon)
+    C=float(capital)
+    if not 0<T<np.inf or not 0<C<np.inf or not 0<confidence<1:
+        raise ValueError("positive finite horizon and capital and a confidence level in (0,1) required")
+    if price is None and hasattr(sample,"price"):
+        price=sample.price
+    k,inf=_sample_cumulants(y)
+    var=float(k[1])
+    sd=math.sqrt(var)
+    moment_se=inf.std(axis=0,ddof=1)/math.sqrt(n)
+    roi=_empirical_outputs(y,C)
+    d=roi["diagnostics"]
+    sorted_roi=np.sort(y)/C
+    zeros=int(np.sum(y==0))
+    down=int(np.sum(y<0))
+    alpha=1-confidence
+    roi.update(horizon_seconds=T,capital=C,paths=n,mean=k[0]/C,sd=sd/C,
+               skew=k[2]/sd**3 if sd else None,
+               excess_kurtosis=k[3]/var**2 if var else None,cash_cumulants=k,
+               distribution_status="numeric",initial_description=initial_description)
+    uncertainty={"mean":float(moment_se[0]/C),"sd":None,"skew":None,"excess_kurtosis":None}
+    if sd:
+        dsd=inf[:,1]/(2*sd*C)
+        dskew=inf[:,2]/sd**3-1.5*roi["skew"]*inf[:,1]/var
+        dkurt=inf[:,3]/var**2-2*roi["excess_kurtosis"]*inf[:,1]/var
+        for name,v in zip(("sd","skew","excess_kurtosis"),(dsd,dskew,dkurt)):
+            uncertainty[name]=float(v.std(ddof=1)/math.sqrt(n))
+    d.update(method="independent fixed-horizon terminal paths",confidence=confidence,
+             confidence_coverage="pointwise; binomial bounds finite-sample, moment SE asymptotic",
+             strict_loss_count=down,nonloss_count=n-down,zero_count=zeros,
+             strict_loss_interval=_prob_interval(down,n,alpha),
+             quantile_intervals={p:_rank_interval(sorted_roi,p,alpha) for p in roi["quantiles"]},
+             moment_standard_errors=uncertainty,cash_cumulant_standard_errors=moment_se,
+             tail_se_assumption="finite second, fourth, sixth and eighth moments for successive cumulants",
+             es_se_assumption="unique lower-tail threshold in the population variational ES formula",
+             no_observed_variation=bool(np.all(y==y[0])))
+    if price is not None:
+        x=np.asarray(price,dtype=float)
+        if x.shape!=y.shape or not np.isfinite(x).all():
+            raise ValueError("price must be the aligned reference move for each path")
+        roi["convexity"]=_sample_projection(PathSample(y,x,np.zeros(n,dtype=np.intp)))
+    if channels is not None:
+        if not channels:
+            raise ValueError("a supplied channel ledger must be nonempty")
+        names=list(channels)
+        cash=np.column_stack([np.asarray(channels[name],dtype=float) for name in names])
+        if cash.shape!=(n,len(names)) or not np.isfinite(cash).all():
+            raise ValueError("channel paths must align with the terminal paths")
+        # NAV differences can cancel two large portfolio values. Use their
+        # dimensional scale in the reconciliation check, never to round gains
+        # or soften the strict loss event. Supply summed gross ledger magnitudes
+        # when substantial leverage or segregated accounts exceed funded capital.
+        scale = np.broadcast_to(C if nav_scale is None else np.asarray(nav_scale,dtype=float), (n,))
+        if np.any(scale < 0) or not np.isfinite(scale).all():
+            raise ValueError("nav_scale must be a nonnegative finite amount per path")
+        magnitude = np.maximum(scale, np.maximum(np.sum(abs(cash),axis=1), abs(y)))
+        residual = abs(cash.sum(axis=1)-y)
+        d["largest_ledger_residual_cash"] = float(residual.max())
+        if np.any(residual > 128*np.finfo(float).eps*magnitude):
+            raise ValueError("terminal channel ledger does not reconcile path by path")
+        roi["finite_channel_rate"]={name:{"estimate":float(cash[:,j].mean()/T),
+                                          "se":float(cash[:,j].std(ddof=1)/(T*math.sqrt(n)))}
+                                    for j,name in enumerate(names)}
+    return roi
+
+
+def sampled_roi_profile(samples_by_day,capital,*,initial_description=None,confidence=.95):
+    """Separate one- and thirty-day draws; inputs are keyed by actual day count."""
+    if set(samples_by_day)!={1,30}:
+        raise ValueError("provide actual independent terminal draws at both day counts")
+    return {d:sampled_terminal(samples_by_day[d],d*86400.,capital,confidence=confidence,
+                               initial_description=initial_description) for d in (1,30)}
+
+
+def projected_holdout(kernel,horizon,initial,tilts,sample):
+    """Independent external fixed-start sample against a declared projected kernel.
+
+    A miss is evidence to investigate either projection or simulation. This
+    function does not reuse fit traces to grant a passing holdout.
+    """
+    tilts=np.asarray(tilts,dtype=float)
+    if (tilts.ndim!=1 or sum(tilts<0)<4 or sum(tilts>0)<4 or 0 in tilts or len(set(tilts))!=len(tilts)
+            or not np.isfinite(tilts).all()):
+        raise ValueError("holdout requires four distinct nonzero tilts on each side")
+    if not isinstance(initial,(int,np.integer)) or not 0<=initial<kernel.n:
+        raise ValueError("a holdout starts in a declared single phase")
+    y=_independent_cash(sample)
+    checks=[_mean_check("finite wealth",y,kernel.finite_mean(horizon,initial))]
+    for t in tilts:
+        checks.append(_mgf_check(f"MGF({t:g})",t*y,kernel.finite(horizon,t,initial=initial,log=True)))
+    return {"passed":all(c.passed for c in checks),"checks":checks,"paths":len(y),
+            "horizon_seconds":horizon,"initial_phase":initial}
+
+
+def _rate_triplet(times,f,if_matrix):
+    """Successive finite-time slope estimates and paired uncertainty of their difference."""
+    dt=np.diff(times)
+    rates=np.diff(f,axis=0)/dt
+    linear=np.diff(if_matrix,axis=1)/dt
+    n=len(linear)
+    se=linear.std(axis=0,ddof=1)/math.sqrt(n)
+    diff=float(rates[1]-rates[0])
+    drift_se=float((linear[:,1]-linear[:,0]).std(ddof=1)/math.sqrt(n))
+    rounding=96*np.finfo(float).eps*max(1.,float(np.max(abs(f)/times)))
+    return {"previous":float(rates[0]),"estimate":float(rates[1]),"se":float(se[1]),
+            "previous_se":float(se[0]),"horizon_change":diff,"horizon_change_se":drift_se,
+            "conditional_band":float(3*se[1]+abs(diff)+3*drift_se+rounding),
+            "horizon_consistent":abs(diff)<=3*drift_se+rounding}
+
+
+def _weighted_log_moment(log_value):
+    if np.isnan(log_value).any() or np.isposinf(log_value).any():
+        raise ValueError("importance log weight exceeded numeric range")
+    maximum=log_value.max()
+    if not np.isfinite(maximum):
+        raise ValueError("at least one nonzero finite likelihood contribution is required")
+    z=np.exp(log_value-maximum)
+    average=z.mean()
+    influence=z/average-1.
+    relative_se=float(influence.std(ddof=1)/math.sqrt(len(z)))
+    return (float(maximum+math.log(average)),influence,
+            {"effective_paths":float(z.sum()**2/np.sum(z*z)),"maximum_weight_share":float(z.max()/z.sum()),
+             "relative_se":relative_se,"leading_log_bias":-.5*relative_se**2})
+
+
+def _feasible_convex_bands(x,low,high):
+    # The greatest convex minorant of the upper endpoints is piecewise linear.
+    hull=[]
+    for j in range(len(x)):
+        while len(hull)>=2:
+            a,b=hull[-2:]
+            if (high[b]-high[a])/(x[b]-x[a]) < (high[j]-high[b])/(x[j]-x[b]):
+                break
+            hull.pop()
+        hull.append(j)
+    slack=48*np.finfo(float).eps*max(1.,np.max(abs(high)),np.max(abs(low)))
+    return bool(np.all(low<=np.interp(x,x[hull],high[hull])+slack))
+
+
+def _convex_loss_bounds(tilts,rates,band):
+    """Grid bound on -min SCGF, conditional on the supplied rate bands and convexity."""
+    x=np.asarray(tilts); v=np.asarray(rates); err=np.asarray(band)
+    low,high=v-err,v+err
+    if len(x)<4 or not high[1]<low[0] or not low[-1]>high[-2]:
+        return None
+    lower_envelope=np.inf
+    for j in range(len(x)-1):
+        u,vv=x[j],x[j+1]
+        lines=[]
+        if j>=1:
+            m=(low[j]-high[j-1])/(x[j]-x[j-1])
+            lines.append((m,low[j]-m*u))
+        if j+2<len(x):
+            m=(high[j+2]-low[j+1])/(x[j+2]-x[j+1])
+            lines.append((m,low[j+1]-m*vv))
+        candidates=[u,vv]
+        if len(lines)==2 and lines[0][0]!=lines[1][0]:
+            cross=(lines[1][1]-lines[0][1])/(lines[0][0]-lines[1][0])
+            if u<cross<vv:
+                candidates.append(cross)
+        segment=min(max(m*t+b for m,b in lines) for t in candidates)
+        lower_envelope=min(lower_envelope,segment)
+    bounds=max(0.,-float(np.min(high))),max(0.,-float(lower_envelope))
+    return bounds if bounds[0]<=bounds[1] else None
+
+
+def _standard_rates(rates, rate_influence):
+    """Delta uncertainty for Sharpe, signed skew time and kurtosis time."""
+    mu,v,t,k=[r["estimate"] for r in rates]
+    out={}
+    if not rates[1]["resolved"] or v<=rates[1]["conditional_band"]:
+        return {name:{"estimate":None,"resolved":False,"reason":"positive variance unresolved"}
+                for name in ("sharpe","signed_skew_time","kurtosis_time")}
+    c=np.array([mu,v,t,k])
+    for name,needed,grad,f in (
+        ("sharpe",(0,1),np.array([1/math.sqrt(v),-.5*mu/v**1.5,0,0]),
+         lambda a:a[0]/math.sqrt(a[1])),
+        ("signed_skew_time",(1,2),np.array([0,-3*t*abs(t)/v**4,2*abs(t)/v**3,0]),
+         lambda a:a[2]*abs(a[2])/a[1]**3),
+        ("kurtosis_time",(1,3),np.array([0,-2*k/v**3,0,1/v**2]),lambda a:a[3]/a[1]**2)):
+        val=float(f(c))
+        linear=np.einsum("ij,j->i",rate_influence,grad)
+        se=float(linear.std(ddof=1)/math.sqrt(len(rate_influence)))
+        # Map the rectangle of component bands directly; this still works when
+        # the derivative of c3*abs(c3) vanishes at zero.
+        endpoints=[(c[j]-rates[j]["conditional_band"],c[j]+rates[j]["conditional_band"]) for j in needed]
+        corners=[]
+        for first in endpoints[0]:
+            for second in endpoints[1]:
+                trial=c.copy()
+                trial[list(needed)]=[first,second]
+                corners.append(float(f(trial)))
+        interval=(min(corners),max(corners))
+        out[name]={"estimate":val,"se":se,"conditional_grid_range":interval,
+                   "resolved":all(rates[j]["resolved"] for j in needed),
+                   "sign_resolved":bool(all(rates[j]["resolved"] for j in needed)
+                                        and (interval[0]>0 or interval[1]<0))}
+    return out
+
+
+def validate_block_rates(horizons,wealth,tilts,*,tilted_samples=None,
+                         relative_precision=.15,eighth_moment_verified=False,
+                         verified_moment_order=0,second_exponential_moments_verified=False):
+    """Evaluate finite-size slopes of cumulants and log MGFs on T, 2T and 4T.
+
+    wealth[r,j] is the cumulative gain at horizon j of independent path replica r.
+    Endpoints in a row may be dependent. A per-tilt override has keys wealth and
+    log_likelihood with arrays of that same form and optional density_verified
+    and second_moment_verified booleans. log_likelihood is the exact log dP/dQ,
+    including the initial distribution. Rows may come from a distinct proposal
+    and use their own path count. Weights never self-normalize an original MGF.
+    """
+    if not isinstance(verified_moment_order,(int,np.integer)) or verified_moment_order<0:
+        raise ValueError("verified_moment_order must be a nonnegative integer")
+    verified_order=max(int(verified_moment_order),8 if eighth_moment_verified else 0)
+    times=np.asarray(horizons,dtype=float)
+    y=np.asarray(wealth,dtype=float)
+    grid=np.asarray(tilts,dtype=float)
+    if (times.shape!=(3,) or times[0]<=0 or not np.isfinite(times).all() or
+            not np.allclose(times/times[0],[1,2,4],rtol=2e-13,atol=0)):
+        raise ValueError("provide consecutive finite-size checks at T, 2T, 4T")
+    if y.ndim!=2 or y.shape[1]!=3 or y.shape[0]<4 or not np.isfinite(y).all():
+        raise ValueError("wealth must be a finite matrix of independent rows at the three horizons")
+    if not (0<relative_precision<1) or not np.isfinite(grid).all() or grid.ndim!=1 or len(grid)!=len(set(grid)):
+        raise ValueError("provide distinct finite tilts and a relative-SE target in (0,1)")
+    grid=np.unique(np.r_[grid,0.])
+    weighted={} if tilted_samples is None else tilted_samples
+    if any(t not in grid for t in weighted):
+        raise ValueError("importance data must correspond to a supplied tilt")
+    finite=np.empty((3,4))
+    influences=[]
+    for j in range(3):
+        finite[j],g=_sample_cumulants(y[:,j])
+        influences.append(g)
+    cumulants=[]
+    rate_influence=(influences[2]-influences[1])/(times[2]-times[1])
+    for j in range(4):
+        v=np.column_stack([g[:,j] for g in influences])
+        rate=_rate_triplet(times,finite[:,j],v)
+        rate["resolved"]=bool(verified_order>=2*j+2 and rate["horizon_consistent"]
+                              and np.any(v!=0))
+        rate["sign_resolved"]=bool(rate["resolved"] and abs(rate["estimate"])>rate["conditional_band"])
+        rate["required_moment_order"]=2*j+2
+        cumulants.append(rate)
+    rows={}
+    for t in grid:
+        if t==0.:
+            rows[t]={"estimate":0.,"se":0.,"horizon_change":0.,"horizon_change_se":0.,
+                     "horizon_consistent":True,"resolved":True,"conditional_band":0.}
+            continue
+        override=weighted.get(t)
+        if override is None:
+            yy=y
+            lr=None
+            certified=second_exponential_moments_verified
+        else:
+            yy=np.asarray(override["wealth"],dtype=float)
+            lr=np.asarray(override["log_likelihood"],dtype=float)
+            if (yy.ndim!=2 or yy.shape[1]!=3 or len(yy)<4 or yy.shape!=lr.shape
+                    or not np.isfinite(yy).all() or np.isnan(lr).any() or np.isposinf(lr).any()):
+                raise ValueError("invalid importance paths or log dP/dQ")
+            certified=bool(override.get("density_verified",False) and override.get("second_moment_verified",False))
+        with np.errstate(over="ignore",invalid="ignore"):
+            cash_tilt=t*yy
+            z=cash_tilt if lr is None else cash_tilt+lr
+        invalid=not np.isfinite(cash_tilt).all()
+        if lr is not None:
+            invalid=invalid or not np.isfinite(z[np.isfinite(lr)]).all()
+        if invalid or np.any(~np.isfinite(z).any(axis=0)):
+            rows[t]={"tilt":float(t),"resolved":False,"estimate":None,"se":None,
+                     "horizon_consistent":False,"conditional_band":None,
+                     "required_moments_verified":bool(certified),"precision_met":False,
+                     "reason":"numerical log overflow" if invalid else "zero observed likelihood mass at an endpoint"}
+            continue
+        per=[_weighted_log_moment(z[:,j]) for j in range(3)]
+        logs=np.array([v[0] for v in per])
+        IF=np.column_stack([v[1] for v in per])
+        row=_rate_triplet(times,logs,IF)
+        diagnostics=[v[2] for v in per]
+        precision=max(v["relative_se"] for v in diagnostics)<=relative_precision
+        row.update(tilt=float(t),log_moments=logs,weight_diagnostics=diagnostics,
+                   horizon_seconds=times,importance_sampled=override is not None,
+                   required_moments_verified=certified,precision_met=precision,
+                   resolved=bool(certified and precision and row["horizon_consistent"]))
+        rows[t]=row
+    negatives=[t for t in grid if t<=0 and rows[t]["resolved"]]
+    bounds=None
+    x=np.array(negatives)
+    values=np.array([rows[t]["estimate"] for t in negatives])
+    errors=np.array([rows[t]["conditional_band"] for t in negatives])
+    feasible=_feasible_convex_bands(x,values-errors,values+errors)
+    if feasible and len(negatives)>=4:
+        bounds=_convex_loss_bounds(negatives,[rows[t]["estimate"] for t in negatives],
+                                   [rows[t]["conditional_band"] for t in negatives])
+    inside=[-t for t in negatives if t<0 and rows[t]["estimate"]+rows[t]["conditional_band"]<0]
+    outside=[-t for t in negatives if t<0 and rows[t]["estimate"]-rows[t]["conditional_band"]>0]
+    root=None
+    if feasible and inside and outside:
+        rlo=max(inside)
+        rhi=min((r for r in outside if r>rlo),default=None)
+        if rhi is not None:
+            root=(float(rlo),float(rhi))
+    edge=cumulants[0]
+    positive=bool(edge["sign_resolved"] and edge["estimate"]>0)
+    down=[]
+    for j,T in enumerate(times):
+        n=len(y)
+        hits=int(np.sum(y[:,j]<0))
+        l,h=_prob_interval(hits,n,.05)
+        down.append({"horizon_seconds":float(T),"losses":hits,"paths":n,
+                     "finite_loss_rate_estimate":-math.log(hits/n)/T if hits else None,
+                     "finite_loss_rate_interval":(-math.log(h)/T,-math.log(l)/T if l else np.inf)})
+    return {"cumulant_rates":cumulants,"finite_cumulants":finite,"tilted_rates":rows,
+            "standardized_rates":_standard_rates(cumulants,rate_influence),
+            "rate_covariance":np.cov(rate_influence,rowvar=False,ddof=1)/len(y),
+            "convex_grid_feasible":feasible,
+            "positive_drift_resolved":positive,
+            "terminal_loss_rate_grid_range":bounds if positive else None,
+            "drawdown_root_grid_range":root if positive else None,
+            "direct_finite_loss_rates":down,"verified_moment_order":verified_order,
+            "status":"finite-horizon numerical validation; asymptotic agreement remains conditional",
+            "conditions":"fixed policy, appropriate stationary/mixing law, repeated negative growth, "
+                         "and a finite Cramer root for first passage; separate projection holdout required"}
+
+
+# Policy profiles, interventions and Markdown tables
+
+
+def fixed_horizon_tail(kernel):
+    """Tail order on each side at a strictly positive horizon in a recurrent class."""
+    kernel._unique_class()
+    diffusion = bool(np.any(kernel.cov[:,0,0]>0))
+    if kernel.block_seconds is not None:
+        kind = "Gaussian" if diffusion else "bounded"
+        reason = "finite sequence of bounded rewards; conditional gain is Gaussian" if diffusion else "finite branch support at fixed horizon"
+        return {"lower":kind, "upper":kind, "basis":reason}
+    if _normal_law(kernel):
+        kind = "Gaussian" if diffusion else "bounded"
+        return {"lower":kind,"upper":kind,"basis":"state-independent marginal wealth law"}
+
+    def jump_cycle(direction):
+        # Super-source at distance 0 reaches every vertex. A strict n-th
+        # relaxation implies a negative cycle in the signed jump costs.
+        distance = np.zeros(kernel.n)
+        cost = direction*kernel.gain
+        for _ in range(kernel.n):
+            candidate = distance.copy()
+            np.minimum.at(candidate,kernel.destination,distance[kernel.source]+cost)
+            if np.array_equal(candidate,distance):
+                return False
+            improvement = float(np.max(distance-candidate))
+            distance = candidate
+        scale = max(np.max(abs(distance),initial=0.),np.max(abs(cost),initial=0.))
+        return None if improvement <= 16*kernel.n*np.finfo(float).eps*scale else True
+
+    def classify(cycle):
+        if cycle is None:
+            return "unresolved near a zero-gain cycle"
+        if cycle:
+            return "exponential (bounded compound jumps)"
+        return "Gaussian" if diffusion else "bounded"
+    return {"lower":classify(jump_cycle(1)), "upper":classify(jump_cycle(-1)),
+            "basis":"fixed-horizon Brownian exposure and repeatable signed jump cycles"}
+
+
+def policy_profile(kernel, decision_seconds, capital, *, initial=0, roi_options=None,
+                   inventory_extrema=None, tail=None, convexity_at=None):
+    """Evaluate a fixed finite kernel. Physical interventions are separate runs.
+
+    inventory_extrema can supply actual intra-block exposure limits when a
+    block includes intermediate fills invisible at its boundaries.
+    """
+    if not isfinite(capital) or capital<=0 or not isfinite(decision_seconds) or decision_seconds<=0:
+        raise ValueError("positive capital and decision interval required")
+    if kernel.endpoint_only and tail is None:
+        raise ValueError("classify the physical payoff tails separately from sampled finite marks")
+    starting_law = _start(kernel, initial)
+    state_ids, kernel = kernel._reachable_kernel(np.flatnonzero(starting_law))
+    initial = starting_law[state_ids]
+    recurrent_ids, recurrent = kernel.long_run_class()
+    c1,c2,c3,c4 = recurrent.cumulants()
+    channels = recurrent.mean_channels()
+    if not np.isclose(sum(channels.values()),c1,rtol=1e-9,
+                      atol=128*np.finfo(float).eps*sum(abs(x) for x in channels.values())):
+        raise ArithmeticError("cash channels do not reconcile to net edge")
+    if c2 < 0:
+        raise ArithmeticError("negative asymptotic variance; check grid and kernel conditioning")
+    positive_variance = c2>0.
+    inventory = recurrent.inventory_stats()
+    inventory["state_ids"] = state_ids[recurrent_ids]
+    inventory["bound"] = np.max(abs(kernel.inventory), axis=0)
+    if inventory_extrema is not None:
+        allowed = np.asarray(inventory_extrema,dtype=float)
+        if np.any(allowed<inventory["bound"]):
+            raise ValueError("intraperiod bound is below a reachable endpoint bound")
+        inventory["bound"] = allowed
+    roi = {}
+    for days in (1,30):
+        options = (roi_options or {}).get(days,{})
+        roi[days] = projected_roi(kernel,86400*days,capital,initial=initial,options=options)
+    if convexity_at is None:
+        convexity = convexity_profile(recurrent, decision_seconds, "stationary")
+    else:
+        horizons = {"decision": decision_seconds, "relaxation": inventory["relaxation_seconds"]}
+        convexity = {name: convexity_at(duration) if 0 < duration < np.inf
+                     else {"status": "unavailable", "reason": "no positive finite relaxation horizon"}
+                     for name, duration in horizons.items()}
+    tails = recurrent.exponents()
+    if len(recurrent_ids) != kernel.n and tails["status"] == "monotone":
+        prefix = ~np.isin(kernel.source, recurrent_ids)
+        cash = kernel.gain[prefix] + kernel.block_seconds * kernel.wealth_drift[kernel.source[prefix]]
+        if np.any(cash < 0) or np.any(kernel.cov[kernel.source[prefix], 0, 0] > 0):
+            # A one-off negative mark followed by zero gains can keep the
+            # terminal book down even though the recurrent gains are nonnegative.
+            tails.update(loss_rate=None, status="initial loss can persist on a zero-gain path; "
+                                                "strict terminal rate needs a boundary analysis")
+    if kernel.endpoint_only:
+        if tails["loss_rate"] is not None and np.isinf(tails["loss_rate"]):
+            tails["loss_rate"] = None
+        if tails["drawdown_rate"] is not None and np.isinf(tails["drawdown_rate"]):
+            tails["drawdown_rate"] = None
+        tails["status"] += " (sampled grid; unobserved tail events require independent evidence)"
+    if tail is None and kernel is not recurrent:
+        # All block rewards have finite support or Gaussian noise. Include
+        # possible initial exposure in the sufficiently-long-horizon tail class.
+        kind = "Gaussian" if np.any(kernel.cov[:,0,0] > 0) else "bounded"
+        tail = {"lower": kind, "upper": kind, "basis": "reachable block paths including initial prefix"}
+    return dict(edge=c1, channels=channels, variance=c2,
+                sharpe=c1/sqrt(c2) if positive_variance else None,
+                skew_time=np.sign(c3)*c3*c3/c2**3 if positive_variance else None,
+                kurtosis_time=c4/c2**2 if positive_variance else None,
+                tails=tails, tail_class=tail or fixed_horizon_tail(recurrent),
+                convexity=convexity,
+                inventory=inventory, capital=capital,roi=roi)
+
+
+def local_sensitivity(edge_at, value, step, *, lower=-np.inf, upper=np.inf):
+    """Dimensional slopes and elasticity at two resolutions, retaining kinks."""
+    if not np.isfinite([value,step]).all() or step<=0 or not lower<=value<=upper:
+        raise ValueError("invalid operating point or perturbation")
+    mu = edge_at(value)
+    estimates = []
+    for delta in (step,step/2):
+        left_x = max(lower,value-delta)
+        right_x = min(upper,value+delta)
+        left = (mu-edge_at(left_x))/(value-left_x) if left_x<value else None
+        right = (edge_at(right_x)-mu)/(right_x-value) if right_x>value else None
+        if left is None and right is None:
+            raise ValueError("isolated parameter value has no finite-difference neighborhood")
+        if left is not None and right is not None:
+            # Three-point first derivative on a possibly asymmetric grid.
+            slope = (left*(right_x-value)+right*(value-left_x))/(right_x-left_x)
+        else:
+            slope = right if left is None else left
+        estimates.append(dict(step=delta,left=left,right=right,slope=slope,
+                              elasticity=value*slope/mu if mu!=0 and value!=0 else None))
+    return dict(value=value,edge=mu,estimates=estimates)
+
+
+def edge_boundaries(edge_at, grid, *, continuous, xtol):
+    """Return zero values and strict sign-change brackets on the supplied grid.
+
+    The caller supplies a monotonicity/shape argument to extend these results
+    between sampled cells. A discrete jump is bracketed and never called a root.
+    """
+    x = np.asarray(grid,dtype=float)
+    if x.ndim!=1 or len(x)<2 or not np.isfinite(x).all() or np.any(np.diff(x)<=0) or xtol<=0:
+        raise ValueError("expected an increasing finite grid and positive bracket tolerance")
+    y = np.array([edge_at(v) for v in x],dtype=float)
+    if not np.isfinite(y).all():
+        raise ValueError("nonfinite edge during boundary search")
+    crossings = []
+    for i in np.flatnonzero(np.sign(y[:-1])*np.sign(y[1:])<0):
+        left,right,fl,fr = x[i],x[i+1],y[i],y[i+1]
+        if continuous:
+            while right-left>xtol:
+                mid = (left+right)/2
+                if mid==left or mid==right:
+                    break
+                fm = edge_at(mid)
+                if not np.isfinite(fm):
+                    raise ValueError("nonfinite edge inside boundary bracket")
+                if fm==0.:
+                    left=right=mid
+                    fl=fr=0.
+                    break
+                if np.sign(fm)==np.sign(fl):
+                    left,fl = mid,fm
+                else:
+                    right,fr = mid,fm
+        crossings.append((float(left),float(right),float(fl),float(fr)))
+    return dict(grid=x,edge=y,zeros=x[y==0],crossings=crossings,continuous=continuous)
+
+
+def lot_capacity(edge_at_lots, lots, lot_size):
+    """Return discrete marginal edges, local maxima, and the best feasible size."""
+    n = np.array(lots)
+    if n.ndim!=1 or len(n)<2 or n.dtype.kind not in 'iu' or n.min()<0 or np.any(np.diff(n.astype(float))!=1):
+        raise ValueError("capacity needs every consecutive feasible lot count in the declared interval")
+    if not isfinite(lot_size) or lot_size<=0:
+        raise ValueError("lot size must be positive")
+    y = np.array([edge_at_lots(int(v)) for v in n],dtype=float)
+    if not np.isfinite(y).all():
+        raise ValueError("nonfinite edge on size grid")
+    gains = np.diff(y)/lot_size
+    maxima = n[1:-1][(gains[:-1]>0)&(gains[1:]<=0)]
+    return dict(lots=n,edge=y,marginal=gains,interior_peaks=maxima,
+                maximizers=n[y==np.max(y)],above_upper_bound="unsearched")
+
+
+def time_decisions(decide, inputs, repeats=16):
+    """Measure the caller's full decision path on prespecified states; no matching simulator."""
+    cases = tuple(inputs)
+    if not cases or repeats<1:
+        raise ValueError("provide at least one decision state and repetition")
+    for arg in cases:
+        decide(arg)
+    times = np.empty(repeats*len(cases),dtype=np.int64)
+    i=0
+    for _ in range(repeats):
+        for arg in cases:
+            start = time.perf_counter_ns()
+            decide(arg)
+            times[i] = time.perf_counter_ns()-start
+            i+=1
+    return dict(calls=len(times),median_ms=float(np.median(times))*1e-6,
+                p99_ms=float(np.quantile(times,.99))*1e-6,max_ms=int(times.max())*1e-6)
+
+
+PROFILE_METRICS = (
+    "Edge rate", "Sources of edge", "Variance rate", "Sharpe rate", "Signed skew time",
+    "Kurtosis time", "Terminal loss exponent", "Drawdown exponent", "Tail class",
+    "Decision-horizon convexity", "Relaxation-horizon convexity", "Inventory", "Capital",
+    "One-day ROI", "Thirty-day ROI", "Capacity", "Volatility sensitivity",
+    "Toxicity sensitivity", "Flow sensitivity", "Fee sensitivity", "Interval sensitivity",
+    "Latency class", "Time per event", "Memory", "Offline cost",
+)
+MODE_NAMES = ("maker","taker","mixed")
+
+
+def number(value):
+    if value is None:
+        return "undefined"
+    if np.isscalar(value):
+        if isinstance(value,str):
+            return value
+        if np.isnan(value):
+            raise ValueError("NaN in report; name the undefined quantity and reason")
+        if value == 0:
+            return "0"
+        return f"{value:.8g}"
+    return "("+", ".join(number(x) for x in value)+")"
+
+
+def roi_cell(r):
+    p = r["loss_probability"]
+    diagnostic = r.get("diagnostics", {})
+    tail = diagnostic.get("loss_tail", {})
+    loss = number(p)
+    if p is not None and r.get("log_loss_probability") is not None:
+        if p == 0 and np.isfinite(r["log_loss_probability"]):
+            loss = f"exp({number(r['log_loss_probability'])})"
+        elif loss == "1":
+            log_nonloss = r.get("log_nonloss_probability")
+            if tail.get("rare_side") == "nonloss":
+                log_nonloss = tail.get("log_rare_side_probability", log_nonloss)
+            if log_nonloss is None and 0 < p < 1:
+                log_nonloss = math.log1p(-p)
+            if log_nonloss is not None and np.isfinite(log_nonloss):
+                loss = f"1 − exp({number(log_nonloss)})"
+    if r.get("loss_status") == "leading order":
+        loss += " (leading order)"
+    if "log_rare_side_bounds" in tail:
+        loss += f", log {tail['rare_side']} bounds {number(tail['log_rare_side_bounds'])}"
+    elif "strict_loss_bounds" in diagnostic:
+        loss += f", bounds {number(diagnostic['strict_loss_bounds'])}"
+    if diagnostic.get("zero_observed_loss_upper_95") is not None:
+        loss = "0 observed, 95% upper bound " + number(diagnostic["zero_observed_loss_upper_95"])
+    quant = ", ".join(number(v) for v in r["quantiles"].values())
+    output = (f"mean {number(r['mean'])}, SD {number(r['sd'])}, skew {number(r['skew'])}, "
+              f"excess {number(r['excess_kurtosis'])}, loss {loss}, "
+              f"Q01/05/50/95/99 ({quant}), ES05 {number(r['es05'])}")
+    if "quantile_bounds_roi" in diagnostic:
+        bounds = diagnostic["quantile_bounds_roi"]
+        # A common absolute radius keeps all five enclosures visible in one cell.
+        radius = max(max(abs(lo - r["quantiles"][p]), abs(hi - r["quantiles"][p]))
+                     for p, (lo, hi) in bounds.items())
+        output += f", quantile error ≤ {number(radius)}, ES bounds {number(diagnostic['es05_bounds_roi'])}"
+    elif "converged" in diagnostic:
+        dq = diagnostic["quantile_grid_change_roi"]
+        de = diagnostic["es05_grid_change_roi"]
+        status = "converged" if diagnostic["converged"] else "at grid limit"
+        output += f", {status}, last refinement ΔQ/ΔES {number((dq, de))}"
+    elif "paths" in diagnostic:
+        output += (f", {diagnostic['paths']} paths, loss/ES standard errors "
+                   f"{number((diagnostic['loss_standard_error'], diagnostic['es05_standard_error']))}")
+    if "observed_cash_bin_envelope" in r:
+        band = r["observed_cash_bin_envelope"]
+        endpoints = []
+        for name in ("loss_low", "loss_high"):
+            result = band[name]
+            log_p = result.get("log_loss_probability")
+            endpoints.append(f"exp({number(log_p)})" if result["loss_probability"] == 0 and
+                             log_p is not None and isfinite(log_p) else number(result["loss_probability"]))
+        output += f", observed-bin loss envelope ({', '.join(endpoints)}), ES envelope {number(band['es05'])}"
+    return output
+
+
+def convexity_cell(result):
+    if "gamma" not in result:
+        return result.get("reason","unidentified")
+    return f"beta {number(result['beta'])}, gamma {number(result['gamma'])}"
+
+
+def core_cells(kernel, profile):
+    """Stable numeric fields. Strategy-specific sweeps and operation counts follow these."""
+    inventory = profile["inventory"]
+    masses = {}
+    for q, prob in zip(kernel.inventory[inventory["state_ids"]], inventory["stationary"]):
+        key = tuple(np.atleast_1d(q).tolist())
+        masses[key] = masses.get(key,0.)+prob
+    marginal = ", ".join(f"{number(q[0] if len(q)==1 else q)}={number(p)}"
+                         for q,p in sorted(masses.items()))
+    tails = profile["tails"]
+    cls = profile["tail_class"]
+    return {
+        "Edge rate":number(profile["edge"]),
+        "Sources of edge":", ".join(f"{name} {number(value)}" for name,value in profile["channels"].items()),
+        "Variance rate":number(profile["variance"]), "Sharpe rate":number(profile["sharpe"]),
+        "Signed skew time":number(profile["skew_time"]), "Kurtosis time":number(profile["kurtosis_time"]),
+        "Terminal loss exponent":number(tails["loss_rate"])+f" ({tails['status']})",
+        "Drawdown exponent":number(tails["drawdown_rate"])+f" ({tails['status']})",
+        "Tail class":f"lower {cls['lower']}, upper {cls['upper']}",
+        "Decision-horizon convexity":convexity_cell(profile["convexity"]["decision"]),
+        "Relaxation-horizon convexity":convexity_cell(profile["convexity"]["relaxation"]),
+        "Inventory":f"RMS {number(inventory['rms'])}, bound {number(inventory['bound'])}, relaxation "
+                    f"{number(inventory['relaxation_seconds'])} s, law {marginal}",
+        "Capital":number(profile["capital"]),
+        "One-day ROI":roi_cell(profile["roi"][1]),"Thirty-day ROI":roi_cell(profile["roi"][30]),
+    }
+
+
+def markdown_cell(text):
+    return str(text).replace("|",r"\|").replace("\n","<br>")
+
+
+def render_profiles(definitions, evaluations, unavailable):
+    """Produce a table per mode from the algorithm's symbolic rows and computed results.
+
+    definitions[mode][metric] is (expression, scaling, status). Each evaluated
+    value map covers all PROFILE_METRICS. unavailable maps excluded presets to
+    the feature/admissibility reason and is shared across modes.
+    """
+    names = list(PRESET_ROWS)
+    if set(evaluations)!=set(MODE_NAMES) or set(definitions)!=set(MODE_NAMES):
+        raise ValueError("all three modes are required")
+    if not set(unavailable)<=set(names) or "Common" in unavailable:
+        raise ValueError("invalid exclusion or missing Common comparison")
+    result=["<!-- profile:begin -->"]
+    for mode in MODE_NAMES:
+        values=evaluations[mode]
+        if set(values)!=set(names)-set(unavailable):
+            raise ValueError(f"{mode}: missing or extra preset")
+        if set(definitions[mode])!=set(PROFILE_METRICS):
+            raise ValueError(f"{mode}: incomplete symbolic metric rows")
+        for label,row in values.items():
+            if set(row)!=set(PROFILE_METRICS):
+                raise ValueError(f"{mode}/{label}: incomplete numeric profile")
+        result.extend(["",f"### {mode.capitalize()}","",
+                       "| Metric | Expression | Scaling law | Status | "+" | ".join(names)+" |",
+                       "|---|---|---|---|"+"---|"*len(names)])
+        for metric in PROFILE_METRICS:
+            expr,scale,status = definitions[mode][metric]
+            if status not in ("exact","leading order","numeric") or not scale or not expr:
+                raise ValueError(f"{mode}/{metric}: missing expression, limit or accuracy status")
+            row = [metric,expr,scale,status]
+            row.extend("inapplicable ("+unavailable[p]+")" if p in unavailable else values[p][metric]
+                       for p in names)
+            result.append("| "+" | ".join(map(markdown_cell,row))+" |")
+    return "\n".join([*result,"","<!-- profile:end -->"])
+
+
+def replace_profile_block(path, rendered, *, check_only=False, name="profile"):
+    """Check or update just the generated block; require one intact marker pair."""
+    import os
+    import tempfile
+    path = Path(path)
+    if name not in ("profile", "comparison"):
+        raise ValueError("unknown table kind")
+    begin, end = f"<!-- {name}:begin -->", f"<!-- {name}:end -->"
+    original=path.read_text(encoding="utf-8")
+    if any(text.count(begin)!=1 or text.count(end)!=1 for text in (original,rendered)):
+        raise ValueError("expected one pair of profile markers in source and output")
+    left=original.index(begin)
+    right=original.index(end)
+    if left>=right or not rendered.startswith(begin) or not rendered.endswith(end):
+        raise ValueError("invalid profile marker ordering")
+    updated=original[:left]+rendered+original[right+len(end):]
+    if original==updated:
+        return True
+    if check_only:
+        return False
+    # Stage a finished Markdown replacement on the same filesystem before
+    # renaming it over the existing file. Preserve unrelated prose and mode.
+    stage=None
+    try:
+        with tempfile.NamedTemporaryFile(mode="w",encoding="utf-8",dir=path.parent,
+                                         suffix=".md",delete=False) as handle:
+            stage=Path(handle.name)
+            handle.write(updated)
+        os.chmod(stage,path.stat().st_mode)
+        if path.read_text(encoding="utf-8")!=original:
+            raise RuntimeError("strategy changed during profile generation")
+        os.replace(stage,path)
+    finally:
+        if stage is not None:
+            stage.unlink(missing_ok=True)
+    return True
+
+
+def catalogue_headline(profile):
+    """Numeric common-market fields exported by each implementation."""
+    rate = profile["tails"]["drawdown_rate"]
+    if rate is None:
+        buffer = None
+    elif rate == 0:
+        buffer = "unbounded"
+    else:
+        buffer = 1 / rate / profile["capital"]
+    return [profile["roi"][1]["mean"], profile["sharpe"], profile["skew_time"],
+            profile["kurtosis_time"], buffer]
+
+
+def catalogue_block(catalogue):
+    """Compute every drafted/done companion's common profile in its normal CLI."""
+    import json
+    import re
+    import subprocess
+    import sys
+
+    catalogue = Path(catalogue)
+    text = catalogue.read_text(encoding="utf-8")
+    statuses = {}
+    for row in text.splitlines():
+        if not row.startswith("|"):
+            continue
+        cells = [cell.strip() for cell in row.strip("|").split("|")]
+        if cells[-1] not in ("planned", "drafted", "done"):
+            continue
+        match = re.search(r"\b([EMH]\d{2})\b", cells[0])
+        if not match or match[1] in statuses:
+            raise ValueError(f"missing or duplicate strategy ID in {row}")
+        statuses[match[1]] = cells[-1]
+    ids = [f"{tier}{i:02}" for tier, count in (("E",20),("M",20),("H",10)) for i in range(1,count+1)]
+    if set(statuses) != set(ids):
+        raise ValueError("catalogue needs one row for each E01–E20, M01–M20 and H01–H10")
+    result = ["<!-- comparison:begin -->", "| ID | Mode | Mean one-day ROI | Sharpe / √s | Signed skew time (s) | Kurtosis time (s) | 1 / (drawdown exponent × capital) |",
+              "|---|---|---:|---:|---:|---:|---:|"]
+    for identifier in ids:
+        if statuses[identifier] == "planned":
+            fields = {mode: ["pending"] * 5 for mode in MODE_NAMES}
+        else:
+            tier = {"E":"easy","M":"medium","H":"hard"}[identifier[0]]
+            companions = list((catalogue.parent/tier).glob(f"{identifier}-*.py"))
+            if len(companions) != 1:
+                raise ValueError(f"{identifier} needs one Python implementation")
+            run = subprocess.run([sys.executable,"-B",str(companions[0]),"--common"],
+                                 check=True, capture_output=True, text=True)
+            fields = json.loads(run.stdout)
+            if set(fields) != set(MODE_NAMES):
+                raise ValueError(f"{identifier}: common output must cover the three modes")
+        for mode in MODE_NAMES:
+            row = fields[mode]
+            if not isinstance(row,list) or len(row) != 5:
+                raise ValueError(f"{identifier}/{mode}: five common metrics required")
+            if statuses[identifier] != "planned":
+                for value in row:
+                    if value is not None and value != "unbounded" and (
+                            type(value) not in (float,int) or not isfinite(value)):
+                        raise ValueError(f"{identifier}/{mode}: invalid common metric {value!r}")
+            result.append("| " + " | ".join([identifier, mode, *map(number,row)]) + " |")
+    return "\n".join([*result, "<!-- comparison:end -->"])
+
+
+# Calculator command line
+
+
+def worked_markdown():
+    maker = GaussianBlockMaker()
+    kernel = maker.kernel()
+    closed = maker.closed()
+    mu, var, _, _ = kernel.cumulants()
+    exponents = kernel.exponents()
+    inv = kernel.inventory_stats()
+    channels = kernel.mean_channels()
+    lines = ["<!-- worked:begin -->",
+             "| Gaussian block maker · illustrative | Shared calculator value |",
+             "|---|---:|",
+             f"| Spread / fees / markout per second | {channels['spread']:.6g} / {channels['fees']:.6g} / {channels['fair_value_basis']:.6g} |",
+             f"| Net edge / variance per second | {mu:.8g} / {var:.8g} |",
+             f"| Sharpe per square-root second | {mu/sqrt(var):.10g} |",
+             "| Signed skew time / kurtosis time | 0 s / 0 s |",
+             f"| Loss exponent / capital-breach exponent | {exponents['loss_rate']:.8g} per second / {exponents['drawdown_rate']:.10g} per currency unit |",
+             f"| RMS / position bound / relaxation | {float(inv['rms']):.8g} shares / {float(inv['bound']):.8g} shares / {inv['relaxation_seconds']:.8g} s |",
+             f"| Beta from positive inventory, decision and relaxation horizons | {closed['beta_fixed'][0]:.9g} / {closed['beta_fixed'][1]:.10g} shares |",
+             "| Stationary beta / gamma at both horizons | 0 / 0 |",
+             f"| Capital / size elasticity / capacity | {maker.capital:.8g} currency / {closed['elasticity']['size']:.8g} / {closed['breaks']['size_marginal']:.8g} shares |"]
+    fields = ("vol","toxicity","flow","fees","interval")
+    elasticities = ", ".join(f"{closed['elasticity'][k]:.8g}" for k in fields)
+    breaks = ", ".join(f"{closed['breaks'][k]:.8g}" for k in fields)
+    lines.extend([f"| Elasticities (volatility, toxicity, flow, fee, interval) | {elasticities} |",
+                  f"| Breaks in their respective physical units | {breaks} |",
+                  "| Timing and cost | min · constant decision work and storage |",
+                  "", "| Illustrative ROI | Mean | SD | Skew | Excess | Strict loss | Q01 | Q05 | Q50 | Q95 | Q99 | Worst-5% mean |",
+                  "|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|"])
+    for days, r in roi_profile(kernel,maker.capital,initial=1).items():
+        closed_roi = maker.exact_roi(86400*days)
+        np.testing.assert_allclose(list(r["quantiles"].values()),closed_roi["quantiles"],rtol=1e-10)
+        np.testing.assert_allclose(r["loss_probability"],closed_roi["loss"],rtol=1e-10)
+        np.testing.assert_allclose(r["es05"],closed_roi["es05"],rtol=1e-10)
+        np.testing.assert_allclose([r["skew"],r["excess_kurtosis"]],[0.,0.],atol=1e-10)
+        numbers = (r["mean"],r["sd"],0.,0.,r["loss_probability"],*r["quantiles"].values(),r["es05"])
+        lines.append(f"| {days} day"+("s" if days>1 else "")+" | "+" | ".join(f"{n:.8g}" for n in numbers)+" |")
+    return "\n".join([*lines, "<!-- worked:end -->"])
+
+
+def calculator_main():
+    cli = argparse.ArgumentParser(description=__doc__)
+    cli.add_argument("operation",choices=("verify","worked","presets","catalogue"))
+    actions = cli.add_mutually_exclusive_group()
+    actions.add_argument("--write", action="store_true", help="replace the catalogue comparison table")
+    actions.add_argument("--check", action="store_true", help="check that the catalogue comparison table reproduces")
+    args = cli.parse_args()
+    if args.operation == "catalogue":
+        path = Path(__file__).resolve().parents[1] / "catalogue.md"
+        table = catalogue_block(path)
+        if args.write or args.check:
+            if not replace_profile_block(path, table, check_only=args.check, name="comparison"):
+                raise SystemExit("catalogue comparison differs from the common profiles")
+        else:
+            print(table)
+        return
+    if args.write or args.check:
+        cli.error("--write and --check apply to the catalogue operation")
+    if args.operation == "presets":
+        for name in PRESET_ROWS:
+            print(name, market_preset(name).regimes())
+        return
+    if args.operation == "worked":
+        print(worked_markdown())
+        return
+    values, derivatives, acceptance_sim = verify_acceptance()
+    worked_sim = validate_worked()
+    verify_policy_execution()
+    print("Seven-state c1–c4, loss, breach, RMS and relaxation:",
+          " ".join(f"{value:.10g}" for value in values))
+    error = max(np.max(abs(row/values[:4]-1)) for row in derivatives)
+    print(f"Largest relative cumulant discrepancy at two contour radii: {error:.3g}")
+    for name, audit in (("Seven-state",acceptance_sim),("Worked",worked_sim)):
+        for attempt in audit["attempts"]:
+            checks = attempt["checks"]
+            print(f"{name}: {len(checks)} comparisons, seed {attempt['seed']}, "
+                  f"{attempt['paths']} paths, max |z| "
+                  f"{max(abs(c.signed_errors) for c in checks):.6g}")
+    print("Gaussian worked solution: three parameter points passed.")
+    print("Reduced batch: all three mode policies matched direct cash and inventory in both reflected books at three parameter points.")
+
+
+if __name__ == "__main__":
+    calculator_main()
