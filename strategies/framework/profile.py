@@ -165,6 +165,39 @@ class Market:
     hawkes_branching: float = .25
     shared_venue1_spot_quote: bool = True
     spot_bid_escrow_fraction: float = 1.
+    informed_by_size: tuple = ()
+
+    def __post_init__(self):
+        sizes = set()
+        total = 0.
+        for lots, probability in self.size_law:
+            if not isfinite(lots) or lots < 1 or int(lots) != lots or not 0. <= probability <= 1.:
+                raise ValueError("size law needs positive integer lot counts and probabilities")
+            sizes.add(lots)
+            total += probability
+        if abs(total-1.) > 1.e-12 or not 0. <= self.informed_probability <= 1.:
+            raise ValueError("invalid size mass or baseline informed probability")
+        specified = set()
+        for lots, chance in self.informed_by_size:
+            if _count(lots) not in sizes or lots in specified or not 0. <= chance <= 1.:
+                raise ValueError("conditional informed probabilities must identify distinct supported sizes")
+            specified.add(lots)
+
+    def informed_chance(self, incoming_lots):
+        for lots, chance in self.informed_by_size:
+            if incoming_lots == lots:
+                return chance
+        return self.informed_probability
+
+    def adverse_move_per_fill(self, live_lots=1, ahead_lots=0):
+        """Mean adverse move per executed share on an ordinary sweep reaching this level."""
+        live_lots, ahead_lots = _count(live_lots), _count(ahead_lots)
+        volume = informed_volume = 0.
+        for incoming, probability in self.size_law:
+            filled = min(live_lots, max(0, incoming-ahead_lots))
+            volume += probability*filled
+            informed_volume += probability*filled*self.informed_chance(incoming)
+        return self.informed_move*informed_volume/volume if volume else None
 
     @property
     def touch_rate(self):
@@ -193,7 +226,7 @@ class Market:
         nu = self.touch_rate * h
         gross = 2 * self.touch_rate * z * w
         return dict(u_s=w/p, u_g=self.grid.tick/(2*w), nu=nu, u_k=self.kappa*w,
-                    u_sigma=self.sigma*sqrt(h)/w, u_a=self.informed_probability*self.informed_move/w,
+                    u_sigma=self.sigma*sqrt(h)/w, u_a=self.adverse_move_per_fill()/w,
                     u_fM=self.maker_fee/w, u_fT=self.taker_fee/w,
                     u_c=(self.new_cost+self.cancel_cost)/(z*w*(-expm1(-nu))) if nu else None,
                     u_q=self.size_benchmark*self.sigma*sqrt(h)/(gross*h) if gross else None,
@@ -236,7 +269,8 @@ class Market:
             return ()
         outcomes = {}
         for u, p_size in self.size_law:
-            for shock, prob in ((0., 1-self.informed_probability), (-side*self.informed_move, self.informed_probability)):
+            informed = self.informed_chance(u)
+            for shock, prob in ((0., 1-informed), (-side*self.informed_move, informed)):
                 key = min(u, n), shock
                 outcomes[key] = outcomes.get(key, 0.) + p_size*prob
         return tuple((z, d, p) for (z, d), p in outcomes.items() if p > 0)
@@ -4631,7 +4665,7 @@ class _MarketDriver:
         for lots,p in self.env.size_law:
             mass+=p
             if u<mass:
-                return lots
+                return int(lots)
         raise ValueError("size law probabilities must sum to one")
 
     def stochastic(self,key):
@@ -4658,7 +4692,7 @@ class _MarketDriver:
                 scale=self.law["activity_scales"][int(self.sign["activity"]==1)] if self.common else 1.
                 upper=self.law["activity_scales"][1] if self.common else 1.
                 if u*upper<scale:
-                    self.aggress(-resting_side,n,mark<self.env.informed_probability)
+                    self.aggress(-resting_side,n,mark<self.env.informed_chance(n))
             elif self.env.batch_interval:
                 self.pending_seq+=1
                 self.waiting.append((kind,self.pending_seq,(resting_side,n)))
@@ -4921,9 +4955,6 @@ def _validate_path(env,product,mode,horizon):
     if env.matching not in ("continuous","sequential batch") or (
             (env.matching=="continuous")!= (env.batch_interval==0)):
         raise ValueError("unsupported matching clock")
-    if not env.size_law or any(n<1 or int(n)!=n or p<0 for n,p in env.size_law) or (
-            abs(sum(p for _,p in env.size_law)-1)>1e-12):
-        raise ValueError("invalid lot mark law")
 
 
 # Distance-dependent flow on the other illustrative presets
@@ -4948,7 +4979,7 @@ class _ReducedMarketDriver(_MarketDriver):
             return super().stochastic(key)
         taker_side=-1 if key=="bid_take" else 1
         n=self.size_mark()
-        informed=self.mark_rng.random()<self.env.informed_probability
+        informed=self.mark_rng.random()<self.env.informed_chance(n)
         distance=(-self.env.half_spread+self.mark_rng.exponential(1/self.env.kappa)
                   if self.env.kappa else float("inf"))
         if self.env.batch_interval:
@@ -6678,15 +6709,19 @@ def verify_class_examples():
 
     # C. Concentration of an informed shock on the large sweep prices the second *unit*.
     for adverse_move in (.5, 1., 2.):
+        market = replace(market_preset("Common"), size_law=((1, .75), (2, .25)),
+                         informed_probability=0., informed_by_size=((2, 1.),),
+                         informed_move=adverse_move)
         expected_by_clip = []
         for clip in (1, 2):
             gain = 0.
-            for size, move, weight in ((1, 0., .75), (2, -adverse_move, .25)):
-                ledger = fill_attribution(2, min(clip, size), 99., 100., 100., move, .1)
+            for filled, move, weight in market.passive_marks(1, clip):
+                ledger = fill_attribution(2, filled, 99., 100., 100., move, .1)
                 gain += weight * sum(ledger.values())
             expected_by_clip.append(gain)
-        check("C", adverse_move, .25*(1-.1-adverse_move),
-              expected_by_clip[1]-expected_by_clip[0])
+        check("C", adverse_move, [.25*(1-.1-adverse_move), .4*adverse_move, adverse_move],
+              [expected_by_clip[1]-expected_by_clip[0], market.adverse_move_per_fill(2),
+               market.adverse_move_per_fill(1, ahead_lots=1)])
 
     # D. Uniform cancellation can remove the sole lot ahead of our old order.
     for behind in (1, 3, 5):
