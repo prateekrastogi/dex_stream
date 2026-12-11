@@ -5709,6 +5709,7 @@ class _MarketDriver:
         self.counts = {}
         self.min_q=self.max_q=self.account.quantity
         self.integral_q2 = 0.
+        self.inventory_basis_mark = 0.
         self.inventory_seconds = {}
         self.funding_eligibility = None
         self.maker_lots=self.taker_lots=0
@@ -6274,7 +6275,9 @@ class _MarketDriver:
         if key in self.sign:
             delta_before=self.basis()
             self.sign[key]*=-1
-            self.add_flow("inventory_mark", self.account.quantity*(self.basis()-delta_before))
+            basis_gain = self.account.quantity*(self.basis()-delta_before)
+            self.inventory_basis_mark += basis_gain
+            self.add_flow("inventory_mark", basis_gain)
         elif key=="news":
             move=self.env.news_move*(1 if self.mark_rng.random()<.5 else -1)
             previous_spot=self.spot
@@ -6492,7 +6495,8 @@ class _MarketDriver:
             pending_batch=tuple(self.waiting),message_used=self.window.used,information_in_flight=tuple(self.tape),
             private_known_orders=tuple(self.known.values()),delivered_image=self.image,
             confirmed_inventory=self.confirmed_q,
-            integrated_q2=self.integral_q2,in_transit_to_account=self.account.incoming))
+            integrated_q2=self.integral_q2, inventory_basis_mark=self.inventory_basis_mark,
+            in_transit_to_account=self.account.incoming))
 
     def pop_due(self,t):
         keys=[]
@@ -7294,7 +7298,7 @@ def portfolio_path(env, mode, policy, horizon, seed, *, books=("A1","A2","B1","P
 
 @dataclass
 class _SampledMark:
-    count: int
+    count: float  # Total sample weight in this group. Unit weights count visits.
     cash: np.ndarray
     price: float
     min_gain: float
@@ -7302,10 +7306,18 @@ class _SampledMark:
     min_move: float
     max_move: float
 
-    def add(self, cash, move, gain):
-        self.count += 1
-        self.cash += (cash - self.cash) / self.count
-        self.price += (move - self.price) / self.count
+    def add(self, cash, move, gain, weight=1.):
+        combined = self.count + weight
+        if not isfinite(combined):
+            raise ValueError("total weight in a sampled mark group exceeds floating-point range")
+        self.count = combined
+        if weight == 1.:
+            self.cash += (cash - self.cash) / self.count
+            self.price += (move - self.price) / self.count
+        else:
+            fraction = weight / self.count
+            self.cash += fraction * (cash - self.cash)
+            self.price += fraction * (move - self.price)
         self.min_gain = min(self.min_gain, gain)
         self.max_gain = max(self.max_gain, gain)
         self.min_move = min(self.min_move, move)
@@ -7420,9 +7432,12 @@ class SampledPolicyGrid:
         self.max_groups = max_groups
         self.counts = np.zeros(len(self.states), dtype=np.int64)
         self.groups = {}
+        self.weighted = False
 
-    def add(self, source, destination, cash, price_move):
-        """Add one adjacent, equal-duration transition on a single path."""
+    def add(self, source, destination, cash, price_move, *, weight=1.):
+        """Add one adjacent equal-duration transition with positive calibration mass."""
+        if not isfinite(weight) or weight <= 0:
+            raise ValueError("a sampled transition needs positive finite weight")
         i, j = self.ids[source], self.ids[destination]
         amounts = np.asarray(cash, dtype=float)
         if amounts.shape != (len(self.channels),) or not np.isfinite(amounts).all() or not isfinite(price_move):
@@ -7433,10 +7448,12 @@ class SampledPolicyGrid:
         if group is None:
             if len(self.groups) >= self.max_groups:
                 raise MemoryError("sampled mark group limit exceeded")
-            self.groups[key] = _SampledMark(1, amounts.copy(), price_move, gain, gain, price_move, price_move)
+            self.groups[key] = _SampledMark(weight, amounts.copy(), price_move, gain, gain, price_move, price_move)
         else:
-            group.add(amounts, price_move, gain)
+            group.add(amounts, price_move, gain, weight)
         self.counts[i] += 1
+        if weight != 1.:
+            self.weighted = True
 
     def path_evaluator(self, phase, reference):
         """Build a new tap for one path. phase(view) and reference(view) are causal.
@@ -7480,8 +7497,9 @@ class SampledPolicyGrid:
     def compile(self):
         """Return a numeric projected kernel and the observed discretization errors.
 
-        Replacing all samples in a bin by their channel averages preserves the
-        row's mean reward and transition counts. Absolute errors below bound
+        Replacing all samples in a bin by their weighted channel averages
+        preserves the weighted row rewards and destination masses. Diagnostics
+        report the number of physical samples in each row. Absolute errors bound
         this replacement for observed increments; they exclude sampling error
         and changes of conditional law from the phase projection.
         """
@@ -7491,10 +7509,16 @@ class SampledPolicyGrid:
         source, destination, probability, cash, price = [], [], [], [], []
         gain_error, price_error = 0., 0.
         bounds = []
+        row_mass = self.counts
+        if self.weighted:
+            mass_by_row = [[] for _ in self.states]
+            for key, group in self.groups.items():
+                mass_by_row[key[0]].append(group.count)
+            row_mass = [math.fsum(masses) for masses in mass_by_row]
         for (i, j, _, _, _), group in self.groups.items():
             source.append(i)
             destination.append(j)
-            probability.append(group.count / self.counts[i])
+            probability.append(group.count / row_mass[i])
             cash.append(group.cash)
             price.append(group.price)
             total = float(group.cash.sum())
