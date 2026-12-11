@@ -13,7 +13,8 @@ Phase 1 continued in a replacement goal after the original goal stopped at 11,52
 | Phase | Activity | Minimum seconds | Start, local time | Start, goal seconds | End, local time | End, goal seconds | Gate |
 |---|---|---:|---|---:|---|---:|---|
 | 0 | Set-up and source reading | 0 | 2026-12-11 12:05:41 IST | 0 | 2026-12-11 12:14:32 IST | 518 | Passed. Read 22 thesis chapters, its README, notation and concordance, and all 84 chapter notes. Mapped all 148 closing rules to their derivations. |
-| 1 | arXiv research | 21,600 | 2026-12-11 12:14:32 IST | 518 | — | — | Open |
+| 1 | arXiv research | 21,600 | 2026-12-11 12:14:32 IST | 518 | 2026-12-11 18:54:30 IST | 22,399 | Passed. The research gate verified 499 screens, 51 full reads and all 13 topics. Active research took 21,881 seconds. |
+| 2 | Framework and catalogue plan | 10,800 | 2026-12-11 18:54:30 IST | 22,399 | — | — | Open |
 
 ## Revision log
 
