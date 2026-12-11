@@ -206,6 +206,17 @@ class CustomerWindow(NamedTuple):
 
 
 @dataclass(frozen=True)
+class TradeSignResponse:
+    """First-order external trade signs and an innovation in the common mark."""
+    persistence: float
+    impact: float
+
+    def __post_init__(self):
+        if not -1 < self.persistence < 1 or not isfinite(self.impact) or self.impact <= 0:
+            raise ValueError("sign persistence must be inside (-1,1) and price impact positive")
+
+
+@dataclass(frozen=True)
 class Market:
     """Dimensional, immutable inputs. All rates use seconds."""
     name: str
@@ -260,10 +271,16 @@ class Market:
     informed_by_size: tuple = ()
     passive_priority: Optional[PassivePriority] = None
     customer_demand: object = None
+    trade_sign_response: Optional[TradeSignResponse] = None
 
     def __post_init__(self):
         if self.customer_demand is not None and not isinstance(self.customer_demand,(MidpointCustomer,WholeOrderCustomer)):
             raise ValueError("unsupported scheduled customer law")
+        if self.trade_sign_response is not None:
+            if not isinstance(self.trade_sign_response,TradeSignResponse):
+                raise ValueError("use TradeSignResponse for the external sign law")
+            if self.customer_demand is not None:
+                raise ValueError("the trade-sign experiment uses a single ordinary customer stream")
         sizes = set()
         total = 0.
         for lots, probability in self.size_law:
@@ -317,12 +334,18 @@ class Market:
             hawkes_baseline=(1-self.hawkes_branching)*self.hit_intercept*exp(self.kappa*self.half_spread),
         )
 
-    def regimes(self):
+    def regimes(self,product="spot"):
+        if product not in ("spot","perpetual"):
+            raise ValueError("unknown product for regime numbers")
         w, h, p, z = self.half_spread, self.decision, self.capital_mark, self.grid.lot
         nu = self.touch_rate * h
         gross = 2 * self.touch_rate * z * w
+        adverse = self.adverse_move_per_fill()
+        if product=="perpetual" and self.trade_sign_response is not None:
+            law = self.trade_sign_response
+            adverse = law.impact*(1-law.persistence**2)
         return dict(u_s=w/p, u_g=self.grid.tick/(2*w), nu=nu, u_k=self.kappa*w,
-                    u_sigma=self.sigma*sqrt(h)/w, u_a=self.adverse_move_per_fill()/w,
+                    u_sigma=self.sigma*sqrt(h)/w, u_a=adverse/w,
                     u_fM=self.maker_fee/w, u_fT=self.taker_fee/w,
                     u_c=(self.new_cost+self.cancel_cost)/(z*w*(-expm1(-nu))) if nu else None,
                     u_q=self.size_benchmark*self.sigma*sqrt(h)/(gross*h) if gross else None,
@@ -4210,6 +4233,7 @@ class MarketImage(NamedTuple):
     priority_stake: Optional[tuple] = None
     account: Optional[PrivateAccountImage] = None
     customer_window: Optional[CustomerWindow] = None
+    last_signed_sweep: Optional[tuple] = None
 
 
 class KnownOrder(NamedTuple):
@@ -4505,6 +4529,10 @@ class _MarketDriver:
     def __init__(self, env, product, seed, wallet, path_cap, level_cap, trace, depth_levels=5):
         self.env = env
         self.product = product
+        self.trade_sign_response = env.trade_sign_response if product=="perpetual" else None
+        self.last_signed_sweep = None
+        if self.trade_sign_response is not None and (env.name=="Common" or env.batch_interval):
+            raise ValueError("use a separate continuous FIFO scenario for trade-sign innovations")
         self.customer_window=None
         self.customer_rng=None
         if product=="perpetual" and env.customer_demand is not None:
@@ -4582,7 +4610,11 @@ class _MarketDriver:
         return self.sign["basis"]*self.law["basis_amplitude"] if self.product=="perpetual" else 0.
 
     def project(self):
-        return self.env.outside_book(self.mark(),self.sign["dislocation"]*self.env.dislocation,self.sign["depth"])
+        displacement = self.sign["dislocation"]*self.env.dislocation
+        if self.last_signed_sweep is not None:
+            law = self.trade_sign_response
+            displacement -= law.impact*law.persistence*self.last_signed_sweep[1]
+        return self.env.outside_book(self.mark(),displacement,self.sign["depth"])
 
     def record(self, kind, *values):
         self.counts[kind] = self.counts.get(kind,0)+1
@@ -4887,11 +4919,7 @@ class _MarketDriver:
             before=self.account.quantity
             outside_mid=self.book.outside().midpoint(self.env.grid)
             self.book.sweep(side,1,None,False,self.outer_execution(side,outside_mid),self.reducible)
-            self.spot+=change
-            self.flows["inventory_mark"]+=before*change
-            self.flows["fill_mark"]+=(self.account.quantity-before)*change
-            if self.on_spot_move is not None:
-                self.on_spot_move(change)
+            self.sweep_mark_move(before, change)
             self.normalize_book()
             self.record("midpoint_customer",side,change)
         else:
@@ -4912,17 +4940,24 @@ class _MarketDriver:
             self.normalize_book()
             self.record("whole_customer",side,lots,limit)
 
+    def sweep_mark_move(self, prior_position, change):
+        self.spot += change
+        self.flows["inventory_mark"] += prior_position*change
+        self.flows["fill_mark"] += (self.account.quantity-prior_position)*change
+        if self.on_spot_move is not None:
+            self.on_spot_move(change)
+
     def external_sweep(self, side, lots, informed):
         mid=self.book.outside().midpoint(self.env.grid)
         prev=self.account.quantity
         self.book.sweep(side,lots,None,False,self.outer_execution(side,mid),self.reducible)
-        if informed:
-            move=side*self.env.informed_move
-            self.spot+=move
-            self.flows["inventory_mark"]+=prev*move
-            self.flows["fill_mark"]+=(self.account.quantity-prev)*move
-            if self.on_spot_move is not None:
-                self.on_spot_move(move)
+        if self.trade_sign_response is not None:
+            last_side = self.last_signed_sweep[1] if self.last_signed_sweep is not None else 0
+            law = self.trade_sign_response
+            self.sweep_mark_move(prev, law.impact*(side-law.persistence*last_side))
+            self.last_signed_sweep = (self.now,side,lots)
+        elif informed:
+            self.sweep_mark_move(prev, side*self.env.informed_move)
         self.normalize_book()
         self.record("sweep",side,lots,informed)
 
@@ -5057,7 +5092,13 @@ class _MarketDriver:
                 scale=self.law["activity_scales"][int(self.sign["activity"]==1)] if self.common else 1.
                 upper=self.law["activity_scales"][1] if self.common else 1.
                 if u*upper<scale:
-                    self.aggress(-resting_side,n,mark<self.env.informed_chance(n))
+                    if self.trade_sign_response is None:
+                        self.aggress(-resting_side,n,mark<self.env.informed_chance(n))
+                    else:
+                        last_side = self.last_signed_sweep[1] if self.last_signed_sweep else 0
+                        forecast = self.trade_sign_response.persistence*last_side
+                        side = 1 if mark < (1+forecast)/2 else -1
+                        self.external_sweep(side,n,False)
             elif self.env.batch_interval:
                 self.pending_seq+=1
                 self.waiting.append((kind,self.pending_seq,(resting_side,n)))
@@ -5173,7 +5214,7 @@ class _MarketDriver:
                                  self.book.displayed_levels(1,self.depth_levels),
                                  self.book.displayed_levels(-1,self.depth_levels),own,
                                  self.account.priority_stake.statement(self.now) if self.has_account and self.account.priority_stake else None,
-                                 self.private_account_image(),self.customer_window))
+                                 self.private_account_image(),self.customer_window,self.last_signed_sweep))
 
     def immediate(self, block):
         fresh=self.messages.pop(self.now,[])
@@ -5193,6 +5234,9 @@ class _MarketDriver:
         clock={label:until(getattr(marks,key)) for label,key in (
             ("funding","funding_period"),("reward","reward_period"),("tier","tier_period"),("batch","batch_interval"),
             ("decision","decision"),("mesh","snapshot_interval"),("messages","message_window"))}
+        if self.customer_rng is not None:
+            clock["customer_phase"]=until(self.env.customer_demand.slot)
+            clock["customer_cycle"]=until(2*self.env.customer_demand.slot)
         positions=tuple((oid,h.order,h.remaining,"live" if oid in self.resting else "pending")
                         for oid,h in self.account.holds.items())
         messages=tuple((due,kind,seq,oid) for due,group in self.messages.items() for kind,seq,oid in group)
@@ -5208,6 +5252,7 @@ class _MarketDriver:
             sign=MappingProxyType(dict(self.sign)),clock=MappingProxyType(clock),basis=self.basis(),
             maker_volume=self.incentives.maker_volume,previous_volume=self.incentives.previous_volume,
             stopped=self.account.stopped,anchors=MappingProxyType(dict(self.book.anchors)),queue=ranks,
+            customer_window=self.customer_window,last_signed_sweep=self.last_signed_sweep,
             pending_batch=tuple(self.waiting),message_used=self.window.used,information_in_flight=tuple(self.tape),
             private_known_orders=tuple(self.known.values()),delivered_image=self.image,
             confirmed_inventory=self.confirmed_q,
@@ -5361,6 +5406,8 @@ def _validate_path(env,product,mode,horizon):
 class _ReducedMarketDriver(_MarketDriver):
     def __init__(self,env,product,seed,wallet,path_cap,level_cap,trace,depth_levels=5):
         super().__init__(env,product,seed,wallet,path_cap,level_cap,trace,depth_levels)
+        if self.trade_sign_response is not None:
+            raise ValueError("trade-sign innovations need executed external sweeps on a FIFO book")
         if self.customer_rng is not None:
             raise ValueError("scheduled demand requires the explicit FIFO queue")
         if self.priority is not None:
@@ -5488,12 +5535,7 @@ class _ReducedMarketDriver(_MarketDriver):
                    self.env.grid.price_index(mid+side*distance,"floor" if side==1 else "ceil"))
             self.book.sweep(side,remaining,limit,False,self.outer_execution(side,mid),self.reducible)
         if informed:
-            shock=side*self.env.informed_move
-            self.spot+=shock
-            self.flows["inventory_mark"]+=before*shock
-            self.flows["fill_mark"]+=(self.account.quantity-before)*shock
-            if self.on_spot_move is not None:
-                self.on_spot_move(shock)
+            self.sweep_mark_move(before,side*self.env.informed_move)
         self.normalize_book()
         self.record("opportunity",side,lots,informed,distance)
 
