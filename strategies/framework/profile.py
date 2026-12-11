@@ -198,6 +198,36 @@ class WholeOrderCustomer:
             raise ValueError("invalid public low/high arrival chances")
 
 
+@dataclass(frozen=True)
+class ResponsiveCustomer:
+    """Voluntary price-limited customer on a four-slot clock, with delayed revelation."""
+    slot: float
+    lots: int
+    side: int
+    low_offset: float
+    high_offset: float
+    accuracy: float
+    revelation: float
+
+    def __post_init__(self):
+        _side(self.side)
+        values=(self.slot,self.low_offset,self.high_offset,self.accuracy,self.revelation)
+        if (not all(isfinite(x) for x in values) or self.slot<.001 or not _count(self.lots) or
+                self.low_offset>=self.high_offset or not 0<=self.accuracy<=1 or self.revelation<0):
+            raise ValueError("invalid responsive customer limits, slot, likelihood or revelation")
+
+
+@dataclass(frozen=True)
+class HedgeDepthRecovery:
+    """All-or-nothing return of eligible swept outside depth on the spot A1 book."""
+    interval: float
+    probability: float
+
+    def __post_init__(self):
+        if not isfinite(self.interval) or self.interval<.001 or not 0<self.probability<=1:
+            raise ValueError("recovery needs a legal sampling clock and probability in (0,1]")
+
+
 class CustomerWindow(NamedTuple):
     """Public announcement, issued before the potential customer arrival."""
     announced: float
@@ -272,10 +302,13 @@ class Market:
     passive_priority: Optional[PassivePriority] = None
     customer_demand: object = None
     trade_sign_response: Optional[TradeSignResponse] = None
+    hedge_depth_recovery: Optional[HedgeDepthRecovery] = None
 
     def __post_init__(self):
-        if self.customer_demand is not None and not isinstance(self.customer_demand,(MidpointCustomer,WholeOrderCustomer)):
+        if self.customer_demand is not None and not isinstance(self.customer_demand,(MidpointCustomer,WholeOrderCustomer,ResponsiveCustomer)):
             raise ValueError("unsupported scheduled customer law")
+        if self.hedge_depth_recovery is not None and not isinstance(self.hedge_depth_recovery,HedgeDepthRecovery):
+            raise ValueError("invalid hedge depth recovery contract")
         if self.trade_sign_response is not None:
             if not isinstance(self.trade_sign_response,TradeSignResponse):
                 raise ValueError("use TradeSignResponse for the external sign law")
@@ -4292,6 +4325,39 @@ class MarketImage(NamedTuple):
     last_signed_sweep: Optional[tuple] = None
 
 
+def visible_disposal_score(image, side, clip_lots, cap_ticks):
+    """Capped outside-depth shortfall and guaranteed prefix lots at image.source.
+
+    A self-match cancels an incoming residual. Aggregate size at a mixed level
+    does not establish the outside lots ahead, so stop before its first own
+    share. Charge unobserved/unavailable lots the scoring cap only.
+    """
+    side=_side(side)
+    clip_lots,cap_ticks=_count(clip_lots),_count(cap_ticks)
+    if not clip_lots or not cap_ticks:
+        raise ValueError("clip and shortfall cap must be positive")
+    own={}
+    for _,resting,tick,n in image.own_displayed:
+        if resting==-side:
+            own[tick]=own.get(tick,0)+n
+    levels=image.asks if side==1 else image.bids
+    if any(own.get(tick,0)>n for tick,n in levels):
+        raise ValueError("private quantity exceeds the same-date displayed size")
+    touch=next((tick for tick,n in levels if n>own.get(tick,0)),None)
+    matched=shortfall=0
+    if touch is not None:
+        for tick,n in levels:
+            steps=side*(tick-touch)
+            if own.get(tick) or steps>cap_ticks:
+                break
+            take=min(clip_lots-matched,n)
+            matched+=take
+            shortfall+=take*steps
+            if matched==clip_lots:
+                break
+    return (shortfall+(clip_lots-matched)*cap_ticks)/(clip_lots*cap_ticks),matched
+
+
 class KnownOrder(NamedTuple):
     identifier: int
     submitted: float
@@ -4590,7 +4656,15 @@ class _MarketDriver:
         if self.trade_sign_response is not None and (env.name=="Common" or env.batch_interval):
             raise ValueError("use a separate continuous FIFO scenario for trade-sign innovations")
         self.customer_window=None
+        self.customer_trial=None
         self.customer_rng=None
+        self.depth_debt=None
+        self.recovery_rng=None
+        if product=="spot" and env.hedge_depth_recovery is not None:
+            if env.name=="Common" or env.batch_interval:
+                raise ValueError("hedge recovery requires a separate continuous FIFO experiment")
+            self.depth_debt={}
+            self.recovery_rng=np.random.default_rng(np.random.SeedSequence(seed,spawn_key=(12,)))
         if product=="perpetual" and env.customer_demand is not None:
             if env.name=="Common" or env.batch_interval:
                 raise ValueError("scheduled demand requires a separate continuous FIFO experiment")
@@ -4883,10 +4957,45 @@ class _MarketDriver:
         self.book.reanchor(bid,ask,self.outer_execution(side,mid),self.reducible)
 
     def normalize_book(self):
+        if self.depth_debt is not None:
+            # Removing an external ask widens that side only. The price
+            # projection can still move the unaffected book at its own clock.
+            return
         bid,ask=self.book.outside_best(1),self.book.outside_best(-1)
         shift=(bid-self.book.anchors[1])+(ask-self.book.anchors[-1])
         if shift:
             self.move_anchors(self.book.anchors[1]+shift,self.book.anchors[-1]+shift)
+
+    def sweep_volume(self, side, lots, limit, own_aggressor, execute):
+        """A real market/IOC order removes only the outside slices it reaches."""
+        if self.depth_debt is None:
+            return self.book.sweep(side,lots,limit,own_aggressor,execute,self.reducible)
+        def remove(owner,tick,n):
+            execute(owner,tick,n)
+            if not owner:
+                key=(-side,tick)
+                self.depth_debt[key]=self.depth_debt.get(key,0)+n
+                if len(self.depth_debt)>self.book.level_cap:
+                    raise RuntimeError("outside recovery records exceed level_cap")
+        return self.book.sweep(side,lots,limit,own_aggressor,remove,self.reducible)
+
+    def restore_swept_depth(self):
+        """Returning outside limits cross standing orders before joining behind."""
+        if self.recovery_rng.random()>=self.env.hedge_depth_recovery.probability:
+            return
+        # Old bids enter best first, then old asks best first. A returning
+        # limit does not itself originate a new recovery debt.
+        keys=sorted(self.depth_debt,key=lambda k:(-k[0],-k[0]*k[1]))
+        for side,tick in keys:
+            lots=self.depth_debt.pop((side,tick))
+            # Retired levels lose their old promise when the reference moves.
+            if side*(tick-self.book.anchors[side])>0:
+                continue
+            mid=self.book.outside().midpoint(self.env.grid)
+            remain=self.book.sweep(side,lots,tick,False,self.outer_execution(side,mid),self.reducible)
+            if remain:
+                self.book.join(side,tick,0,remain)
+                self.publish(PublicBookEvent(self.now,"add",side,tick,remain))
 
     def execute(self, kind, identifier):
         if kind=="outside_aggressive":
@@ -4924,7 +5033,7 @@ class _MarketDriver:
         def trade(owner,tick,n):
             self.fill(identifier,tick,n,mid)
             self.publish(PublicTrade(self.now,order.side,tick,n))
-        self.book.sweep(order.side,remaining,order.limit,True,trade,self.reducible)
+        self.sweep_volume(order.side,remaining,order.limit,True,trade)
         self.end_order(identifier,"ioc_done")
         self.normalize_book()
 
@@ -4948,8 +5057,37 @@ class _MarketDriver:
                     return True
         return False
 
+    def responsive_phase(self, terms, phase):
+        if phase==0:
+            # The same outside-option value and future innovation exist even
+            # if the dealer is idle. The customer can see this source-time
+            # displayed touch only at the following slot.
+            sign=1 if self.customer_rng.random()<.5 else -1
+            high=terms.accuracy if sign==1 else 1-terms.accuracy
+            offset=terms.high_offset if self.customer_rng.random()<high else terms.low_offset
+            raw=_decimal(self.mark())+terms.side*_decimal(offset)
+            limit=self.env.grid.price_index(raw,"floor" if terms.side==1 else "ceil")
+            self.customer_trial=(sign,limit,self.book.best(-terms.side),False)
+            return
+        sign,limit,source_touch,sent=self.customer_trial
+        if phase==1:
+            self.customer_trial=(sign,limit,source_touch,terms.side*(limit-source_touch)>=0)
+        elif phase==2 and sent:
+            outside_mid=self.book.outside().midpoint(self.env.grid)
+            remaining=self.sweep_volume(terms.side,terms.lots,limit,False,
+                                        self.outer_execution(terms.side,outside_mid))
+            self.normalize_book()
+            self.record("responsive_customer",terms.side,terms.lots-remaining,limit)
+        elif phase==3:
+            # All previous probe fills now enter the old marked holding.
+            self.sweep_mark_move(self.account.quantity,sign*terms.revelation)
+            self.customer_trial=None
+
     def customer_phase(self):
         terms=self.env.customer_demand
+        if isinstance(terms,ResponsiveCustomer):
+            self.responsive_phase(terms,(self.clock_n["customer_phase"]-1)%4)
+            return
         phase=(self.clock_n["customer_phase"]-1)%2
         if phase==0:
             if isinstance(terms,WholeOrderCustomer):
@@ -5006,7 +5144,7 @@ class _MarketDriver:
     def external_sweep(self, side, lots, informed):
         mid=self.book.outside().midpoint(self.env.grid)
         prev=self.account.quantity
-        self.book.sweep(side,lots,None,False,self.outer_execution(side,mid),self.reducible)
+        self.sweep_volume(side,lots,None,False,self.outer_execution(side,mid))
         if self.trade_sign_response is not None:
             last_side = self.last_signed_sweep[1] if self.last_signed_sweep is not None else 0
             law = self.trade_sign_response
@@ -5048,7 +5186,7 @@ class _MarketDriver:
             self.publish(OrderNotice(self.now,0,"liquidation_fill",side,tick,n,0,
                                      abs(qty)*f,penalty))
             self.taker_lots+=n
-        self.book.sweep(side,tick_qty,None,False,close,self.reducible)
+        self.sweep_volume(side,tick_qty,None,False,close)
         self.normalize_book()
         self.account.stopped=True
         self.deficit=max(0.,-self.account.cash)
@@ -5072,6 +5210,8 @@ class _MarketDriver:
         e=self.env
         if self.customer_rng is not None:
             self.fixed_clock("customer_phase",e.customer_demand.slot,0)
+        if self.depth_debt is not None:
+            self.fixed_clock("depth_recovery",e.hedge_depth_recovery.interval)
         self.fixed_clock("mesh",e.snapshot_interval,0)
         self.fixed_clock("decision",e.decision,0)
         if e.batch_interval:
@@ -5191,6 +5331,10 @@ class _MarketDriver:
     def refresh_book(self):
         projection=self.project()
         self.move_anchors(projection.bid,projection.ask)
+        if self.depth_debt:
+            # Once an old price is retired, a later re-entry is fresh depth.
+            self.depth_debt={k:n for k,n in self.depth_debt.items()
+                             if k[0]*(k[1]-self.book.anchors[k[0]])<=0}
 
     def process(self, keys, mode, policy, horizon, *, publish_mesh=True):
         e=self.env
@@ -5211,6 +5355,8 @@ class _MarketDriver:
         refresh=block if e.batch_interval else "mesh" in keys
         if refresh:
             self.refresh_book()
+        if "depth_recovery" in keys:
+            self.restore_swept_depth()
         incoming=self.messages.pop(self.now,[])
         if block:
             # Cancels and new passive outside quantity are part of their
@@ -5292,7 +5438,10 @@ class _MarketDriver:
             ("decision","decision"),("mesh","snapshot_interval"),("messages","message_window"))}
         if self.customer_rng is not None:
             clock["customer_phase"]=until(self.env.customer_demand.slot)
-            clock["customer_cycle"]=until(2*self.env.customer_demand.slot)
+            slots=4 if isinstance(self.env.customer_demand,ResponsiveCustomer) else 2
+            clock["customer_cycle"]=until(slots*self.env.customer_demand.slot)
+        if self.depth_debt is not None:
+            clock["depth_recovery"]=until(marks.hedge_depth_recovery.interval)
         positions=tuple((oid,h.order,h.remaining,"live" if oid in self.resting else "pending")
                         for oid,h in self.account.holds.items())
         messages=tuple((due,kind,seq,oid) for due,group in self.messages.items() for kind,seq,oid in group)
@@ -5304,6 +5453,9 @@ class _MarketDriver:
         return MappingProxyType(dict(spot=self.spot,mark=self.mark(),equity=self.account.equity(self.mark()),
             cash=self.account.cash,q=self.account.quantity,holds=positions,pending_messages=messages,
             priority_queue=priority_queue,
+            **({"customer_trial":self.customer_trial} if isinstance(marks.customer_demand,ResponsiveCustomer)
+               and self.product=="perpetual" else {}),
+            **({"swept_depth":tuple(sorted(self.depth_debt.items()))} if self.depth_debt is not None else {}),
             priority_stake=self.account.priority_stake.statement(self.now) if self.account.priority_stake else None,
             sign=MappingProxyType(dict(self.sign)),clock=MappingProxyType(clock),basis=self.basis(),
             maker_volume=self.incentives.maker_volume,previous_volume=self.incentives.previous_volume,
@@ -5464,8 +5616,8 @@ class _ReducedMarketDriver(_MarketDriver):
         super().__init__(env,product,seed,wallet,path_cap,level_cap,trace,depth_levels)
         if self.trade_sign_response is not None:
             raise ValueError("trade-sign innovations need executed external sweeps on a FIFO book")
-        if self.customer_rng is not None:
-            raise ValueError("scheduled demand requires the explicit FIFO queue")
+        if self.customer_rng is not None or self.depth_debt is not None:
+            raise ValueError("scheduled demand and hedge recovery require the explicit FIFO queue")
         if self.priority is not None:
             raise ValueError("paid priority requires the explicit FIFO queue")
         self.common=False
@@ -5711,6 +5863,8 @@ class _PortfolioDriver:
                        maker_fee=env.trading_fee("maker",2).per_share,
                        taker_fee=env.trading_fee("taker",2).per_share,
                        new_cost=env.message_cost("new",2),cancel_cost=env.message_cost("cancel",2))
+            if k!="A1" and local.hedge_depth_recovery is not None:
+                local=replace(local,hedge_depth_recovery=None)
             child_seed=seed if k==self.primary else int(streams[idx].generate_state(1)[0])
             d=driver_type(local,product,child_seed,wallet,path_cap,level_cap,trace,depth_levels)
             d.account.asset=asset
