@@ -1122,6 +1122,7 @@ class MarketAccount:
     shared_quote: object = field(default=None, init=False, repr=False, compare=False)
 
     priority_stake: object = field(default=None,init=False,repr=False,compare=False)
+    cash_residual: float = field(default=0.,init=False,repr=False,compare=False)
 
     def __post_init__(self):
         if self.product not in ("spot","perpetual") or not self.lower<=self.quantity<=self.upper:
@@ -1134,6 +1135,15 @@ class MarketAccount:
     def equity(self, mark):
         stake=self.priority_stake.value() if self.priority_stake is not None else 0.
         return self.cash+self.quantity*mark+stake
+
+    def add_cash(self, *amounts):
+        if not any(amounts):
+            return
+        old = self.cash
+        residual = self.cash_residual
+        total = math.fsum((old, residual, *amounts))
+        self.cash_residual = math.fsum((old, residual, *amounts, -total))
+        self.cash = total
 
     def trading_equity(self,mark):
         return self.cash+self.quantity*mark
@@ -1226,7 +1236,7 @@ class MarketAccount:
             raise ValueError("effective fee exceeds the admission schedule bound")
         signed = size*side
         pieces = fill_attribution(self.quantity,signed,price,midpoint,mark,mark_move,actual_fee)
-        self.cash -= signed*price + size*actual_fee
+        self.add_cash(-signed*price, -size*actual_fee)
         self.quantity = float(_decimal(self.quantity)+_decimal(signed))
         if lots==hold.remaining:
             del self.holds[order_id]
@@ -1238,7 +1248,7 @@ class MarketAccount:
         if self.product!="perpetual":
             raise ValueError("a spot account does not settle perpetual funding")
         payment = market.funding_cash(self.quantity,basis)
-        self.cash += payment
+        self.add_cash(payment)
         return payment
 
     def breached(self, margin_mark):
@@ -1262,7 +1272,7 @@ class MarketAccount:
         cash_delta = sum(-side*self.grid.units(take)*self.grid.price(tick)
                          -self.grid.units(take)*(fee.at(self.grid.price(tick))+market.half_spread)
                          for tick,take in fills)
-        self.cash += cash_delta
+        self.add_cash(cash_delta)
         for identifier in tuple(self.holds):
             self.release(identifier)
         self.quantity = 0.
@@ -1372,7 +1382,7 @@ class TransferBook:
         arrival = float(_decimal(submitted)+_decimal(delay))
         self.outstanding[identifier] = Delivery(source,destination,units,arrival)
         source.quantity = float(_decimal(source.quantity)-_decimal(units)-_decimal(fee_base))
-        source.cash -= fee_cash
+        source.add_cash(-fee_cash)
         destination.incoming = float(_decimal(destination.incoming)+_decimal(units))
         return True
 
@@ -5181,6 +5191,7 @@ class _MarketDriver:
         self.image = None
         self.known = {}
         self.confirmed_q = self.account.quantity
+        self.channel_residuals = {}
         self.flows = dict.fromkeys(("spread","fees","fair_value_basis","fill_mark","inventory_mark",
                                    "funding","rewards","messages","liquidation_penalty"),0.)
         if self.priority is not None:
@@ -5348,8 +5359,8 @@ class _MarketDriver:
             remaining=self.known[identifier].remaining if kind=="cancel" else 0
             self.notice(identifier,"unfunded_message",order,remaining=remaining)
             return
-        self.account.cash-=cost
-        self.flows["messages"]-=cost
+        self.account.add_cash(-cost)
+        self.add_flow("messages", -(cost))
         if kind!="cancel":
             self.known[identifier]=KnownOrder(identifier,self.now,order,order.lots,"pending")
             expiry = order.good_through
@@ -5398,14 +5409,14 @@ class _MarketDriver:
         role = "maker" if order.kind=="post_only" else "taker"
         pieces = self.account.fill(owner,tick,n,self.incentives.fee(role),midpoint,self.mark())
         for k,v in pieces.items():
-            self.flows[k]+=v
+            self.add_flow(k, v)
         self.min_q=min(self.min_q,self.account.quantity)
         self.max_q=max(self.max_q,self.account.quantity)
         if role=="maker":
             self.maker_lots+=n
             credit=self.incentives.record_maker_fill(self.now,self.env.grid.units(n))
-            self.flows["rewards"]+=credit
-            self.account.cash+=credit
+            self.add_flow("rewards", credit)
+            self.account.add_cash(credit)
         else:
             self.taker_lots+=n
         remain=hold.remaining-n
@@ -5492,7 +5503,7 @@ class _MarketDriver:
                     else:
                         if order.priority_rate:
                             cash=self.account.priority_stake.charge(identifier)
-                            self.flows["priority_fees"]-=cash
+                            self.add_flow("priority_fees", -(cash))
                             self.record("priority_charge",identifier,cash)
                         self.book.join(order.side,order.limit,identifier,n,order.priority_rate)
                     self.publish(PublicBookEvent(self.now,"add",order.side,order.limit,n))
@@ -5607,9 +5618,11 @@ class _MarketDriver:
             self.record("whole_customer",side,lots,limit)
 
     def sweep_mark_move(self, prior_position, change):
+        previous_spot=self.spot
         self.spot += change
-        self.flows["inventory_mark"] += prior_position*change
-        self.flows["fill_mark"] += (self.account.quantity-prior_position)*change
+        actual_move=self.spot-previous_spot
+        self.add_flow("inventory_mark", prior_position*actual_move)
+        self.add_flow("fill_mark", (self.account.quantity-prior_position)*actual_move)
         if self.on_spot_move is not None:
             self.on_spot_move(change)
 
@@ -5647,10 +5660,10 @@ class _MarketDriver:
             px=self.env.grid.price(tick)
             f=fee.at(px)
             for k,v in fill_attribution(self.account.quantity,qty,px,mid,self.mark(),0.,f).items():
-                self.flows[k]+=v
+                self.add_flow(k, v)
             penalty=abs(qty)*self.env.half_spread
-            self.flows["liquidation_penalty"]-=penalty
-            self.account.cash-=qty*px+abs(qty)*f+penalty
+            self.add_flow("liquidation_penalty", -(penalty))
+            self.account.add_cash(-qty*px, -abs(qty)*f, -penalty)
             self.account.quantity+=qty
             self.publish(PublicTrade(self.now,side,tick,n))
             # Zero is reserved for venue-initiated fills. These change the
@@ -5722,8 +5735,10 @@ class _MarketDriver:
             scale=self.law["volatility_scales"][int(self.sign["volatility"]==1)] if self.common else 1.
             drift=self.sign["depth"]*e.drift_amplitude if self.common else 0.
             move=float(price_increment(self.price_rng,dt,drift,e.sigma*scale)[0])
+            previous_spot=self.spot
             self.spot+=move
-            self.flows["inventory_mark"]+=self.account.quantity*move
+            actual_move=self.spot-previous_spot
+            self.add_flow("inventory_mark", self.account.quantity*actual_move)
             self.integral_q2+=dt*self.account.quantity**2
         self.now=now
 
@@ -5740,11 +5755,13 @@ class _MarketDriver:
         if key in self.sign:
             delta_before=self.basis()
             self.sign[key]*=-1
-            self.flows["inventory_mark"]+=self.account.quantity*(self.basis()-delta_before)
+            self.add_flow("inventory_mark", self.account.quantity*(self.basis()-delta_before))
         elif key=="news":
             move=self.env.news_move*(1 if self.mark_rng.random()<.5 else -1)
+            previous_spot=self.spot
             self.spot+=move
-            self.flows["inventory_mark"]+=self.account.quantity*move
+            actual_move=self.spot-previous_spot
+            self.add_flow("inventory_mark", self.account.quantity*actual_move)
             if self.on_spot_move is not None:
                 self.on_spot_move(move)
         elif key=="forced":
@@ -5818,12 +5835,12 @@ class _MarketDriver:
         e=self.env
         if "funding" in keys and not self.account.stopped:
             cash=self.account.apply_funding(e,self.basis())
-            self.flows["funding"]+=cash
+            self.add_flow("funding", cash)
             self.record("funding",self.account.quantity,self.basis(),cash)
         if "incentive" in keys and not self.account.stopped:
             credit=self.incentives.advance(self.now)
-            self.account.cash+=credit
-            self.flows["rewards"]+=credit
+            self.account.add_cash(credit)
+            self.add_flow("rewards", credit)
             self.record("incentive",credit,self.incentives.previous_volume)
         self.expire_to(self.now,False)
         for k in keys:
@@ -5902,6 +5919,15 @@ class _MarketDriver:
             self.execute(kind,data)
         self.expire_to(self.now,True)
         self.settle_liquidation()
+
+    def add_flow(self, name, amount):
+        if not amount:
+            return
+        old = self.flows[name]
+        residual = self.channel_residuals.get(name, 0.)
+        value = math.fsum((old, residual, amount))
+        self.channel_residuals[name] = math.fsum((old, residual, amount, -value))
+        self.flows[name] = value
 
     def evaluator_book(self):
         marks=self.env
@@ -6412,8 +6438,10 @@ class _PortfolioDriver:
         """A single order/news shock propagates to every claim on its asset."""
         for k,d in self.books.items():
             if k!=origin and self.assets[k]==self.assets[origin]:
+                previous_spot=d.spot
                 d.spot+=delta
-                d.flows["inventory_mark"]+=d.account.quantity*delta
+                actual_move=d.spot-previous_spot
+                d.add_flow("inventory_mark", d.account.quantity*actual_move)
         self.transit_move(self.assets[origin],delta)
 
     def transit_move(self,asset,delta):
@@ -6423,8 +6451,10 @@ class _PortfolioDriver:
     def move(self,asset,delta):
         for k,d in self.books.items():
             if self.assets[k]==asset:
+                previous_spot=d.spot
                 d.spot+=delta
-                d.flows["inventory_mark"]+=d.account.quantity*delta
+                actual_move=d.spot-previous_spot
+                d.add_flow("inventory_mark", d.account.quantity*actual_move)
         self.transit_move(asset,delta)
 
     def install(self,horizon):
