@@ -14,7 +14,10 @@ Phase 1 continued in a replacement goal after the original goal stopped at 11,52
 |---|---|---:|---|---:|---|---:|---|
 | 0 | Set-up and source reading | 0 | 2026-12-11 12:05:41 IST | 0 | 2026-12-11 12:14:32 IST | 518 | Passed. Read 22 thesis chapters, its README, notation and concordance, and all 84 chapter notes. Mapped all 148 closing rules to their derivations. |
 | 1 | arXiv research | 21,600 | 2026-12-11 12:14:32 IST | 518 | 2026-12-11 18:54:30 IST | 22,399 | Passed. The research gate verified 499 screens, 51 full reads and all 13 topics. Active research took 21,881 seconds. |
-| 2 | Framework and catalogue plan | 10,800 | 2026-12-11 18:54:30 IST | 22,399 | — | — | Open |
+| 2 | Framework and catalogue plan | 10,800 | 2026-12-11 18:54:30 IST | 22,399 | 2026-12-11 21:56:06 IST | 33,300 | Passed in 10,901 active seconds. The calculator reproduced the seven-state targets and the closed-form worked profile, including fixed-start simulation. The design review covered 164 candidates and 50 planned signatures across 11 classes. |
+| 3 | Write and audit 20 easy strategies | 21,600 | 2026-12-11 21:56:06 IST | 33,300 | — | — | Open |
+
+At the phase 2 boundary the replacement goal reported 21,779 seconds. The native phase difference was 10,901 seconds and the two local time stamps were 10,896 seconds apart. The phase log uses the native counter as specified.
 
 ## Revision log
 
