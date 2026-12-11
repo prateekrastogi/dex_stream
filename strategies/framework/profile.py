@@ -114,6 +114,57 @@ PRESET_ROWS = {
 
 
 @dataclass(frozen=True)
+class PassivePriority:
+    """Specialized non-outcome perpetual, singleton ALO submissions, fixed token mark."""
+    token_units: float
+    token_mark: float
+    rival_rate: int = 0
+    window: float = .4
+
+    def __post_init__(self):
+        if (not np.isfinite([self.token_units,self.token_mark,self.window]).all() or
+                self.token_units<0 or self.token_mark<=0 or self.window<=0):
+            raise ValueError("invalid stake, conversion or priority window")
+        if _count(self.rival_rate)>100_000_000:
+            raise ValueError("priority fraction exceeds one")
+
+
+class PriorityStake:
+    def __init__(self, programme):
+        self.terms=programme
+        self.initial=self.units=programme.token_units
+        self.pending={}
+
+    def value(self):
+        return self.units*self.terms.token_mark
+
+    def reserve(self, identifier, order, grid):
+        if not order.priority_rate:
+            return True
+        if identifier in self.pending:
+            raise ValueError("duplicate priority-fee reservation")
+        px=grid.price(order.limit)
+        if px<=0:
+            return False
+        units=px*grid.units(order.lots)*(order.priority_rate/100_000_000)/self.terms.token_mark
+        if not _covers(self.units,sum(self.pending.values())+units):
+            return False
+        self.pending[identifier]=units
+        return True
+
+    def release(self, identifier):
+        self.pending.pop(identifier,None)
+
+    def charge(self, identifier):
+        units=self.pending.pop(identifier)
+        self.units=max(0.,self.units-units)
+        return units*self.terms.token_mark
+
+    def statement(self, now):
+        return (now,self.units,sum(self.pending.values()),self.terms.token_mark)
+
+
+@dataclass(frozen=True)
 class Market:
     """Dimensional, immutable inputs. All rates use seconds."""
     name: str
@@ -166,6 +217,7 @@ class Market:
     shared_venue1_spot_quote: bool = True
     spot_bid_escrow_fraction: float = 1.
     informed_by_size: tuple = ()
+    passive_priority: Optional[PassivePriority] = None
 
     def __post_init__(self):
         sizes = set()
@@ -369,9 +421,13 @@ class Instruction:
     reduce_only: bool = False
     good_through: Optional[float] = None
     expiry_clock: str = "time"
+    priority_rate: int = 0
 
     def __post_init__(self):
         _side(self.side)
+        if (_count(self.priority_rate)>100_000_000 or
+                self.priority_rate and (self.kind!="post_only" or self.reduce_only)):
+            raise ValueError("paid passive priority requires an eligible non-reduce-only ALO")
         if self.kind not in ("post_only", "ioc") or not _count(self.lots):
             raise ValueError("unsupported or empty order")
         if not isinstance(self.limit, (int, np.integer)):
@@ -726,6 +782,8 @@ class MarketAccount:
     stopped: bool = field(default=False, init=False)
     shared_quote: object = field(default=None, init=False, repr=False, compare=False)
 
+    priority_stake: object = field(default=None,init=False,repr=False,compare=False)
+
     def __post_init__(self):
         if self.product not in ("spot","perpetual") or not self.lower<=self.quantity<=self.upper:
             raise ValueError("invalid instrument or starting position")
@@ -735,6 +793,10 @@ class MarketAccount:
             raise ValueError("invalid margin or live order bounds")
 
     def equity(self, mark):
+        stake=self.priority_stake.value() if self.priority_stake is not None else 0.
+        return self.cash+self.quantity*mark+stake
+
+    def trading_equity(self,mark):
         return self.cash+self.quantity*mark
 
     def reserved_spot_cash(self):
@@ -791,7 +853,7 @@ class MarketAccount:
             short, long, required = self.collateral_required(margin_mark)
             if self.shared_quote is not None:
                 return short>=self.lower and long<=self.upper and self.shared_quote.can_spend(0.)
-            available = self.cash if self.product=="spot" else self.equity(margin_mark)
+            available = self.cash if self.product=="spot" else self.trading_equity(margin_mark)
             return (short >= self.lower and long <= self.upper and
                     (not self.check_wallet or _covers(available,required)))
         finally:
@@ -805,6 +867,8 @@ class MarketAccount:
 
     def release(self, order_id):
         """Call only at effective cancellation, expiry, rejection or IOC completion."""
+        if self.priority_stake is not None:
+            self.priority_stake.release(order_id)
         return self.holds.pop(order_id, None)
 
     def fill(self, order_id, price_tick, lots, fee, midpoint, mark, mark_move=0.):
@@ -840,7 +904,7 @@ class MarketAccount:
 
     def breached(self, margin_mark):
         return (self.product=="perpetual" and not self.stopped and
-                self.equity(margin_mark)<self.maintenance_margin*abs(self.quantity)*margin_mark)
+                self.trading_equity(margin_mark)<self.maintenance_margin*abs(self.quantity)*margin_mark)
 
     def liquidate(self, market, touch, margin_mark, fee):
         """Venue-authorized cancellation and full on-book close using preset ladder."""
@@ -860,7 +924,8 @@ class MarketAccount:
                          -self.grid.units(take)*(fee.at(self.grid.price(tick))+market.half_spread)
                          for tick,take in fills)
         self.cash += cash_delta
-        self.holds.clear()
+        for identifier in tuple(self.holds):
+            self.release(identifier)
         self.quantity = 0.
         self.stopped = True
         return tuple(fills), max(0.,-self.cash)
@@ -4037,6 +4102,7 @@ class QuoteIntent:
     good_through: Optional[float] = None
     expiry_clock: str = "time"
     reduce_only: bool = False
+    priority_rate: int = 0
 
 
 @dataclass(frozen=True)
@@ -4052,6 +4118,7 @@ class OrderNotice(NamedTuple):
     tick: Optional[int]
     fill_lots: int
     remaining: int
+    fee_cash: float = 0.
 
 
 class PublicTrade(NamedTuple):
@@ -4069,6 +4136,21 @@ class PublicBookEvent(NamedTuple):
     lots: int
 
 
+class PrivateAccountImage(NamedTuple):
+    source: float
+    margin_equity: Optional[float]
+    reward_eligible: bool
+    tier_eligible: bool
+    programme_epoch: int
+    maker_units: float
+    previous_maker_units: float
+    maker_fee: object
+    taker_fee: object
+    fee_until: Optional[float]
+    message_slots: int
+    message_reset: float
+
+
 class MarketImage(NamedTuple):
     source: float
     touch: object
@@ -4079,6 +4161,8 @@ class MarketImage(NamedTuple):
     bids: tuple
     asks: tuple
     own_displayed: tuple
+    priority_stake: Optional[tuple] = None
+    account: Optional[PrivateAccountImage] = None
 
 
 class KnownOrder(NamedTuple):
@@ -4270,6 +4354,100 @@ class _PathQueueBook:
                         row = [(o,n) for o,n in row if o]
                     self.store(side,tick,row)
 
+class _PriorityTag(int):
+    """Owner ID plus the physical placement record retained during partial fills."""
+    def __new__(cls, owner, when, rate, protected=False):
+        tag=int.__new__(cls,owner)
+        tag.when,tag.rate,tag.protected=when,rate,protected
+        return tag
+
+
+class _PriorityQueueBook(_PathQueueBook):
+    """FIFO outside a single price's current unlocked ALO suffix."""
+    def __init__(self,touch,depth,level_cap,now,terms):
+        self.now,self.terms=now,terms
+        self.seeding=True
+        self.legacy=_PriorityTag(0,float("-inf"),0,True)
+        super().__init__(touch,depth,level_cap)
+        self.seeding=False
+
+    def _protect(self,row):
+        end=0
+        for i,(tag,n) in enumerate(row):
+            if tag.protected or self.now()>=float(_decimal(tag.when)+_decimal(self.terms.window)):
+                end=i+1
+        for tag,n in row[:end]:
+            tag.protected=True
+        return row
+
+    def row(self,side,tick):
+        row=self.levels.get((side,tick))
+        if row is None:
+            return [(self.legacy,self.depth)] if side*(self.anchors[side]-tick)>=0 else []
+        return self._protect(row)
+
+    def store(self,side,tick,row):
+        key=(side,tick)
+        self._protect(self.levels.get(key,()))
+        compact=[]
+        for owner,size in row:
+            if not size:
+                continue
+            if isinstance(owner,_PriorityTag):
+                tag=owner
+            elif self.seeding:
+                tag=self.legacy
+            else:
+                tag=_PriorityTag(owner,self.now(),0)
+            # Removing an old anchor's outside liquidity never unlocks a surviving prefix.
+            if not tag and compact and not compact[-1][0]:
+                before,n=compact[-1]
+                if (before.protected and tag.protected or
+                    (before.when,before.rate,before.protected)==(tag.when,tag.rate,tag.protected)):
+                    compact[-1]=(before,n+size)
+                    continue
+            compact.append((tag,size))
+        inside=side*(self.anchors[side]-tick)>=0
+        if (not inside and not compact or inside and len(compact)==1 and
+                not compact[0][0] and compact[0][0].protected and compact[0][1]==self.depth):
+            self.levels.pop(key,None)
+        else:
+            self.levels[key]=compact
+        if len(self.levels)>self.level_cap:
+            raise RuntimeError("priority level cap exceeded; increase level_cap")
+
+    def join(self,side,tick,owner,lots,rate=0):
+        if not lots:
+            return
+        row=self.row(side,tick)
+        position=len(row)
+        while position:
+            prior=row[position-1][0]
+            if prior.protected or prior.rate>=rate:
+                break
+            position-=1
+        tag=_PriorityTag(owner,self.now(),rate)
+        self.store(side,tick,[*row[:position],(tag,lots),*row[position:]])
+
+    def sweep(self,taker_side,lots,limit,own_aggressor,execute,reducible):
+        # Internal queue tags carry rival-dependent locks. A public tape or
+        # private fill notice receives only the original scalar identifier.
+        return super().sweep(taker_side,lots,limit,own_aggressor,
+            lambda owner,tick,n:execute(int(owner),tick,n),lambda owner,n:reducible(int(owner),n))
+
+    def reanchor(self,bid,ask,execute,reducible,new_depth=None):
+        # FIFO implicitly seeds new prices. Young zero-rate liquidity at *every*
+        # newly arrived level needs a timestamp in the specialized market.
+        for side,target in ((1,bid),(-1,ask)):
+            old=self.anchors[side]
+            width=side*(target-old)
+            if width>self.level_cap:
+                raise RuntimeError("priority reference jump exceeds level_cap")
+            for i in range(1,width+1):
+                self.levels.setdefault((side,old+side*i),[])
+        super().reanchor(bid,ask,execute,reducible,new_depth)
+
+
 class _MarketDriver:
     def __init__(self, env, product, seed, wallet, path_cap, level_cap, trace, depth_levels=5):
         self.env = env
@@ -4278,6 +4456,7 @@ class _MarketDriver:
         if not 1<=self.depth_levels<=level_cap:
             raise ValueError("displayed depth must be positive and within level_cap")
         self.publish_enabled = True
+        self.has_account = True
         self.direction = None
         self.on_spot_move = None
         self.path_cap = _count(path_cap)
@@ -4296,12 +4475,20 @@ class _MarketDriver:
         self.account = preset_account(env,"A",product,check_wallet=wallet)
         self.wallet = wallet
         self.deficit = 0.
+        self.priority=env.passive_priority if product=="perpetual" else None
+        if self.priority is not None:
+            if self.common or env.batch_interval:
+                raise ValueError("use a specialized continuous FIFO scenario for passive priority")
+            self.account.priority_stake=PriorityStake(self.priority)
         self.initial_mark = self.mark()
         self.initial_nav = self.account.equity(self.initial_mark)
         self.initial_spot = self.spot
         base = self.project()
         self.book = _PathQueueBook(Touch(base.bid,base.ask,env.size_at_depth,env.size_at_depth),
                                    env.size_at_depth,level_cap)
+        if self.priority is not None:
+            self.book=_PriorityQueueBook(Touch(base.bid,base.ask,env.size_at_depth,env.size_at_depth),
+                                         env.size_at_depth,level_cap,lambda:self.now,self.priority)
         self.incentives = IncentiveClock(env,self.common,self.common)
         self.window = MessageWindow(env.message_window,env.max_messages)
         self.now = 0.
@@ -4314,6 +4501,8 @@ class _MarketDriver:
         self.confirmed_q = self.account.quantity
         self.flows = dict.fromkeys(("spread","fees","fair_value_basis","fill_mark","inventory_mark",
                                    "funding","rewards","messages","liquidation_penalty"),0.)
+        if self.priority is not None:
+            self.flows["priority_fees"]=0.
         self.counts = {}
         self.min_q=self.max_q=self.account.quantity
         self.integral_q2 = 0.
@@ -4351,9 +4540,9 @@ class _MarketDriver:
         heappush(self.tape,(float(_decimal(timestamp)+_decimal(self.env.observation_delay)),
                             self.tape_seq,value))
 
-    def notice(self, identifier, status, order, tick=None, fill=0, remaining=0, source=None):
+    def notice(self, identifier, status, order, tick=None, fill=0, remaining=0, source=None, fee_cash=0.):
         self.publish(OrderNotice(self.now if source is None else source,identifier,status,
-                                 order.side,tick,fill,remaining))
+                                 order.side,tick,fill,remaining,fee_cash))
         self.record(status,identifier,tick,fill,remaining)
 
     def end_order(self, identifier, status, source=None):
@@ -4406,6 +4595,21 @@ class _MarketDriver:
                 raise RuntimeError("policy command cap exceeded")
             self.submit(intent,mode)
 
+    def maker_fee_bound(self,intent):
+        # A confirmed period's cheaper fee is binding only if this order can
+        # never execute on or beyond the reset that ends that period.
+        fallback=self.env.trading_fee("maker")
+        image=self.image.account
+        if image is None or not image.tier_eligible or intent.good_through is None:
+            return fallback
+        expiry=_decimal(intent.good_through)
+        if intent.expiry_clock=="height":
+            expiry*=_decimal(self.env.batch_interval)
+        if (self.env.effect_at(self.now)>=image.fee_until or
+                expiry>=_decimal(image.fee_until)):
+            return fallback
+        return image.maker_fee
+
     def submit(self, intent, mode):
         if isinstance(intent,CancelIntent):
             if intent.identifier not in self.known:
@@ -4420,13 +4624,18 @@ class _MarketDriver:
                 raise ValueError("reduce-only requires a perpetual")
             if intent.expiry_clock=="height" and not self.env.batch_interval:
                 raise ValueError("height expiry requires block matching")
-            # A resting order may outlast its current tier. Preserve the
-            # submitted all-in reservation even if its fee resets next epoch.
+            # Use a confirmed improved fee only with binding, pre-reset expiry.
+            maker_fee=self.maker_fee_bound(intent)
             order = mode_order(mode,intent.side,intent.reservation,intent.size,self.image.touch,
-                               self.env.grid,self.env.trading_fee("maker"),self.env.trading_fee("taker"),
+                               self.env.grid,maker_fee,self.env.trading_fee("taker"),
                                intent.reduce_only,intent.good_through,intent.expiry_clock)
+            rate=_count(intent.priority_rate)
+            if rate and (self.priority is None or intent.reduce_only or mode=="taker"):
+                raise ValueError("priority is available only for an eligible non-reduce-only passive order")
             if order is None:
                 return
+            if rate:
+                order=replace(order,priority_rate=rate)
             self.sequence+=1
             identifier=self.sequence
             kind=order.kind
@@ -4450,10 +4659,13 @@ class _MarketDriver:
             if expiry is not None and expiry<self.now:
                 self.notice(identifier,"expired",order)
                 return
-            fee=self.env.trading_fee("taker" if kind=="ioc" else "maker")
+            fee=self.env.trading_fee("taker") if kind=="ioc" else maker_fee
             mark=self.mark() if self.wallet else self.env.capital_mark
             if not self.account.reserve(identifier,order,fee,mark):
                 self.notice(identifier,"risk_reject",order)
+                return
+            if order.priority_rate and not self.account.priority_stake.reserve(identifier,order,self.env.grid):
+                self.end_order(identifier,"stake_reject")
                 return
             if expiry is not None:
                 heappush(self.expiries,(expiry,identifier))
@@ -4500,7 +4712,7 @@ class _MarketDriver:
         remain=hold.remaining-n
         if not remain:
             self.resting.pop(owner,None)
-        self.notice(owner,role+"_fill",order,tick,n,remain)
+        self.notice(owner,role+"_fill",order,tick,n,remain,fee_cash=-pieces["fees"])
 
     def outer_execution(self, sign, mid):
         def execute(owner,tick,n):
@@ -4541,7 +4753,14 @@ class _MarketDriver:
                 n=self.reducible(identifier,hold.remaining)
                 if n:
                     self.resting[identifier]=order
-                    self.book.join(order.side,order.limit,identifier,n)
+                    if self.priority is None:
+                        self.book.join(order.side,order.limit,identifier,n)
+                    else:
+                        if order.priority_rate:
+                            cash=self.account.priority_stake.charge(identifier)
+                            self.flows["priority_fees"]-=cash
+                            self.record("priority_charge",identifier,cash)
+                        self.book.join(order.side,order.limit,identifier,n,order.priority_rate)
                     self.publish(PublicBookEvent(self.now,"add",order.side,order.limit,n))
                     self.notice(identifier,"live",order,remaining=n)
             return
@@ -4702,7 +4921,10 @@ class _MarketDriver:
     def depth_change(self,kind,side,n):
         tick=self.book.outside_best(side)
         if kind=="add":
-            self.book.join(side,tick,0,n)
+            if self.priority is None:
+                self.book.join(side,tick,0,n)
+            else:
+                self.book.join(side,tick,0,n,self.priority.rival_rate)
             self.publish(PublicBookEvent(self.now,"add",side,tick,n))
         else:
             actual=min(n,self.book.external(side,tick))
@@ -4772,6 +4994,24 @@ class _MarketDriver:
             # messages at this timestamp. Preserve batch ordering for those actions.
             self.immediate(block)
 
+    def private_account_image(self):
+        if not self.has_account:
+            return None
+        c=self.incentives
+        step=_decimal(self.env.message_window)
+        current=int(_decimal(self.now)//step)
+        spent=self.window.used if self.window.window==current else 0
+        reset=float((current+1)*step)
+        fee_until=float((c.epoch+1)*_decimal(self.env.tier_period)) if c.tier_enabled else None
+        # Spot equity at a latent mark would disclose that mark when q != 0.
+        # Perpetual collateral uses the published legal mark and excludes
+        # restricted staking tokens, if any are held in a separate account.
+        collateral=(self.account.cash+self.account.quantity*self.mark()) if self.product=="perpetual" else None
+        return PrivateAccountImage(self.now,collateral,c.reward_enabled,c.tier_enabled,c.epoch,
+                c.maker_volume if (c.tier_enabled or c.reward_enabled) else 0.,
+                c.previous_volume if (c.tier_enabled or c.reward_enabled) else 0.,
+                c.fee("maker"),c.fee("taker"),fee_until,self.window.allowance-spent,reset)
+
     def publish_image(self):
         perpetual=self.product=="perpetual"
         own=tuple((oid,order.side,order.limit,self.account.holds[oid].remaining)
@@ -4782,7 +5022,9 @@ class _MarketDriver:
                                  self.sign["stress"] if perpetual and self.common else None,
                                  self.spot if perpetual else None,self.mark() if perpetual else None,
                                  self.book.displayed_levels(1,self.depth_levels),
-                                 self.book.displayed_levels(-1,self.depth_levels),own))
+                                 self.book.displayed_levels(-1,self.depth_levels),own,
+                                 self.account.priority_stake.statement(self.now) if self.has_account and self.account.priority_stake else None,
+                                 self.private_account_image()))
 
     def immediate(self, block):
         fresh=self.messages.pop(self.now,[])
@@ -4805,9 +5047,15 @@ class _MarketDriver:
         positions=tuple((oid,h.order,h.remaining,"live" if oid in self.resting else "pending")
                         for oid,h in self.account.holds.items())
         messages=tuple((due,kind,seq,oid) for due,group in self.messages.items() for kind,seq,oid in group)
-        ranks=tuple((s,t,tuple(row)) for (s,t),row in self.book.levels.items())
+        ranks=tuple((s,t,tuple((int(o),n) for o,n in row)) for (s,t),row in self.book.levels.items())
+        priority_queue=None
+        if self.priority:
+            priority_queue=tuple((s,t,tuple((int(o),n,o.when,o.rate,o.protected)
+                                  for o,n in self.book.row(s,t))) for (s,t) in self.book.levels)
         return MappingProxyType(dict(spot=self.spot,mark=self.mark(),equity=self.account.equity(self.mark()),
             cash=self.account.cash,q=self.account.quantity,holds=positions,pending_messages=messages,
+            priority_queue=priority_queue,
+            priority_stake=self.account.priority_stake.statement(self.now) if self.account.priority_stake else None,
             sign=MappingProxyType(dict(self.sign)),clock=MappingProxyType(clock),basis=self.basis(),
             maker_volume=self.incentives.maker_volume,previous_volume=self.incentives.previous_volume,
             stopped=self.account.stopped,anchors=MappingProxyType(dict(self.book.anchors)),queue=ranks,
@@ -4855,6 +5103,7 @@ class _MarketDriver:
         return dict(gain=nav-self.initial_nav,channels=dict(self.flows),initial_nav=self.initial_nav,
                     final_nav=nav,mark_increment=self.mark()-self.initial_mark,
                     spot_increment=self.spot-self.initial_spot,final_cash=self.account.cash,
+                    priority_stake=self.account.priority_stake.statement(horizon) if self.account.priority_stake else None,
                     final_inventory=self.account.quantity,min_inventory=self.min_q,max_inventory=self.max_q,
                     integral_inventory_squared=self.integral_q2,stopped=self.account.stopped,deficit=self.deficit,
                     maker_lots=self.maker_lots,taker_lots=self.taker_lots,counts=dict(self.counts),
@@ -4963,6 +5212,8 @@ def _validate_path(env,product,mode,horizon):
 class _ReducedMarketDriver(_MarketDriver):
     def __init__(self,env,product,seed,wallet,path_cap,level_cap,trace,depth_levels=5):
         super().__init__(env,product,seed,wallet,path_cap,level_cap,trace,depth_levels)
+        if self.priority is not None:
+            raise ValueError("paid priority requires the explicit FIFO queue")
         self.common=False
         self.law=env.reference_laws(catalogue_common=False)
         self.incentives=IncentiveClock(env,False,False)
@@ -5216,12 +5467,15 @@ class _PortfolioDriver:
             d.account.asset=asset
             d.publish_enabled=k in self.observed
             if k not in self.funded:
+                d.has_account=False
                 # The book, its competitors and its price shocks still exist.
                 # A hypothetical dealer account there has zero assets and rights.
                 d.account.lower=d.account.upper=0.
                 d.account.cash=d.account.quantity=d.initial_nav=0.
                 d.confirmed_q=d.min_q=d.max_q=0.
                 d.account.max_orders=0
+                if d.account.priority_stake:
+                    d.account.priority_stake.initial=d.account.priority_stake.units=0.
             if venue==2:
                 d.incentives=IncentiveClock(local,False,False)
             d.on_spot_move=lambda delta,key=k:self.shared_jump(key,delta)
@@ -5503,6 +5757,12 @@ class _PortfolioDriver:
             for k,deposit in self.spot_quote.opening_by_book.items():
                 capital_buckets[k]=self.capital_by_book[k]-deposit
             capital_buckets["venue1_spot_quote"]=self.spot_quote.opening
+        if "P1" in self.funded:
+            stake=self.books["P1"].account.priority_stake
+            if stake is not None:
+                pledged=stake.initial*stake.terms.token_mark
+                capital_buckets["P1"]-=pledged
+                capital_buckets["P1_priority_stake"]=pledged
         return dict(gain=nav-self.initial,channels=self.channels(),initial_nav=self.initial,
             capital_by_bucket=capital_buckets,spot_quote=self.spot_quote.statement(horizon) if self.spot_quote else None,
             capital=self.initial,capital_by_book=dict(self.capital_by_book),
@@ -5512,7 +5772,9 @@ class _PortfolioDriver:
                                for a in self.leaders},
             final_nav=nav,in_transit=self.true_transfers(),in_transit_value=self.transit_value(),
             transfers=tuple(self.transfer_log) if self.transfer_log is not None else None,events=self.events,
-            books={k:dict(final_cash=d.account.cash,initial_nav=d.initial_nav,final_nav=d.account.equity(d.mark()),
+            books={k:dict(final_cash=d.account.cash,
+                    priority_stake=d.account.priority_stake.statement(horizon) if d.account.priority_stake else None,
+                    initial_nav=d.initial_nav,final_nav=d.account.equity(d.mark()),
                     final_inventory=d.account.quantity,mark_increment=d.mark()-self.start_marks[k],
                     spot_increment=d.spot-d.initial_spot,min_inventory=d.min_q,max_inventory=d.max_q,
                     integral_inventory_squared=d.integral_q2,maker_lots=d.maker_lots,taker_lots=d.taker_lots,
