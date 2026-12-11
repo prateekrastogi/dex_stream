@@ -4643,8 +4643,9 @@ def _periodic_rare_bounds(log_mgf, mean, sd):
 
 
 def periodic_roi(kernel, horizon, capital, *, initial=0, max_enumeration_ops=50000,
-                 max_fourier_bins=2048, wrap_tolerance=1e-9, frequency_batch=16):
-    """Fixed-calendar finite ROI with bounded periodic Fourier quadrature for large laws."""
+                 max_fourier_bins=2048, wrap_tolerance=1e-9, frequency_batch=16,
+                 moments_only=False):
+    """Fixed-calendar ROI. moments_only stops before nontrivial distribution inversion."""
     if not isinstance(kernel,PeriodicKernel):
         raise TypeError("expected a PeriodicKernel")
     T, C = float(horizon),float(capital)
@@ -4671,6 +4672,8 @@ def periodic_roi(kernel, horizon, capital, *, initial=0, max_enumeration_ops=500
                    diagnostics={'method':'deterministic periodic cash'})
         negative = T>0 and support is not None and support[0]<0
         out.update(loss_probability=float(negative),**_tail_logs(-np.inf,not negative))
+        return out
+    if moments_only:
         return out
     if all(_normal_law(k) for k in kernel.kernels.values()):
         out.update(_normal_outputs(mean,sd,C),distribution_status='exact',
@@ -6424,6 +6427,8 @@ class _MarketDriver:
                 self.account.stopped)
 
     def publish_image(self):
+        if not self.publish_enabled:
+            return
         perpetual=self.product=="perpetual"
         own=tuple((oid,order.side,order.limit,self.account.holds[oid].remaining)
                   for oid,order in self.resting.items())
@@ -6933,6 +6938,16 @@ class _PortfolioDriver:
                 d.incentives=IncentiveClock(local,False,False)
             d.on_spot_move=lambda delta,key=k:self.shared_jump(key,delta)
             self.books[k]=d
+        primary = self.books[self.primary]
+        assets = tuple(a for a in ("A", "B") if a in self.leaders)
+        self.asset_books = {a: tuple(d for k,d in self.books.items() if self.assets[k] == a)
+                            for a in assets}
+        scales = primary.law["volatility_scales"] if primary.common else (1.,)
+        factors = (np.array([[1., 0.], [env.correlation, sqrt(1.-env.correlation**2)]])
+                   if len(assets) == 2 else np.ones((1, 1)))
+        self.price_loadings = tuple(env.sigma * scale * factors for scale in scales)
+        self.price_drifts = {sign: np.array([sign*env.drift_amplitude if primary.common and a=="A" else 0.
+                                             for a in assets]) for sign in (-1, 1)}
         self.spot_quote=None
         if env.shared_venue1_spot_quote and {"A1","B1"}<=self.funded:
             members={k:self.books[k].account for k in ("A1","B1")}
@@ -6974,18 +6989,17 @@ class _PortfolioDriver:
                 d.add_flow("inventory_mark", d.account.quantity*actual_move)
         self.transit_move(self.assets[origin],delta)
 
-    def transit_move(self,asset,delta):
-        units=sum(t.units for t in self.transfers.outstanding.values() if t.source.asset==asset)
-        self.route_channels["transit_mark"]+=units*delta
+    def transit_move(self, asset, delta):
+        if self.transfers.outstanding:
+            units = sum(t.units for t in self.transfers.outstanding.values() if t.source.asset == asset)
+            self.route_channels["transit_mark"] += units*delta
 
-    def move(self,asset,delta):
-        for k,d in self.books.items():
-            if self.assets[k]==asset:
-                previous_spot=d.spot
-                d.spot+=delta
-                actual_move=d.spot-previous_spot
-                d.add_flow("inventory_mark", d.account.quantity*actual_move)
-        self.transit_move(asset,delta)
+    def move(self, asset, delta):
+        for book in self.asset_books[asset]:
+            previous = book.spot
+            book.spot += delta
+            book.add_flow("inventory_mark", book.account.quantity*(book.spot-previous))
+        self.transit_move(asset, delta)
 
     def install(self,horizon):
         """Use one clock for each shared shock, and one per actual venue order stream."""
@@ -7006,53 +7020,54 @@ class _PortfolioDriver:
             d=self.books[self.primary]
             d.fixed_clock("lag_slot",d.law["lead_lag_slot"])
 
-    def advance(self,t):
-        dt=t-self.now
-        if dt<0:
+    def advance(self, t):
+        dt = t-self.now
+        if dt < 0:
             raise ArithmeticError("portfolio clock moved backwards")
-        d=self.books[self.primary]
-        assets=tuple(a for a in ("A","B") if a in self.leaders)
-        scale=d.law["volatility_scales"][int(d.sign["volatility"]==1)] if d.common else 1.
-        sig=self.env.sigma*scale
-        rho=self.env.correlation
-        loading=(sig*np.array([[1.,0.],[rho,sqrt(1.-rho**2)]]) if len(assets)==2
-                 else np.array([[sig]]))
-        drift=np.array([d.sign["depth"]*self.env.drift_amplitude if a=="A" and d.common else 0.
-                        for a in assets])
-        if self.lead_lag:
-            loading=np.zeros_like(loading)
         if dt:
-            # Fix the shared exogenous endpoint before bridging any policy-dependent
-            # transfer times. The bridge stream never enters prices seen at market
-            # events or changes any public flow or message clock.
-            endpoint=(drift*dt if self.lead_lag else price_increment(d.price_rng,dt,drift,loading))
-            initial={a:self.books[self.leaders[a]].spot for a in assets}
-            remaining=endpoint.copy()
-            cursor=self.now
-            def accrue(when,moves):
-                duration=when-cursor
-                for b in self.books.values():
-                    b.accrue_inventory(duration)
-                    b.now=when
-                for a,move in zip(assets,moves):
-                    self.move(a,float(move))
-            while self.delivery_heap and self.delivery_heap[0][0]<t:
-                when=self.delivery_heap[0][0]
-                fraction=(when-cursor)/(t-cursor)
-                bridge_sd=sqrt(max(0.,(when-cursor)*(1-fraction)))
-                piece=fraction*remaining+bridge_sd*loading.dot(self.bridge_rng.standard_normal(len(assets)))
-                accrue(when,piece)
-                remaining-=piece
-                cursor=when
-                self.settle_transfers(when)
-            accrue(t,remaining)
-            for a,increment in zip(assets,endpoint):
-                # Pin the endpoint against floating-point summation differences.
-                desired=initial[a]+float(increment)
-                self.move(a,desired-self.books[self.leaders[a]].spot)
-        self.now=t
-        for b in self.books.values():
-            b.now=t
+            primary = self.books[self.primary]
+            loading = self.price_loadings[int(primary.common and primary.sign["volatility"] == 1)]
+            drift = self.price_drifts[primary.sign["depth"]]
+            # Fix the shared exogenous endpoint before bridging any policy-dependent transfers.
+            if self.lead_lag:
+                endpoint = drift*dt
+            else:
+                endpoint = price_increment(primary.price_rng, dt, drift, loading)
+            cursor = self.now
+
+            def accrue(when, moves):
+                duration = when-cursor
+                for book in self.books.values():
+                    book.accrue_inventory(duration)
+                    book.now = when
+                for asset, move in zip(self.asset_books, moves):
+                    self.move(asset, float(move))
+
+            if self.delivery_heap and self.delivery_heap[0][0] < t:
+                initial = {a:self.books[self.leaders[a]].spot for a in self.asset_books}
+                remaining = endpoint.copy()
+                # Lead/lag arrives at its scheduled slot, including on a route with transfers.
+                bridge_loading = np.zeros_like(loading) if self.lead_lag else loading
+                while self.delivery_heap and self.delivery_heap[0][0] < t:
+                    when = self.delivery_heap[0][0]
+                    fraction = (when-cursor)/(t-cursor)
+                    bridge_sd = sqrt(max(0., (when-cursor)*(1-fraction)))
+                    piece = fraction*remaining + bridge_sd*bridge_loading.dot(self.bridge_rng.standard_normal(len(drift)))
+                    accrue(when, piece)
+                    remaining -= piece
+                    cursor = when
+                    self.settle_transfers(when)
+                accrue(t, remaining)
+                for a, increment in zip(self.asset_books, endpoint):
+                    desired = initial[a]+float(increment)
+                    self.move(a, desired-self.books[self.leaders[a]].spot)
+            else:
+                # Each book adds the unsplit increment once to its own starting level.
+                # On the leader this is already precisely the required endpoint.
+                accrue(t, endpoint)
+        self.now = t
+        for book in self.books.values():
+            book.now = t
 
     def lag_step(self):
         d=self.books[self.primary]
@@ -8099,13 +8114,16 @@ def fixed_horizon_tail(kernel):
 
 
 def policy_profile(kernel, decision_seconds, capital, *, initial=0, roi_options=None,
-                   inventory_extrema=None, calendar_inventory=None, tail=None, convexity_at=None):
+                   inventory_extrema=None, calendar_inventory=None, tail=None, convexity_at=None,
+                   catalogue_only=False):
     """Evaluate a fixed finite kernel. Physical interventions are separate runs.
 
     inventory_extrema can supply actual intra-block exposure limits when a
     block includes intermediate fills invisible at its boundaries. A
     calendar_inventory mapping supplies their time-weighted probability law.
-    The relaxation time still describes the declared phase chain.
+    The relaxation time still describes the declared phase chain. catalogue_only
+    returns the five-element catalogue headline. Periodic laws then require
+    only one-day moments and the operating rates.
     """
     if not isfinite(capital) or capital<=0 or not isfinite(decision_seconds) or decision_seconds<=0:
         raise ValueError("positive capital and decision interval required")
@@ -8188,6 +8206,13 @@ def policy_profile(kernel, decision_seconds, capital, *, initial=0, roi_options=
             tuple(np.atleast_1d(q)): p for q, p in zip(positions, mass) if p > 0.
         }
         inventory["rms"] = np.sqrt(_checked_product(mass, positions**2))
+    ratios = dict(sharpe=c1/sqrt(c2) if positive_variance else None,
+                  skew_time=np.sign(c3)*c3*c3/c2**3 if positive_variance else None,
+                  kurtosis_time=c4/c2**2 if positive_variance else None)
+    if catalogue_only and periodic:
+        day = periodic_roi(kernel, 86400., capital, initial=initial, moments_only=True,
+                           **(roi_options or {}).get(1, {}))
+        return catalogue_headline(dict(ratios, tails=tails, capital=capital, roi={1:day}))
     roi = {}
     for days in (1,30):
         options = (roi_options or {}).get(days,{})
@@ -8202,13 +8227,9 @@ def policy_profile(kernel, decision_seconds, capital, *, initial=0, roi_options=
         convexity = {name: convexity_at(duration) if 0 < duration < np.inf
                      else {"status": "unavailable", "reason": "no positive finite relaxation horizon"}
                      for name, duration in horizons.items()}
-    return dict(edge=c1, channels=channels, variance=c2,
-                sharpe=c1/sqrt(c2) if positive_variance else None,
-                skew_time=np.sign(c3)*c3*c3/c2**3 if positive_variance else None,
-                kurtosis_time=c4/c2**2 if positive_variance else None,
-                tails=tails, tail_class=tail,
-                convexity=convexity,
-                inventory=inventory, capital=capital,roi=roi)
+    profile = dict(edge=c1, channels=channels, variance=c2, **ratios, tails=tails,
+                   tail_class=tail, convexity=convexity, inventory=inventory, capital=capital, roi=roi)
+    return catalogue_headline(profile) if catalogue_only else profile
 
 
 def local_sensitivity(edge_at, value, step, *, lower=-np.inf, upper=np.inf):
