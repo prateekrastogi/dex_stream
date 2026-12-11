@@ -1629,8 +1629,22 @@ class AdditiveKernel:
             self.inventory = q.copy()
         self.row_weight = np.bincount(self.source, self.weight, minlength=self.n)
         if self.block_seconds is not None:
-            if not np.allclose(self.row_weight, 1, rtol=0, atol=2e-13):
+            row_tolerance = 2e-13
+            if np.any(self.weight > 1 + row_tolerance):
                 raise ValueError("block probabilities must sum to one in every row")
+            # Positive terms near total mass one can accumulate about n times
+            # machine epsilon of error. Recheck either side of the threshold.
+            counts = np.bincount(self.source, minlength=self.n)
+            error = abs(self.row_weight - 1.)
+            ambiguous = error + counts * np.finfo(float).eps >= row_tolerance
+            for i in np.flatnonzero(ambiguous):
+                total = math.fsum(self.weight[self.source == i])
+                if abs(total - 1.) > row_tolerance:
+                    raise ValueError("block probabilities must sum to one in every row")
+                # Keep the existing normalizer when it already meets the
+                # published accuracy, including for historical profiles.
+                if error[i] > row_tolerance or abs(total-self.row_weight[i]) > row_tolerance:
+                    self.row_weight[i] = total
             self.weight /= self.row_weight[self.source]
             self.row_weight.fill(1.)
         self._out = [[] for _ in range(self.n)]
