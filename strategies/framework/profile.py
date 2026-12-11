@@ -708,6 +708,17 @@ def market_preset(name):
                   stress_switch_rate=1/(8*h), hawkes_decay_rate=1/h, tier_period=60*h, message_window=h)
 
 
+def profile_markets(additional_markets=None):
+    """Fixed comparison presets followed by any explicitly declared mechanism experiments."""
+    markets = {name: market_preset(name) for name in PRESET_ROWS}
+    for name, env in (additional_markets or {}).items():
+        if (not isinstance(env, Market) or not isinstance(name, str) or not name.strip()
+                or name != env.name or name in markets):
+            raise ValueError("an additional market needs a distinct name matching its Market definition")
+        markets[name] = env
+    return markets
+
+
 @dataclass(frozen=True)
 class Touch:
     bid: int
@@ -6258,10 +6269,21 @@ def reduced_path(env, product, mode, policy, horizon, seed, *, wallet=False,trac
     return driver.simulate(horizon,mode,policy,tap)
 
 
+def preset_engine(env, product):
+    """Use the FIFO book for Common and for mechanisms that require its actual queues."""
+    if env.name == "Common":
+        return common_path
+    if product == "perpetual" and any(law is not None for law in
+            (env.passive_priority, env.customer_demand, env.trade_sign_response, env.displayed_supply)):
+        return common_path
+    if product == "spot" and env.hedge_depth_recovery is not None:
+        return common_path
+    return reduced_path
+
+
 def preset_path(env,product,mode,policy,horizon,seed,**options):
-    """Select the catalogue Common one-book FIFO law or another row's reduced law."""
-    run=common_path if env.name=="Common" else reduced_path
-    return run(env,product,mode,policy,horizon,seed,**options)
+    """Simulate the applicable physical one-book law with the shared account and feed."""
+    return preset_engine(env, product)(env,product,mode,policy,horizon,seed,**options)
 
 
 # Correlated books, hedging and transfers
@@ -6953,6 +6975,33 @@ def _prob_interval(count,n,alpha):
         else:
             a = mid
     return lo,b
+
+
+def paired_loss_comparisons(gain, alternatives, *, confidence=.95):
+    """Fixed-horizon strict-loss advantage on aligned, independently drawn market paths.
+
+    Each column must use identical committed capital and the same path seed per row.
+    A positive difference means the alternative lost on more paths.
+    """
+    y = _independent_cash(gain)
+    if not alternatives or not 0 < confidence < 1:
+        raise ValueError("supply comparison paths and a confidence level in (0,1)")
+    target_loss = y < 0
+    alpha_per_count = (1 - confidence) / (2 * len(alternatives))
+    results = {}
+    for name, values in alternatives.items():
+        other = _independent_cash(values)
+        if other.shape != y.shape:
+            raise ValueError("paired comparisons need the same number of paths")
+        other_loss = other < 0
+        wins = int(np.count_nonzero(other_loss & ~target_loss))
+        losses = int(np.count_nonzero(target_loss & ~other_loss))
+        win_lo, win_hi = _prob_interval(wins, len(y), alpha_per_count)
+        loss_lo, loss_hi = _prob_interval(losses, len(y), alpha_per_count)
+        results[name] = dict(paths=len(y), wins=wins, losses=losses,
+                             difference=(wins-losses)/len(y),
+                             interval=(win_lo-loss_hi, win_hi-loss_lo))
+    return results
 
 
 def _rank_interval(x,p,alpha):
@@ -7673,14 +7722,14 @@ def markdown_cell(text):
     return str(text).replace("|",r"\|").replace("\n","<br>")
 
 
-def render_profiles(definitions, evaluations, unavailable):
+def render_profiles(definitions, evaluations, unavailable, *, additional_markets=None):
     """Produce a table per mode from the algorithm's symbolic rows and computed results.
 
     definitions[mode][metric] is (expression, scaling, status). Each evaluated
     value map covers all PROFILE_METRICS. unavailable maps excluded presets to
     the feature/admissibility reason and is shared across modes.
     """
-    names = list(PRESET_ROWS)
+    names = list(profile_markets(additional_markets))
     if set(evaluations)!=set(MODE_NAMES) or set(definitions)!=set(MODE_NAMES):
         raise ValueError("all three modes are required")
     if not set(unavailable)<=set(names) or "Common" in unavailable:
@@ -7696,7 +7745,7 @@ def render_profiles(definitions, evaluations, unavailable):
             if set(row)!=set(PROFILE_METRICS):
                 raise ValueError(f"{mode}/{label}: incomplete numeric profile")
         result.extend(["",f"### {mode.capitalize()}","",
-                       "| Metric | Expression | Scaling law | Status | "+" | ".join(names)+" |",
+                       "| Metric | Expression | Scaling law | Status | "+" | ".join(map(markdown_cell,names))+" |",
                        "|---|---|---|---|"+"---|"*len(names)])
         for metric in PROFILE_METRICS:
             expr,scale,status = definitions[mode][metric]
