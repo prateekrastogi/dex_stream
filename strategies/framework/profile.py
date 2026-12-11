@@ -3175,7 +3175,10 @@ class PeriodicKernel:
         inventory = dict(rms=np.sqrt(_checked_product(occupation, self.inventory**2)),
                          bound=np.max(abs(self.inventory[visited]),axis=0),
                          stationary=occupation, state_ids=np.arange(n), relaxation_seconds=relaxation)
-        return dict(cumulants=cumulants, channels=dict(zip(self.labels,rates)),
+        boundary_stationary = np.zeros(n)
+        boundary_stationary[ids] = pi
+        return dict(boundary_stationary=boundary_stationary,
+                    cumulants=cumulants, channels=dict(zip(self.labels,rates)),
                     spectral_rate=spectral_rate, inventory=inventory, absolute_rate=absolute_rate)
 
     def _means(self, p, steps, residual, end):
