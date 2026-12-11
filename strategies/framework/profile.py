@@ -228,6 +228,160 @@ class HedgeDepthRecovery:
             raise ValueError("recovery needs a legal sampling clock and probability in (0,1]")
 
 
+@dataclass(frozen=True)
+class PairedCustomer:
+    """Inside four-slot cycles, opposite customers trade early or late."""
+    slot: float
+    lots: int
+    alignment: float
+    persistence: float
+    late_move: float
+
+    def __post_init__(self):
+        if not isfinite(self.slot) or self.slot<=0 or not _count(self.lots):
+            raise ValueError("invalid paired-customer clock or size")
+        if not .5<self.alignment<1 or not 0<=self.persistence<=1:
+            raise ValueError("invalid paired-customer orientation law")
+        if not isfinite(self.late_move) or self.late_move<=0:
+            raise ValueError("late mark move must be positive and finite")
+
+
+@dataclass(frozen=True)
+class SweepRecoveryCustomer:
+    """External depth depletion, optional early resolution, ordinary follow-on orders."""
+    slot: float
+    pulse_lots: int
+    follow_lots: int
+    exit_lots: int
+    recovery_probability: float
+    continuation_move: float
+    early_probability: float = 0.
+    retention: float = 1.
+
+    def __post_init__(self):
+        if not isfinite(self.slot) or self.slot<=0 or not all(
+                _count(x)>0 for x in (self.pulse_lots,self.follow_lots,self.exit_lots)):
+            raise ValueError("invalid sweep-recovery clock or size")
+        if not all(0<=p<=1 for p in (self.recovery_probability,self.early_probability,self.retention)):
+            raise ValueError("invalid sweep-recovery probabilities or retained fraction")
+        if not isfinite(self.continuation_move) or self.continuation_move<0:
+            raise ValueError("invalid continuation move")
+
+
+class ScheduledSweep(NamedTuple):
+    """An anonymous completed external sweep on the named service calendar."""
+    source: float
+    taker_side: int
+    lots: int
+
+
+class _TimedCustomerFlow:
+    def __init__(self,terms):
+        self.terms=terms
+        self.slots=4 if isinstance(terms,PairedCustomer) else 5
+        self.orientation=0
+        self.side=0
+        self.late=False
+        self.local_shift=0.
+        self.unresolved=False
+
+    @staticmethod
+    def sweep(d,side,lots):
+        # Take the actual contra queue once. A dealer can intercept part or all
+        # of the incoming order before it removes any outside touch liquidity.
+        outside=d.book.outside()
+        mid=outside.midpoint(d.env.grid)
+        first=outside.ask if side==1 else outside.bid
+        remaining=d.sweep_volume(side,lots,None,False,d.outer_execution(side,mid))
+        if remaining:
+            raise ArithmeticError("unprotected outside sweep could not complete")
+        after=d.book.outside_best(-side)
+        d.normalize_book()
+        d.publish(ScheduledSweep(d.now,side,lots))
+        d.record("scheduled_sweep",side,lots)
+        return float((after-first)*_decimal(d.env.grid.tick))
+
+    def step(self,d,index):
+        if isinstance(self.terms,PairedCustomer):
+            self.pair(d,index%self.slots)
+        else:
+            self.pulse(d,index%self.slots)
+
+    def pair(self,d,phase):
+        law=self.terms
+        if phase==0:
+            u=d.customer_rng.random()
+            if self.orientation==0:
+                self.orientation=1 if u<.5 else -1
+            elif u>=law.persistence:
+                self.orientation*=-1
+            self.side=0
+            self.late=False
+        elif phase==1:
+            # side is the dealer's signed exposure on the opening trade.
+            self.side=1 if d.customer_rng.random()<.5 else -1
+            self.sweep(d,-self.side,law.lots)
+        elif phase==2:
+            k=law.alignment if self.side==self.orientation else 1-law.alignment
+            self.late=d.customer_rng.random()>=k
+            before=d.account.quantity
+            if self.late:
+                change=-self.side*law.late_move
+            else:
+                self.sweep(d,self.side,law.lots)
+                change=self.side*law.late_move*(1-k)/k
+            # Both branches mark whatever position *actually remains* after
+            # the eligible close. A missing or partial close carries its risk.
+            d.sweep_mark_move(before,change)
+            d.record("paired_mark",change)
+        elif self.late:
+            self.sweep(d,self.side,law.lots)
+
+    def resolve(self,d):
+        good=d.customer_rng.random()<self.terms.recovery_probability
+        self.local_shift=0.
+        self.unresolved=False
+        # The common news is drawn independently of dealer orders. A more
+        # aggressive dealer cannot manufacture a common move by moving its bid.
+        if not good:
+            d.sweep_mark_move(d.account.quantity,self.side*self.terms.continuation_move)
+        d.refresh_book()
+        # A reference revision may use up its incoming size while crossing
+        # stale interest. At resolution, outside suppliers submit one further
+        # limit per deficient target side, still subject to price/time priority.
+        target=d.project()
+        for side,tick in ((1,target.bid),(-1,target.ask)):
+            size=max(0,d.env.size_at_depth-d.book.external(side,tick))
+            if size:
+                mid=d.book.outside().midpoint(d.env.grid)
+                rest=d.sweep_volume(side,size,tick,False,d.outer_execution(side,mid))
+                if rest:
+                    d.book.join(side,tick,0,rest)
+                    d.publish(PublicBookEvent(d.now,"add",side,tick,rest))
+        d.record("sweep_resolution",good)
+
+    def pulse(self,d,phase):
+        law=self.terms
+        if phase==1:
+            self.side=1 if d.customer_rng.random()<.5 else -1
+            self.local_shift=self.sweep(d,self.side,law.pulse_lots)
+            self.unresolved=True
+        elif phase==2:
+            if d.customer_rng.random()<law.early_probability:
+                self.resolve(d)
+            elif law.retention!=1:
+                self.local_shift*=law.retention
+                d.refresh_book()
+            self.sweep(d,self.side,law.follow_lots)
+        elif phase==3 and self.unresolved:
+            self.resolve(d)
+        elif phase==4:
+            self.sweep(d,-self.side,law.exit_lots)
+
+    def evaluator_state(self):
+        return (self.orientation,self.side,self.late,self.local_shift,self.unresolved)
+
+
 class CustomerWindow(NamedTuple):
     """Public announcement, issued before the potential customer arrival."""
     announced: float
@@ -305,7 +459,7 @@ class Market:
     hedge_depth_recovery: Optional[HedgeDepthRecovery] = None
 
     def __post_init__(self):
-        if self.customer_demand is not None and not isinstance(self.customer_demand,(MidpointCustomer,WholeOrderCustomer,ResponsiveCustomer)):
+        if self.customer_demand is not None and not isinstance(self.customer_demand,(MidpointCustomer,WholeOrderCustomer,ResponsiveCustomer,PairedCustomer,SweepRecoveryCustomer)):
             raise ValueError("unsupported scheduled customer law")
         if self.hedge_depth_recovery is not None and not isinstance(self.hedge_depth_recovery,HedgeDepthRecovery):
             raise ValueError("invalid hedge depth recovery contract")
@@ -4589,6 +4743,7 @@ class PathObservation(NamedTuple):
     notices: tuple
     trades: tuple
     book_events: tuple
+    scheduled_sweeps: tuple = ()
 
 
 class _PathQueueBook:
@@ -4870,6 +5025,11 @@ class _MarketDriver:
         self.last_signed_sweep = None
         if self.trade_sign_response is not None and (env.name=="Common" or env.batch_interval):
             raise ValueError("use a separate continuous FIFO scenario for trade-sign innovations")
+        self.timed_flow=None
+        if product=="perpetual" and isinstance(env.customer_demand,(PairedCustomer,SweepRecoveryCustomer)):
+            if self.trade_sign_response is not None:
+                raise ValueError("timed paired or recovery flow requires its own mark law")
+            self.timed_flow=_TimedCustomerFlow(env.customer_demand)
         self.customer_window=None
         self.customer_trial=None
         self.customer_rng=None
@@ -4956,6 +5116,8 @@ class _MarketDriver:
 
     def project(self):
         displacement = self.sign["dislocation"]*self.env.dislocation
+        if self.timed_flow is not None:
+            displacement+=self.timed_flow.local_shift
         if self.last_signed_sweep is not None:
             law = self.trade_sign_response
             displacement -= law.impact*law.persistence*self.last_signed_sweep[1]
@@ -4993,7 +5155,7 @@ class _MarketDriver:
             self.notice(identifier,status,order.order,source=source)
 
     def observation(self):
-        notices,trades,events = [],[],[]
+        notices,trades,events,sweeps = [],[],[],[]
         while self.tape and self.tape[0][0]<=self.now:
             _,_,v = heappop(self.tape)
             if isinstance(v,MarketImage):
@@ -5002,6 +5164,8 @@ class _MarketDriver:
                 trades.append(v)
             elif isinstance(v,PublicBookEvent):
                 events.append(v)
+            elif isinstance(v,ScheduledSweep):
+                sweeps.append(v)
             else:
                 notices.append(v)
                 self.confirmed_q += v.side*self.env.grid.units(v.fill_lots)
@@ -5013,7 +5177,7 @@ class _MarketDriver:
         if self.image is None:
             return
         return PathObservation(self.now,self.image,self.confirmed_q,tuple(self.known.values()),
-                               tuple(notices),tuple(trades),tuple(events))
+                               tuple(notices),tuple(trades),tuple(events),tuple(sweeps))
 
     def deliver(self, policy, mode):
         observation = self.observation()
@@ -5299,6 +5463,9 @@ class _MarketDriver:
             self.customer_trial=None
 
     def customer_phase(self):
+        if self.timed_flow is not None:
+            self.timed_flow.step(self,self.clock_n["customer_phase"]-1)
+            return
         terms=self.env.customer_demand
         if isinstance(terms,ResponsiveCustomer):
             self.responsive_phase(terms,(self.clock_n["customer_phase"]-1)%4)
@@ -5654,6 +5821,8 @@ class _MarketDriver:
         if self.customer_rng is not None:
             clock["customer_phase"]=until(self.env.customer_demand.slot)
             slots=4 if isinstance(self.env.customer_demand,ResponsiveCustomer) else 2
+            if self.timed_flow is not None:
+                slots=self.timed_flow.slots
             clock["customer_cycle"]=until(slots*self.env.customer_demand.slot)
         if self.depth_debt is not None:
             clock["depth_recovery"]=until(marks.hedge_depth_recovery.interval)
@@ -5667,6 +5836,7 @@ class _MarketDriver:
                                   for o,n in self.book.row(s,t))) for (s,t) in self.book.levels)
         return MappingProxyType(dict(spot=self.spot,mark=self.mark(),equity=self.account.equity(self.mark()),
             cash=self.account.cash,q=self.account.quantity,holds=positions,pending_messages=messages,
+            timed_customer=self.timed_flow.evaluator_state() if self.timed_flow is not None else None,
             priority_queue=priority_queue,
             **({"customer_trial":self.customer_trial} if isinstance(marks.customer_demand,ResponsiveCustomer)
                and self.product=="perpetual" else {}),
