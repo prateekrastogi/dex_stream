@@ -14,7 +14,7 @@ from math import comb, erfc, exp, expm1, isfinite, log, pi, sqrt, ulp
 from pathlib import Path
 from statistics import NormalDist
 from types import MappingProxyType
-from typing import NamedTuple, Optional
+from typing import NamedTuple, Optional, Union
 
 
 # Venue configuration, order matching and settlement
@@ -23,6 +23,11 @@ from typing import NamedTuple, Optional
 def _decimal(value):
     """Preserve the user's decimal grid, including nonzero origins."""
     return Decimal(str(value))
+
+
+def _add_units(quantity, change):
+    """Apply a signed asset movement in the same decimal units on both ledgers."""
+    return float(_decimal(quantity) + _decimal(change))
 
 
 def _covers(available, required):
@@ -1237,7 +1242,7 @@ class MarketAccount:
         signed = size*side
         pieces = fill_attribution(self.quantity,signed,price,midpoint,mark,mark_move,actual_fee)
         self.add_cash(-signed*price, -size*actual_fee)
-        self.quantity = float(_decimal(self.quantity)+_decimal(signed))
+        self.quantity = _add_units(self.quantity, signed)
         if lots==hold.remaining:
             del self.holds[order_id]
         else:
@@ -1392,7 +1397,7 @@ class TransferBook:
             if delivery.arrives<=now:
                 dest = delivery.destination
                 dest.incoming = float(_decimal(dest.incoming)-_decimal(delivery.units))
-                dest.quantity = float(_decimal(dest.quantity)+_decimal(delivery.units))
+                dest.quantity = _add_units(dest.quantity, delivery.units)
                 completed.append(identifier)
                 del self.outstanding[identifier]
         return tuple(completed)
@@ -5230,7 +5235,7 @@ class BatchOpportunity:
 class QuoteIntent:
     """Signed side, fee-inclusive reservation and quantity in shares."""
     side: int
-    reservation: float
+    reservation: Union[float, Decimal]
     size: float
     good_through: Optional[float] = None
     expiry_clock: str = "time"
@@ -5785,7 +5790,8 @@ class _MarketDriver:
                 sweeps.append(v)
             else:
                 notices.append(v)
-                self.confirmed_q += v.side*self.env.grid.units(v.fill_lots)
+                if v.fill_lots:
+                    self.confirmed_q = _add_units(self.confirmed_q, v.side*self.env.grid.units(v.fill_lots))
                 if v.identifier in self.known:
                     if v.remaining:
                         self.known[v.identifier] = self.known[v.identifier]._replace(remaining=v.remaining,status=v.status)
@@ -5837,7 +5843,7 @@ class _MarketDriver:
             kind = "cancel"
             order = self.known[identifier].order
         elif isinstance(intent,QuoteIntent):
-            if not np.isfinite([intent.reservation,intent.size]).all() or intent.size<0:
+            if not isfinite(intent.reservation) or not isfinite(intent.size) or intent.size < 0:
                 raise ValueError("invalid reservation or size")
             if intent.reduce_only and self.product!="perpetual":
                 raise ValueError("reduce-only requires a perpetual")
@@ -6180,7 +6186,7 @@ class _MarketDriver:
             penalty=abs(qty)*self.env.half_spread
             self.add_flow("liquidation_penalty", -(penalty))
             self.account.add_cash(-qty*px, -abs(qty)*f, -penalty)
-            self.account.quantity+=qty
+            self.account.quantity = _add_units(self.account.quantity, qty)
             self.publish(PublicTrade(self.now,side,tick,n))
             # Zero is reserved for venue-initiated fills. These change the
             # confirmed position through the same delayed tape as owner fills.
@@ -7128,11 +7134,13 @@ class _PortfolioDriver:
             _,_,r=heappop(self.transfer_tape)
             notices.append(r)
             if r.status=="sent":
-                self.books[r.source].confirmed_q-=r.units
+                source = self.books[r.source]
+                source.confirmed_q = _add_units(source.confirmed_q, -r.units)
                 self.known_transfers[r.identifier]=(r.source,r.destination,r.units,"in_transit")
             else:
                 if r.status=="arrived":
-                    self.books[r.destination].confirmed_q+=r.units
+                    destination = self.books[r.destination]
+                    destination.confirmed_q = _add_units(destination.confirmed_q, r.units)
                 del self.known_transfers[r.identifier]
                 del self.transfer_meta[r.identifier]
         return tuple(notices)
