@@ -4052,18 +4052,29 @@ class BatchOpportunity:
         return steps
 
     def _orders(self, state, env, mode, decision):
-        if not isinstance(decision, Reservations):
-            raise TypeError("expected Reservations from the policy")
+        if isinstance(decision, Reservations):
+            decision = (QuoteIntent(1,decision.buy,decision.buy_size),
+                        QuoteIntent(-1,decision.sell,decision.sell_size))
         q = state[0]
         snap = self.observe(state,env)
+        capacity = {1:self.upper_lots-q, -1:q-self.lower_lots}
         orders = []
-        for side, value, size, available in (
-                (1,decision.buy,decision.buy_size,self.upper_lots-q),
-                (-1,decision.sell,decision.sell_size,q-self.lower_lots)):
-            order = mode_order(mode,side,value,min(size,env.grid.units(available)),snap.outside,
+        for intent in (() if decision is None else decision):
+            if not isinstance(intent,QuoteIntent):
+                raise TypeError("one-visit orders must be fee-inclusive quote intents")
+            if intent.good_through is not None or intent.priority_rate or intent.reduce_only:
+                raise ValueError("one-visit verification uses ordinary orders expiring after clearing")
+            side = _side(intent.side)
+            if not isfinite(intent.size) or intent.size < 0 or not isfinite(intent.reservation):
+                raise ValueError("invalid tranche size or reservation")
+            size = min(intent.size,env.grid.units(capacity[side]))
+            order = mode_order(mode,side,intent.reservation,size,snap.outside,
                                env.grid, Fee(env.maker_fee), Fee(env.taker_fee))
             if order is not None:
+                if len(orders) >= min(env.max_orders,env.max_messages):
+                    raise ValueError("one-visit fixture requires sufficient message and pending-order slots")
                 orders.append(order)
+                capacity[side] -= order.lots
         return orders
 
     def _reachable_passive(self, orders, touch, env):
@@ -4080,19 +4091,72 @@ class BatchOpportunity:
         return resting
 
     def _passive_events(self, live, touch, env):
-        """Reduced tagged-order hit per batch; crowd reach is folded into the distance curve."""
-        max_rate = env.hit_intercept*exp(env.kappa*env.half_spread)
-        p_outside = -expm1(-2*max_rate*self.block_seconds)
-        hit_probability = 0.
-        for order in live:
-            price = env.grid.price(order.limit)
-            distance = order.side*(touch.midpoint(env.grid)-price)
-            reach = hawkes_reach(distance,env.half_spread,env.kappa)
-            p = .5*p_outside*reach
-            hit_probability += p
-            for lots, shock, probability in env.passive_marks(order.side,order.lots):
-                yield order,lots,shock!=0.,p*probability
-        yield None,0,False,1-hit_probability
+        """Joint fills at nested price thresholds for one signed customer visit."""
+        rate = env.hit_intercept*exp(env.kappa*env.half_spread)
+        side_visit = -.5*expm1(-2*rate*self.block_seconds)
+        midpoint = touch.midpoint(env.grid)
+        miss_mass = 1.
+        for side in (1,-1):
+            ranked = sorted((i for i,o in enumerate(live) if o.side==side),
+                            key=lambda i:-side*live[i].limit)
+            reaches = [hawkes_reach(side*(midpoint-env.grid.price(live[i].limit)),
+                                    env.half_spread,env.kappa) for i in ranked]
+            if not reaches:
+                continue
+            miss_mass -= side_visit*reaches[0]
+            reaches.append(0.)
+            outcomes = {}
+            for last,(outer,inner) in enumerate(zip(reaches,reaches[1:])):
+                # Every crossed better price participates, including all earlier
+                # orders at an equal price. Their combined fills use one size draw.
+                prefix_mass = side_visit*(outer-inner)
+                if not prefix_mass:
+                    continue
+                for incoming,probability in env.size_law:
+                    remaining = int(incoming)
+                    fills = []
+                    for idx in ranked[:last+1]:
+                        lots = min(live[idx].lots,remaining)
+                        fills.append((idx,lots))
+                        remaining -= lots
+                        if not remaining:
+                            break
+                    informed = env.informed_chance(incoming)
+                    for shock,weight in ((False,1-informed),(True,informed)):
+                        mass = prefix_mass*probability*weight
+                        if mass:
+                            key = tuple(fills),shock
+                            outcomes[key] = outcomes.get(key,0.)+mass
+            for (fills,shock),mass in outcomes.items():
+                yield fills,shock,mass
+        if miss_mass > 0:
+            yield (),False,miss_mass
+
+    def _ioc_fills(self, orders, live, passive_fills, book, env, inventory):
+        """Walk each side's single replenished ladder through all protected IOCs."""
+        immediate = [o for o in orders if o.kind=="ioc"]
+        if not immediate:
+            return
+        outside = {}
+        filled_at = dict(passive_fills)
+        for side in (1,-1):
+            requested = sum(o.lots for o in immediate if o.side==side)
+            outside[side] = {tick:lots for tick,lots,_ in
+                             book.ladder(side,requested,env.size_at_depth)}
+        for order in immediate:
+            depth = outside[order.side]
+            contra = [(tick,lots,False) for tick,lots in depth.items() if lots]
+            for i,resting in enumerate(live):
+                leftover = resting.lots-filled_at.get(i,0)
+                if resting.side==-order.side and leftover:
+                    contra.append((resting.limit,leftover,True))
+            # External size precedes our surviving resting size at a tie.
+            contra.sort(key=lambda level:order.side*level[0])
+            executions,_ = match_at_effect(order,contra,current_position_lots=inventory)
+            for tick,lots in executions:
+                depth[tick] -= lots
+                inventory += order.side*lots
+                yield order.side,tick,lots
 
     def branches(self, state, env, mode, decision):
         if env.observation_delay+env.effect_delay > self.block_seconds:
@@ -4113,43 +4177,35 @@ class BatchOpportunity:
             for end_sign, sign_mass in ((sign,1-flip),(-sign,flip)):
                 book = self._touch(env,mark,end_sign)
                 live = self._reachable_passive(orders,book,env)
-                for filled,lots,informed,fill_mass in self._passive_events(live,book,env):
+                for fills,informed,fill_mass in self._passive_events(live,book,env):
                     if fill_mass == 0:
                         continue
                     for magnitude, mark_mass in (jump_law if informed else [(0,1.)]):
                         if mark_mass == 0:
                             continue
-                        signed_jump = -filled.side*magnitude if filled else 0
+                        signed_jump = -live[fills[0][0]].side*magnitude if fills else 0
                         jump = signed_jump*spacing
                         cash = dict.fromkeys(self.channels,0.)
                         cash["messages"] = -env.new_cost*len(orders)
-                        cash["inventory_mark"] = q*env.grid.lot*steps*spacing
+                        cash["inventory_mark"] = q*env.grid.lot*(steps*spacing+jump)
                         new_q = q
-                        if filled is not None:
+                        mid = book.midpoint(env.grid)
+                        for i,lots in fills:
+                            filled = live[i]
                             qty = filled.side*env.grid.units(lots)
-                            passive = fill_attribution(q*env.grid.lot,qty,env.grid.price(filled.limit),
-                                                       book.midpoint(env.grid),mark,jump,env.maker_fee)
-                            for label, value in passive.items():
+                            # Old inventory already owns the one whole-sweep shock.
+                            passive = fill_attribution(0.,qty,env.grid.price(filled.limit),
+                                                       mid,mark,jump,env.maker_fee)
+                            for label,value in passive.items():
                                 cash[label] += value
                             new_q += filled.side*lots
-                        for ioc in orders:
-                            if ioc.kind!="ioc":
-                                continue
-                            contra = list(book.ladder(ioc.side,ioc.lots,env.size_at_depth))
-                            for resting in live:
-                                remaining = resting.lots-(lots if resting is filled else 0)
-                                if resting.side==-ioc.side and remaining:
-                                    contra.append((resting.limit,remaining,True))
-                            # Outside volume at identical prices has earlier time priority.
-                            contra.sort(key=lambda level:ioc.side*level[0])
-                            executions,_ = match_at_effect(ioc,contra,current_position_lots=new_q)
-                            for tick,quantity in executions:
-                                qty = ioc.side*env.grid.units(quantity)
-                                active = fill_attribution(new_q*env.grid.lot,qty,env.grid.price(tick),
-                                                          book.midpoint(env.grid),mark+jump,0.,env.taker_fee)
-                                for label,value in active.items():
-                                    cash[label] += value
-                                new_q += ioc.side*quantity
+                        for side,tick,lots in self._ioc_fills(orders,live,fills,book,env,new_q):
+                            qty = side*env.grid.units(lots)
+                            active = fill_attribution(new_q*env.grid.lot,qty,env.grid.price(tick),
+                                                      mid,mark+jump,0.,env.taker_fee)
+                            for label,value in active.items():
+                                cash[label] += value
+                            new_q += side*lots
                         if not self.lower_lots<=new_q<=self.upper_lots:
                             raise ArithmeticError("inventory limit violated")
                         nxt = (new_q,end_sign,(phase+steps+signed_jump)%self.subdivisions)
