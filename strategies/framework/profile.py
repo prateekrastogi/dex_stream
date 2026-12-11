@@ -6644,6 +6644,162 @@ def catalogue_block(catalogue):
 # Calculator command line
 
 
+def verify_class_examples():
+    """Return input, exact target and shared-engine output at three settings per class."""
+    results = {}
+
+    def check(label, parameter, target, computed):
+        exact = np.atleast_1d(np.asarray(target, dtype=float))
+        observed = np.atleast_1d(np.asarray(computed, dtype=float))
+        np.testing.assert_allclose(observed, exact, rtol=1.e-11, atol=1.e-12,
+                                   err_msg=f"class {label}, input {parameter}")
+        results.setdefault(label, []).append((parameter, exact.tolist(), observed.tolist()))
+
+    # A. View the dealer's two asks as executable outside depth for a client IOC.
+    for large_probability in (.1, .4, .7):
+        mean = 0.
+        for requested, weight in ((1, 1-large_probability), (3, large_probability)):
+            customer = Instruction(1, "ioc", 103, requested)
+            fills, _ = match_at_effect(customer, [(101, 1, False), (103, 2, False)])
+            # Opposing genuine supply later replaces inventory at 100. Charge .05 per leg.
+            mean += weight * sum(lots*(price-100-.10) for price, lots in fills)
+        check("A", large_probability, .9+5.8*large_probability, mean)
+
+    # B. A capped inventory opens at +/-1 from flat and accepts only reducing trades until flat.
+    for close_chance in (.2, .5, .8):
+        prob = [1-close_chance, close_chance, .5, .5, close_chance, 1-close_chance]
+        held = AdditiveKernel(3, [0, 0, 1, 1, 2, 2], [0, 1, 0, 2, 1, 2],
+                              prob, [0., .4, .4, .4, .4, 0.],
+                              block_seconds=1., inventory=[-1., 0., 1.])
+        rms = float(np.ravel(held.inventory_stats()["rms"])[0])
+        check("B", close_chance,
+              [2*close_chance*.4/(1+close_chance), 1/math.sqrt(1+close_chance)],
+              [held.cumulants(1)[0], rms])
+
+    # C. Concentration of an informed shock on the large sweep prices the second *unit*.
+    for adverse_move in (.5, 1., 2.):
+        expected_by_clip = []
+        for clip in (1, 2):
+            gain = 0.
+            for size, move, weight in ((1, 0., .75), (2, -adverse_move, .25)):
+                ledger = fill_attribution(2, min(clip, size), 99., 100., 100., move, .1)
+                gain += weight * sum(ledger.values())
+            expected_by_clip.append(gain)
+        check("C", adverse_move, .25*(1-.1-adverse_move),
+              expected_by_clip[1]-expected_by_clip[0])
+
+    # D. Uniform cancellation can remove the sole lot ahead of our old order.
+    for behind in (1, 3, 5):
+        old = TaggedQueue(1, 1, behind)
+        keep_gain = 0.
+        fresh_gain = 0.
+        for after, weight in old.cancel_distribution(1):
+            keep_gain += weight * after.consume(1)[1] * .6
+            replacement = TaggedQueue(after.ahead+after.behind, 1, 0)
+            fresh_gain += weight * replacement.consume(1)[1] * .6
+        check("D", behind, .6/(1+behind), keep_gain-fresh_gain)
+
+    # E. Integrate a future drift only for the time *after* the trade can take effect.
+    flip_rate, drift, delay = .25, .8, .5
+    signal = AdditiveKernel(2, [0, 1], [1, 0], [flip_rate]*2, [0., 0.],
+                            drift=[-drift, drift])
+    for horizon in (.5, 1., 3.):
+        expected = (drift*math.exp(-2*flip_rate*delay)
+                    * (-math.expm1(-2*flip_rate*horizon))/(2*flip_rate))
+        integrated = signal.finite_mean(delay+horizon, initial=1) - signal.finite_mean(delay, initial=1)
+        check("E", horizon, expected, integrated)
+
+    # F. A prefunded remote replacement is priced by its executable weighted depth.
+    for size in (1, 2, 4):
+        hedge = Instruction(-1, "ioc", 99, size)
+        fills, _ = match_at_effect(hedge, [(102, 1, False), (101, 2, False), (99, 3, False)])
+        primary = fill_attribution(0, size, 100., 100., 100., 0., .1)
+        cash = sum(primary.values())
+        for tick, lots in fills:
+            remote = fill_attribution(size, -lots, tick, 100., 100., 0., .2)
+            cash += sum(remote.values())
+        expected = 2*min(size, 1) + min(max(size-1, 0), 2) - max(size-3, 0) - .3*size
+        check("F", size, expected, cash)
+
+    # G. A contract's signed, clamped settlement is due on the pre-cutoff holding.
+    market = replace(market_preset("Common"), capital_mark=100., funding_base=.001,
+                     funding_slope=.2, funding_cap=.003)
+    for basis, expected in ((-3., .6), (.5, -.4), (2., -.6)):
+        settlement = market.funding_cash(2., basis)
+        # An IOC one instant after cutoff changes the next position, never this settlement.
+        check("G", basis, expected, settlement)
+
+    # H. Correlated unit signs give exactly the desired second moments without a sampler.
+    # The hedge consumes a whole lot; compare all feasible short hedge counts on the grid.
+    for rho in (.1, .5, .9):
+        rates = []
+        for hedge_lots in range(4):
+            gains, weights = [], []
+            for first in (-1, 1):
+                for second in (-1, 1):
+                    gains.append(5*first-2*hedge_lots*second)
+                    weights.append((1+rho*first*second)/4)
+            law = AdditiveKernel(1, [0]*4, [0]*4, weights, gains, block_seconds=1.)
+            rates.append(law.cumulants(2)[1])
+        nearest = int(math.floor(2.5*rho + .5))
+        check("H", rho, [nearest, 25+4*nearest**2-20*rho*nearest],
+              [int(np.argmin(rates)), min(rates)])
+
+    # I. Incremental reward is paid at the boundary on executed lots, with public dilution.
+    reward_market = market_preset("Common")
+    lot = reward_market.grid.lot
+    pool = 4*lot*reward_market.half_spread
+    for scored in (0, 8, 32):
+        credits = []
+        for earned in (scored, scored+1):
+            clock = IncentiveClock(reward_market, True, False)
+            if clock.record_maker_fill(0., earned*lot) != 0.:
+                raise ArithmeticError("reward settled before the epoch closed")
+            credits.append(clock.advance(reward_market.reward_period))
+        check("I", scored, 32/((32+scored)*(33+scored)), (credits[1]-credits[0])/pool)
+
+    # J. Nature chooses one law before random assignment of one firm funded slot.
+    # The two mutually exclusive choices are a bid serving sellers or an ask serving buyers.
+    for bid_gain in (1., 2., 3.):
+        ask_gain = 2.
+        choose_bid = ask_gain/(bid_gain+ask_gain)
+        def both_laws(bid_probability):
+            gains = []
+            for payoff in ((bid_gain, 0.), (0., ask_gain)):
+                law = AdditiveKernel(1, [0, 0], [0, 0], [bid_probability, 1-bid_probability],
+                                     payoff, block_seconds=1.)
+                gains.append(law.finite_mean(1., initial=0))
+            return gains
+        at_optimum = both_laws(choose_bid)
+        guarantee = bid_gain*ask_gain/(bid_gain+ask_gain)
+        check("J", bid_gain, [guarantee, guarantee], at_optimum)
+        if min(both_laws(choose_bid-.1)) >= guarantee or min(both_laws(choose_bid+.1)) >= guarantee:
+            raise ArithmeticError("shared-law guarantee failed its two-sided optimality check")
+
+    # K. Insufficient total usable depth makes a whole outside customer decline all lots.
+    for probability in (.05, .2, .8):
+        early, bulk, ordinary = 1., 3.5, .4
+        values = []
+        for early_lots in (1, 2):
+            gains = []
+            for arrives in (False, True):
+                capacity = 3-early_lots
+                # The customer checks its entire B=2 limit before submitting an ordinary IOC.
+                # No fee/premium is credited on failed minimum size.
+                urgent_lots = 0
+                if arrives and capacity >= 2:
+                    customer = Instruction(-1, "ioc", 100, 2)
+                    fills, _ = match_at_effect(customer, [(100, capacity, False)])
+                    urgent_lots = sum(lots for _, lots in fills)
+                gains.append(early_lots*early + urgent_lots*bulk + (capacity-urgent_lots)*ordinary)
+            law = AdditiveKernel(1, [0, 0], [0, 0], [1-probability, probability],
+                                 gains, block_seconds=1.)
+            values.append(law.finite_mean(1., initial=0))
+        check("K", probability, -(early-ordinary)+2*probability*(bulk-ordinary),
+              values[0]-values[1])
+    return results
+
+
 def worked_markdown():
     maker = GaussianBlockMaker()
     kernel = maker.kernel()
@@ -6711,6 +6867,9 @@ def calculator_main():
     values, derivatives, acceptance_sim = verify_acceptance()
     worked_sim = validate_worked()
     verify_policy_execution()
+    class_results = verify_class_examples()
+    settings = sum(len(rows) for rows in class_results.values())
+    print(f"Class examples: {len(class_results)} classes, {settings} closed-form checks passed.")
     print("Seven-state c1–c4, loss, breach, RMS and relaxation:",
           " ".join(f"{value:.10g}" for value in values))
     error = max(np.max(abs(row/values[:4]-1)) for row in derivatives)
