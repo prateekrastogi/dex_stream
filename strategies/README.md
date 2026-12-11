@@ -8,6 +8,8 @@ The source inventory links each thesis rule to its derivation. The research bibl
 
 The counter records elapsed goal seconds. Each minimum applies to its own phase.
 
+Phase 1 continued in a replacement goal after the original goal stopped at 11,521 active seconds. From the transfer onward, cumulative goal seconds equal 11,521 plus the replacement goal’s `get_goal.timeUsedSeconds`, which began at zero. The original phase 1 start remains cumulative second 518. This carries forward 11,003 seconds of research and excludes the time between goals.
+
 | Phase | Activity | Minimum seconds | Start, local time | Start, goal seconds | End, local time | End, goal seconds | Gate |
 |---|---|---:|---|---:|---|---:|---|
 | 0 | Set-up and source reading | 0 | 2026-12-11 12:05:41 IST | 0 | 2026-12-11 12:14:32 IST | 518 | Passed. Read 22 thesis chapters, its README, notation and concordance, and all 84 chapter notes. Mapped all 148 closing rules to their derivations. |
