@@ -2,6 +2,8 @@
 
 This catalogue compares quoting policies by the profit and loss they produce in specified market models. A profile describes the distribution under its stated assumptions. It does not forecast trading returns.
 
+The source inventory links each thesis rule to its derivation. The research bibliography lists completed papers first, followed by the remaining title-and-abstract screens. [Thesis rule inventory](framework/design-space.md) · [Research bibliography](research/README.md)
+
 ## Phase log
 
 The counter records elapsed goal seconds. Each minimum applies to its own phase.
