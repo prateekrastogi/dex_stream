@@ -452,6 +452,22 @@ class TradeSignResponse:
 
 
 @dataclass(frozen=True)
+class DisplayedSupplyResponse:
+    """Acceptance of an outside placement as a function of visible same-side lots."""
+    depth_scale_lots: int
+    floor: float
+
+    def __post_init__(self):
+        if not _count(self.depth_scale_lots) or not 0<self.floor<=1:
+            raise ValueError("supply response needs positive depth scale and floor at most one")
+
+    def probability(self, shown_lots):
+        n=_count(shown_lots)
+        d=int(self.depth_scale_lots)
+        return self.floor+(1-self.floor)*(d/(d+n))
+
+
+@dataclass(frozen=True)
 class Market:
     """Dimensional, immutable inputs. All rates use seconds."""
     name: str
@@ -508,6 +524,7 @@ class Market:
     customer_demand: object = None
     trade_sign_response: Optional[TradeSignResponse] = None
     hedge_depth_recovery: Optional[HedgeDepthRecovery] = None
+    displayed_supply: Optional[DisplayedSupplyResponse] = None
 
     def __post_init__(self):
         if self.customer_demand is not None and not isinstance(self.customer_demand,(MidpointCustomer,WholeOrderCustomer,ResponsiveCustomer,PairedCustomer,SweepRecoveryCustomer,ContinuingCustomer)):
@@ -519,6 +536,12 @@ class Market:
                 raise ValueError("use TradeSignResponse for the external sign law")
             if self.customer_demand is not None:
                 raise ValueError("the trade-sign experiment uses a single ordinary customer stream")
+        if self.displayed_supply is not None:
+            if not isinstance(self.displayed_supply,DisplayedSupplyResponse):
+                raise ValueError("use DisplayedSupplyResponse for outside placements")
+            proposal_rate=2*self.touch_rate
+            if not isfinite(proposal_rate) or self.displayed_supply.floor*proposal_rate<=0:
+                raise ValueError("a responsive placement experiment needs a positive finite proposal rate")
         sizes = set()
         total = 0.
         for lots, probability in self.size_law:
@@ -5074,6 +5097,11 @@ class _MarketDriver:
         self.product = product
         self.trade_sign_response = env.trade_sign_response if product=="perpetual" else None
         self.last_signed_sweep = None
+        self.supply_rng=None
+        if product=="perpetual" and env.displayed_supply is not None:
+            if env.name=="Common" or env.batch_interval:
+                raise ValueError("display-sensitive supply requires a separate continuous FIFO experiment")
+            self.supply_rng=np.random.default_rng(np.random.SeedSequence(seed,spawn_key=(13,)))
         if self.trade_sign_response is not None and (env.name=="Common" or env.batch_interval):
             raise ValueError("use a separate continuous FIFO scenario for trade-sign innovations")
         self.timed_flow=None
@@ -5728,6 +5756,12 @@ class _MarketDriver:
                         forecast = self.trade_sign_response.persistence*last_side
                         side = 1 if mark < (1+forecast)/2 else -1
                         self.external_sweep(side,n,False)
+            elif kind=="add" and self.supply_rng is not None:
+                # These are proposals on the ordinary external clock. The
+                # current two public price levels include only effective size.
+                shown=sum(lots for _,lots in self.book.displayed_levels(resting_side,2))
+                if self.supply_rng.random()<self.env.displayed_supply.probability(shown):
+                    self.depth_change(kind,resting_side,n)
             elif self.env.batch_interval:
                 self.pending_seq+=1
                 self.waiting.append((kind,self.pending_seq,(resting_side,n)))
@@ -6054,6 +6088,8 @@ class _ReducedMarketDriver(_MarketDriver):
             raise ValueError("trade-sign innovations need executed external sweeps on a FIFO book")
         if self.customer_rng is not None or self.depth_debt is not None:
             raise ValueError("scheduled demand and hedge recovery require the explicit FIFO queue")
+        if self.supply_rng is not None:
+            raise ValueError("display-sensitive supply requires the explicit FIFO queue")
         if self.priority is not None:
             raise ValueError("paid priority requires the explicit FIFO queue")
         self.common=False
