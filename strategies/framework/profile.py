@@ -5367,6 +5367,7 @@ class PathObservation(NamedTuple):
     trades: tuple
     book_events: tuple
     scheduled_sweeps: tuple = ()
+    last_fill: Optional[OrderNotice] = None
 
 
 class _PathQueueBook:
@@ -5719,6 +5720,7 @@ class _MarketDriver:
         self.image = None
         self.known = {}
         self.confirmed_q = self.account.quantity
+        self.last_fill = None
         self.channel_residuals = {}
         self.flows = dict.fromkeys(("spread","fees","fair_value_basis","fill_mark","inventory_mark",
                                    "funding","rewards","messages","liquidation_penalty"),0.)
@@ -5802,6 +5804,7 @@ class _MarketDriver:
                 notices.append(v)
                 if v.fill_lots:
                     self.confirmed_q = _add_units(self.confirmed_q, v.side*self.env.grid.units(v.fill_lots))
+                    self.last_fill = v
                 if v.identifier in self.known:
                     if v.remaining:
                         self.known[v.identifier] = self.known[v.identifier]._replace(remaining=v.remaining,status=v.status)
@@ -5810,7 +5813,7 @@ class _MarketDriver:
         if self.image is None:
             return
         return PathObservation(self.now,self.image,self.confirmed_q,tuple(self.known.values()),
-                               tuple(notices),tuple(trades),tuple(events),tuple(sweeps))
+                               tuple(notices),tuple(trades),tuple(events),tuple(sweeps),self.last_fill)
 
     def deliver(self, policy, mode):
         observation = self.observation()
