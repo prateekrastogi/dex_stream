@@ -21,9 +21,18 @@ Phase 1 continued in a replacement goal after the original goal stopped at 11,52
 
 **Excluded native time in phase 2 is 5 s.** The replacement counter read 21,779 seconds when phase 2 closed. Credit 10,896 seconds, the shorter of the native increment and the local interval.
 
-**Easy-tier pause.** On December 12 the native counter read 35,398 seconds at pause and again at resume. At both readings the cumulative counter was 46,919 and phase 3 had used 13,619 seconds. The last saved E01 claim check at 01:43:07 IST corroborates work through that point. The pause contributed zero seconds. The resumed segment starts with native reading 35,398.
+**Excluded native time in phase 3 is 671 s.** Through the December 12 recovery the following intervals reconcile the native goal counter to work on the easy tier. Times are local to Kolkata.
 
-**Excluded native time in phase 3 is 443 s.** On the next interruption, the last in-work counter reading was 35,623 and the first confirmed active reading after the toggles was 36,066. The intermediate pause reading is unavailable. Credit 225 seconds for that segment and exclude the intervening 443 native seconds in full, including verification time that cannot be separated reliably. Phase 3 therefore had 13,844 credited seconds when work resumed at native 36,066. Subsequent work counts from that reading.
+| Native counter interval (s) | Credited (s) | Excluded (s) | Work evidence |
+|---|---:|---:|---|
+| 21,779–35,398 | 13,515 | 104 | E01 source renders began at 21:57:24 on December 11, after the framework audit. The last saved E01 claim check before the long pause was at 01:43:07 on December 12. Subtract the interruption from 22:32:48 to 22:33:16. The resulting 13,515 working seconds cap the 13,619 native seconds. |
+| 35,398–35,398 | 0 | 0 | The counter had the same reading at pause and resume. |
+| 35,398–35,623 | 225 | 0 | From resume to the last confirmed in-work reading before the next interruption. |
+| 35,623–36,066 | 0 | 443 | The intermediate pause reading is unavailable. The entire increase between confirmed work intervals is excluded. |
+| 36,066–36,763 | 697 | 0 | E01 verification resumed and reached native 36,763 at 15:04:26 on December 12. |
+| 36,763–38,210 | 1,323 | 124 | The E01 verification and catalogue-render work produced a checked preview at 15:26:30. Allow 124 seconds for the handoff through the first recovered clock check at 15:28:34, leaving 1,323 credited seconds within the observed work window. |
+
+At native 38,210 the cumulative counter was 49,731 and phase 3 had 15,760 credited seconds. Further credit starts at this recovery reading and excludes subsequent interruptions.
 
 ## Revision log
 
