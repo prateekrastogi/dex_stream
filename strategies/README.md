@@ -23,7 +23,7 @@ The replacement’s Barucci audit was underway at its native reading of 57 at 15
 
 **Excluded native time in phase 2 is 83 s.** The replacement counter reached 21,779 when the framework phase closed. The first venue-document collection program was saved at 18:55:47.379 IST. Count from 18:55:48 through the 21:56:06 boundary, when the framework ledger check was running. The 10,818-second working interval excludes 78 seconds at the research handoff and caps the 10,901-second native increment. No time from this interval carries into phase 3.
 
-**Excluded native time in phase 3 is 1,252 s.** Through the December 12 recovery the following intervals reconcile the native goal counter to work on the easy tier. Times are local to Kolkata.
+**Excluded native time in phase 3 is 1,294 s.** Through the December 12 recovery the following intervals reconcile the native goal counter to work on the easy tier. Times are local to Kolkata.
 
 | Native counter interval (s) | Credited (s) | Excluded (s) | Work evidence |
 |---|---:|---:|---|
@@ -40,10 +40,14 @@ The replacement’s Barucci audit was underway at its native reading of 57 at 15
 | 44,074–44,689 | 613 | 2 | The full-day Common paths already executing at the 17:06:05 recovery overlapped the E02 unit started at 17:08. That unit was still running at the 17:16:20 native checkpoint. Count 17:06:06 through 17:16:19 once. The worked frontiers and source checks ran inside that interval. |
 | 44,689–45,646 | 955 | 2 | From the 17:16:20 checkpoint to 17:32:17, E02's independent Common day simulations ran across both readings. Count 17:16:21 through 17:32:16 once. |
 | 45,646–46,685 | 1,039 | 0 | From 17:32:17 through 17:49:51, the recorded execution intervals of successive Common day simulations overlap. The last taker path (seed 620007) ran from 17:46:54 through 17:50:41. This covers the 46,623 recovery reading and the 46,685 checkpoint. The native increment is smaller than the 1,054 covered wall seconds. |
+| 46,685–47,256 | 571 | 0 | From 17:49:51 to 18:00:02, the Toxic flow taker fourfold retry continued to seed 834319 at 17:55:43. Its hourly path receipts overlap the independent E02 unit started at 17:53:36. The covered duration exceeds the native increment. |
+| 47,256–47,877 | 579 | 42 | The unit continued across the 18:00:02 and 18:09:43 readings. The interval includes the 48-path comparisons and the oracle-domain calculation. Count 18:00:03 through 18:09:42 once. |
 
 At native 44,689 the cumulative counter was 56,210. Phase 3 had 21,660 credited seconds (44,689 − 21,779 − 1,250). Its 21,600-second minimum was met during E02 verification. The phase remains open until all 20 easy entries pass their tier audit.
 
 At native 46,685 the cumulative counter was 58,206. Phase 3 had 23,654 credited seconds (46,685 − 21,779 − 1,252).
+
+At native 47,877 the cumulative counter was 59,398. Phase 3 had 24,804 credited seconds (47,877 − 21,779 − 1,294).
 
 ## Revision log
 
