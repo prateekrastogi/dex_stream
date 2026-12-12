@@ -23,7 +23,7 @@ The replacement’s Barucci audit was underway at its native reading of 57 at 15
 
 **Excluded native time in phase 2 is 83 s.** The replacement counter reached 21,779 when the framework phase closed. The first venue-document collection program was saved at 18:55:47.379 IST. Count from 18:55:48 through the 21:56:06 boundary, when the framework ledger check was running. The 10,818-second working interval excludes 78 seconds at the research handoff and caps the 10,901-second native increment. No time from this interval carries into phase 3.
 
-**Excluded native time in phase 3 is 1,307 s.** Through the December 12 recovery the following intervals reconcile the native goal counter to work on the easy tier. Times are local to Kolkata.
+**Excluded native time in phase 3 is 1,334 s.** Through the December 12 recovery the following intervals reconcile the native goal counter to work on the easy tier. Times are local to Kolkata.
 
 | Native counter interval (s) | Credited (s) | Excluded (s) | Work evidence |
 |---|---:|---:|---|
@@ -43,6 +43,7 @@ The replacement’s Barucci audit was underway at its native reading of 57 at 15
 | 46,685–47,256 | 571 | 0 | From 17:49:51 to 18:00:02, the Toxic flow taker fourfold retry continued to seed 834319 at 17:55:43. Its hourly path receipts overlap the independent E02 unit started at 17:53:36. The covered duration exceeds the native increment. |
 | 47,256–47,877 | 579 | 42 | The unit continued across the 18:00:02 and 18:09:43 readings. The interval includes the 48-path comparisons and the oracle-domain calculation. Count 18:00:03 through 18:09:42 once. |
 | 47,877–48,995 | 1,105 | 13 | The 1,024-path Toxic flow taker check was executing at the 18:09:43 and 18:28:11 readings. The actual simulation intervals for seeds 874079–874267 cover 1,105.785 s within 18:09:44–18:28:10 after removing gaps between paths. Round down and count this work once. |
+| 48,995–50,581 | 1,559 | 27 | The same simulation cohort covered the native readings 49,556 at 18:37:56, 50,081 at 18:46:22 and 50,581 at 18:54:45. Its path intervals covered 582.885, 503.943 and 501.000 seconds of the successive 585, 506 and 503 wall seconds, with parallel runs counted once and endpoints trimmed. Cap native increments of 561, 525 and 500 at wall duration, then withhold all uncovered wall time rounded up. The credited increments are 558, 503 and 498 seconds. |
 
 At native 44,689 the cumulative counter was 56,210. Phase 3 had 21,660 credited seconds (44,689 − 21,779 − 1,250). Its 21,600-second minimum was met during E02 verification. The phase remains open until all 20 easy entries pass their tier audit.
 
@@ -51,6 +52,8 @@ At native 46,685 the cumulative counter was 58,206. Phase 3 had 23,654 credited 
 At native 47,877 the cumulative counter was 59,398. Phase 3 had 24,804 credited seconds (47,877 − 21,779 − 1,294).
 
 At native 48,995 the cumulative counter was 60,516. Phase 3 had 25,909 credited seconds (48,995 − 21,779 − 1,307).
+
+At native 50,581 the cumulative counter was 62,102. Phase 3 had 27,468 credited seconds (50,581 − 21,779 − 1,334).
 
 ## Revision log
 
