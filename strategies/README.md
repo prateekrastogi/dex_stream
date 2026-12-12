@@ -23,7 +23,7 @@ The replacement’s Barucci audit was underway at its native reading of 57 at 15
 
 **Excluded native time in phase 2 is 83 s.** The replacement counter reached 21,779 when the framework phase closed. The first venue-document collection program was saved at 18:55:47.379 IST. Count from 18:55:48 through the 21:56:06 boundary, when the framework ledger check was running. The 10,818-second working interval excludes 78 seconds at the research handoff and caps the 10,901-second native increment. No time from this interval carries into phase 3.
 
-**Excluded native time in phase 3 is 1,785 s.** The following intervals reconcile the native goal counter through second 55,328 to work on the easy tier. Times are local to Kolkata.
+**Excluded native time in phase 3 is 1,930 s.** The following intervals reconcile the native goal counter through second 55,595 to work on the easy tier. Times are local to Kolkata.
 
 | Native counter interval (s) | Credited (s) | Excluded (s) | Work evidence |
 |---|---:|---:|---|
@@ -50,6 +50,7 @@ The replacement’s Barucci audit was underway at its native reading of 57 at 15
 | 52,437–52,850 | 403 | 10 | Between 19:25:36 and the 19:32:21 recovery, the execution receipts for training seeds 9200648–9200857 cover every second from 19:25:37 to 19:32:20. Count overlapping paths once and withhold the remaining ten native seconds. |
 | 52,850–53,933 | 1,077 | 6 | Training ended at 19:37:50 and independent validation began at 19:37:51. Between 19:32:21 and 19:40:33 the combined execution intervals cover 488.914908 seconds out of the 492-second native increase. Between 19:40:33 and 19:50:24 the validation paths cover 589 whole seconds after endpoint trimming, out of 591 native. The Common profile also ran during validation and earns no additional time. |
 | 53,933–55,328 | 1,385 | 10 | Validation paths cover 834 whole seconds from the 19:50:24 reading to 20:04:20 (836 native seconds). From 20:04:20 to 20:13:39 they cover another 459.829 s, ending at 20:12:00.829. After the verdict, matched verification threads add a conservative 91.850 s of CPU execution. Round their combined 551.679 s down to 551 of the 559 native seconds. |
+| 55,328–55,595 | 122 | 145 | From 20:13:39 through 20:18:00 the checker recorded 122.8008 s of numerical worker execution across 25 disjoint sampling intervals. The last verified interval ended at 20:15:44.941. Count whole seconds once and withhold the rest of the native increment through recovery. |
 
 At native 44,689 the cumulative counter was 56,210. Phase 3 had 21,660 credited seconds (44,689 − 21,779 − 1,250). Its 21,600-second minimum was met during E02 verification. The phase remains open until all 20 easy entries pass their tier audit.
 
@@ -70,6 +71,8 @@ At native 52,850 the cumulative counter was 64,371. Phase 3 had 29,302 credited 
 At native 53,933 the cumulative counter was 65,454. Phase 3 had 30,379 credited seconds (53,933 − 21,779 − 1,775).
 
 At native 55,328 the cumulative counter was 66,849. Phase 3 had 31,764 credited seconds (55,328 − 21,779 − 1,785).
+
+At native 55,595 the cumulative counter was 67,116. Phase 3 had 31,886 credited seconds (55,595 − 21,779 − 1,930).
 
 For the E02 numerical checker, thread CPU time provides a lower bound when individual path timestamps are unavailable. Within each short sampling interval, use the largest verified execution-time increase of any one numerical thread. Match thread and process identities at both endpoints, subtract sampling time and timing uncertainty, and withhold gaps. Add only work beyond already covered path intervals. Supervisors, the monitor and blocked workers earn no credit.
 
