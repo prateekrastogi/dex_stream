@@ -8754,6 +8754,225 @@ def paired_depth_service(env, mode, policy, large_probability, active_probabilit
     return dict(kernel=kernel,rows=rows,regenerates_inventory=flat)
 
 
+def round_trip_service_preset(*, tick=1., lot=1., price=100., decision=1.,
+                             maker_ratio=.1, taker_ratio=.1, message_ratio=.01):
+    """One-lot perpetual with the delayed FIFO service contract in environment.md."""
+    env = paired_depth_preset(tick=tick, lot=lot, price=price, decision=decision,
+                              maker_ratio=maker_ratio, taker_ratio=taker_ratio,
+                              message_ratio=message_ratio, half_spread_ratio=4.)
+    if env.grid.price(env.grid.price_index(price, "nearest")) != price or price <= 24*tick:
+        raise ValueError("the service anchor must be positive, on-grid and above 24 ticks")
+    return replace(env, name="Round-trip service", size_benchmark=lot, batch_interval=0.,
+                   message_window=decision, max_messages=16, max_orders=16)
+
+
+def round_trip_service_path(env, mode, policy, service, opening, willingness, adverse, reflected,
+                            *, operating_credit=False, delayed=0, delayed_take=False):
+    """One enumerated FIFO outcome. Prices in the schedule are offsets from the anchor.
+
+    A path starts flat. Observation, acceptance, fill, expiry and terminal-mark times
+    are explicit. A callback receives only delivered quotes, reports and past trades.
+    The optional empty windows test quotes left unmatched beyond a service deadline.
+    """
+    if (mode not in MODE_NAMES or service not in ("passive", "basis", "immediate")
+            or opening not in (-2, 0) or willingness not in (2, 3, 5)
+            or not isinstance(delayed, int) or delayed < 0 or env.size_benchmark != env.grid.lot):
+        raise ValueError("invalid one-lot service outcome")
+    grid, F = env.grid, env.capital_mark
+    period = env.decision
+    if env.batch_interval or env.observation_delay != period/4 or env.effect_delay != period/4:
+        raise ValueError("service requires its continuous matching and quarter-window delays")
+    orientation = -1 if reflected else 1
+    anchor = grid.price_index(F, "nearest")
+
+    def price(offset):
+        return F + orientation * offset * grid.tick
+
+    def touch(pair):
+        bid, ask = sorted(anchor + orientation * value for value in pair)
+        return Touch(bid, ask, 1, 1)
+
+    # (published touch, touch at effect, published reference offset, optional IOC customer)
+    if service == "passive":
+        first = ((-5, 8), (-5, 8), .4, (-1, -2))
+    else:
+        first = ((-13, 0), (-13, opening), 2.4, None)
+    if service == "immediate":
+        bid = 11 if willingness <= 3 else 17
+        second = ((bid, bid+4), (bid, bid+4), bid+2., None)
+    else:
+        second = ((-10, 10), (-10, 10), 1.5, (1, willingness))
+    pause = ((-10, 10), (-12, 12), 1.5, None)
+    stressed = ((-10, 10), (-10, 10), 1.5, (1, -9))
+    schedule = [first, second] + [pause] * delayed
+    if delayed and delayed_take:
+        schedule[-1] = stressed
+    schedule += [((6, 10), (6, 10), 8., (1, 7)),
+                 ((-8, -4), (-8, -4), -6., (-1, -5))]
+
+    account = preset_account(env, "A", "perpetual", check_wallet=not operating_credit,
+                             reserves=24*grid.tick*grid.lot)
+    capital = account.equity(F)
+    quota = MessageWindow(env.message_window, env.max_messages)
+    next_id = 0
+    fills, tickets, checkpoints = [], [], []
+    previous_notices, previous_trades = (), ()
+    latest_fill = None
+    for window, (seen, actual, oracle, visit) in enumerate(schedule):
+        start = window*period
+        decision = start + env.observation_delay
+        admission = env.effect_at(decision)
+        visit_time, purge_time = start+9*period/16, start+11*period/16
+        if not decision < admission < visit_time < purge_time < start+period:
+            raise ValueError("invalid chronological service window")
+        external = _PathQueueBook(touch(seen), 3, 64)
+        private = PrivateAccountImage(start, account.equity(price(oracle)), False, False, 0,
+                                      0., 0., env.trading_fee("maker"), env.trading_fee("taker"),
+                                      None, env.max_messages, start+period, False)
+        image = MarketImage(start, external.outside(), None, None, price(oracle), price(oracle),
+                            tuple(external.displayed_levels(1, 2)),
+                            tuple(external.displayed_levels(-1, 2)), (), account=private)
+        # The preceding session's purge report was delivered before this snapshot.
+        view = PathObservation(decision, image, account.quantity, (), previous_notices,
+                               previous_trades, (), last_fill=latest_fill)
+        orders = tuple(policy(view, env, mode) or ())
+        book = _PathQueueBook(touch(actual), 3, 64)
+        notices, trades = [], []
+        expiry = {}
+
+        def fill(owner, at_tick, lots, role, now):
+            nonlocal latest_fill
+            order = account.holds[owner].order
+            side = order.side
+            fee = env.trading_fee(role)
+            signed = side*grid.units(lots)
+            execution = grid.price(at_tick)
+            account.fill(owner, at_tick, lots, fee, price(oracle), price(oracle))
+            remaining = account.holds[owner].remaining if owner in account.holds else 0
+            charge = abs(signed)*fee.at(execution)
+            latest_fill = OrderNotice(now, owner, role+"_fill",
+                                      side, at_tick, lots, remaining, charge)
+            notices.append(latest_fill)
+            fills.append((window, now, role, signed, execution, charge, account.quantity))
+
+        def expire(now, all_orders=False):
+            for owner, bound in list(expiry.items()):
+                if owner in account.holds and (all_orders or bound < now):
+                    hold = account.holds[owner]
+                    when = min(bound, purge_time)
+                    book.delete(hold.order.side, hold.order.limit, owner)
+                    account.release(owner)
+                    notices.append(OrderNotice(when, owner, "expired", hold.order.side,
+                                               hold.order.limit, 0, 0))
+                    del expiry[owner]
+
+        for intent in orders:
+            if not isinstance(intent, QuoteIntent) or intent.priority_rate or intent.expiry_clock != "time":
+                raise ValueError("round-trip service accepts bounded, time-dated order intents")
+            order = mode_order(mode, intent.side, intent.reservation, intent.size, image.touch,
+                               grid, env.trading_fee("maker"), env.trading_fee("taker"),
+                               reduce_only=intent.reduce_only, good_through=intent.good_through)
+            if order is None:
+                continue
+            next_id += 1
+            owner = next_id
+            account.add_cash(-env.new_cost)
+            tickets.append((window, owner, intent.side, order.kind, order.limit, order.lots))
+            role = "maker" if order.kind == "post_only" else "taker"
+            reject = None
+            if not quota.admit(admission):
+                reject = "rate_reject"
+            elif order.expired(time=admission):
+                reject = "expired"
+            elif not account.reserve(owner, order, env.trading_fee(role), price(oracle)):
+                reject = "risk_reject"
+            elif role == "maker" and order.side*(order.limit-book.best(-order.side)) >= 0:
+                reject = "cross_reject"
+            if reject:
+                account.release(owner)
+                notices.append(OrderNotice(admission, owner, reject, order.side, order.limit, 0, 0))
+                continue
+            if role == "maker":
+                book.join(order.side, order.limit, owner, order.lots)
+                notices.append(OrderNotice(admission, owner, "live", order.side, order.limit, 0, order.lots))
+                expiry[owner] = min(purge_time, order.good_through if order.good_through is not None else purge_time)
+            else:
+                available = order.lots
+                if order.reduce_only:
+                    available = min(available, max(0, round(-order.side*account.quantity/grid.lot)))
+                def take(matched_owner, at_tick, lots):
+                    if matched_owner:
+                        raise ArithmeticError("own aggressive order executed against own depth")
+                    fill(owner, at_tick, lots, role, admission)
+                    trades.append(PublicTrade(admission, order.side, at_tick, lots))
+                book.sweep(order.side, available, order.limit, True, take, lambda _, n: n)
+                if owner in account.holds:
+                    account.release(owner)
+                    notices.append(OrderNotice(admission, owner, "ioc_done", order.side, order.limit, 0, 0))
+        expire(visit_time)
+        if visit:
+            side, limit = orientation*visit[0], anchor+orientation*visit[1]
+            def receive(owner, at_tick, lots):
+                if owner:
+                    fill(owner, at_tick, lots, "maker", visit_time)
+                trades.append(PublicTrade(visit_time, side, at_tick, lots))
+            def reducible(owner, lots):
+                order = account.holds[owner].order
+                if not order.reduce_only:
+                    return lots
+                return min(lots, max(0, round(-order.side*account.quantity/grid.lot)))
+            book.sweep(side, 1, limit, False, receive, reducible)
+        expire(purge_time, all_orders=True)
+        if account.holds:
+            raise ArithmeticError("an order survived the public session purge")
+        previous_notices = tuple(notices)
+        previous_trades = tuple(trades)
+        mark = price((-5. if adverse else 1.5) if window == 1 else oracle)
+        gain = account.equity(mark)-capital
+        by_fills = math.fsum(q*(mark-execution)-charge for _, _, _, q, execution, charge, _ in fills)
+        by_fills -= len(tickets)*env.new_cost
+        if not np.isclose(gain, by_fills, rtol=1.e-12, atol=1.e-12*max(capital,1.)):
+            raise ArithmeticError("round-trip marked gain does not reconcile with the paid FIFO ledger")
+        checkpoints.append((start+period, mark, account.quantity, gain))
+    return dict(capital=capital, checkpoints=tuple(checkpoints), fills=tuple(fills),
+                tickets=tuple(tickets), end_inventory=account.quantity,
+                deadline_gain=checkpoints[1][-1], end_gain=checkpoints[-1][-1],
+                elapsed=len(schedule)*period)
+
+
+def round_trip_service(env, mode, policy, service_probabilities, cheap=.5, low_limit=.5, stress=.02,
+                       *, operating_credit=False, regenerate=False):
+    """Enumerate one independent session. Regeneration also needs a policy argument
+    in the entry showing that its action from flat ignores earlier histories."""
+    names = ("passive", "basis", "immediate")
+    weights = [service_probabilities[k] for k in names]
+    if (set(service_probabilities) != set(names) or not np.isclose(sum(weights), 1., rtol=0, atol=1.e-13)
+            or any(not 0 <= p <= 1 for p in (*weights, cheap, low_limit, stress))):
+        raise ValueError("invalid service probability law")
+    rows = []
+    for name, weight in zip(names, weights):
+        for opening, p in ((-2, cheap), (0, 1-cheap)):
+            for willingness, u in ((3, low_limit), (5, 1-low_limit)):
+                for adverse, v in ((False, 1-stress), (True, stress)):
+                    probability = weight*p*u*v/2
+                    if not probability:
+                        continue
+                    for reflected in (False, True):
+                        row = round_trip_service_path(env, mode, policy, name, opening, willingness,
+                                                      adverse, reflected, operating_credit=operating_credit)
+                        row.update(service=name, opening=opening, willingness=willingness,
+                                   adverse=adverse, reflected=reflected, probability=probability)
+                        rows.append(row)
+    result = dict(rows=rows)
+    if regenerate:
+        if not operating_credit or any(row["end_inventory"] for row in rows):
+            raise ValueError("iid rates require the declared operating credit and flat closing inventory")
+        result["kernel"] = AdditiveKernel(1, [0]*len(rows), [0]*len(rows),
+                                          [r["probability"] for r in rows], [r["end_gain"] for r in rows],
+                                          block_seconds=4*env.decision, inventory=[0.])
+    return result
+
+
 def verify_class_examples():
     """Return input, exact target and shared-engine output at three settings per class."""
     results = {}
