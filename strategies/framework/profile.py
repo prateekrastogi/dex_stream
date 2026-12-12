@@ -7436,6 +7436,56 @@ def perpetual_edge_windows(env,mode,policy,seed,minwindow,options):
     return rate.tolist()
 
 
+def balance_exposure(controls, destinations):
+    """Fit positive weights to zero conditional moments, retaining destination counts."""
+    controls = np.asarray(controls, dtype=float)
+    destinations = np.asarray(destinations)
+    if (controls.ndim != 2 or not controls.shape[0] or
+            destinations.shape != (len(controls),) or not np.isfinite(controls).all()):
+        raise ValueError("expected one finite moment vector and destination per transition")
+    scale = np.sqrt(np.mean(controls**2, axis=0))
+    if not np.all(np.isfinite(scale)):
+        raise ArithmeticError("nonfinite predictable-exposure controls")
+    active = scale > 0.
+    if not active.any():
+        return np.ones(len(controls)), 0.
+    x = controls[:,active] / scale[active]
+    _, dest = np.unique(destinations, return_inverse=True)
+    counts = np.bincount(dest)
+
+    def statistics(parameters):
+        score = np.einsum("ij,j->i", x, parameters)
+        maxima = np.full(len(counts), -np.inf)
+        np.maximum.at(maxima, dest, score)
+        relative = np.exp(score-maxima[dest])
+        totals = np.bincount(dest, relative)
+        weights = relative * (counts / totals)[dest]
+        group_means = np.column_stack([np.bincount(dest, weights*column)/counts for column in x.T])
+        centered = x-group_means[dest]
+        residual = np.einsum("i,ij->j", weights, x)/len(x)
+        hessian = np.einsum("ij,i,ik->jk",centered,weights,centered)/len(x)
+        return weights, residual, hessian
+
+    parameters = np.zeros(x.shape[1])
+    for _ in range(40):
+        weights, residual, hessian = statistics(parameters)
+        error = float(np.max(abs(residual)))
+        if error < 1.e-10:
+            if (np.any(weights <= 0.) or not np.all(np.isfinite(weights)) or
+                    not np.allclose(np.bincount(dest,weights),counts,rtol=3.e-13,atol=1.e-12)):
+                raise ArithmeticError("calibrated marks lost positivity or destination mass")
+            return weights, error
+        direction = np.linalg.lstsq(hessian, residual, rcond=1.e-12)[0]
+        for backtrack in range(30):
+            candidate = parameters - (2.**-backtrack)*direction
+            if np.linalg.norm(statistics(candidate)[1]) < np.linalg.norm(residual):
+                parameters = candidate
+                break
+        else:
+            break
+    raise ArithmeticError("the physical source row cannot balance both predictable-exposure moments")
+
+
 class SampledPolicyGrid:
     """Estimate the joint *one-block* law of cash, price and destination.
 
