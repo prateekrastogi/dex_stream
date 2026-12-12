@@ -8,7 +8,7 @@ The source inventory links each thesis rule to its derivation. The research bibl
 
 The start and end columns are readings of the cumulative goal counter. Each minimum applies to credited work in that phase. Count overlapping research, writing and verification once. Exclude pauses and intervals when work stopped. At a recovery, use the last work evidence and the first resumed counter reading to exclude any abandoned interval still charged by the counter.
 
-Phase 1 continued in a replacement goal after the original goal stopped at 11,521 active seconds. From the transfer onward, cumulative goal seconds equal 11,521 plus the replacement goal’s `get_goal.timeUsedSeconds`, which began at zero. The original phase 1 start remains cumulative second 518. This carries forward 11,003 seconds of research and excludes the time between goals.
+Phase 1 continued in a replacement goal after the original goal stopped at 11,521 active seconds. From the transfer onward, cumulative goal seconds equal 11,521 plus the replacement goal’s `get_goal.timeUsedSeconds`, which began at zero. The original phase 1 start remains cumulative second 518. Of the original goal’s 11,003 research-counter seconds, 10,862 count toward the research minimum. The transfer calculation below accounts for the difference.
 
 | Phase | Activity | Minimum seconds | Start, local time | Start, goal seconds | End, local time | End, goal seconds | Gate |
 |---|---|---:|---|---:|---|---:|---|
