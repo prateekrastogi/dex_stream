@@ -158,16 +158,22 @@ E\!\left[\sum_{e=\pm1} I_e F_\ell\!\left(e(P_e-S_s-g)-w+\tau/2\right)\right].
 $$
 Condition $g$ on the source signs before averaging. Integrate the source spot modulo the tick, splitting at changes in the rounded source bid and protection prices. This accounts for the dependence between a qualifying touch and the future position of that touch. [T §2.5] [arXiv:1806.05849 pp. 5–9] · [Price increment transform](metrics.md#accuracy-of-a-numerical-profile)
 
-| Illustrative preset | Probability of submitting | Probability of filling |
-|---|---:|---:|
-| Calm small-tick | .50000 | .39552 |
-| Large-tick | .53129 | .41227 |
-| Toxic flow | .50000 | .30919 |
-| Jump-prone | .50000 | .36328 |
-| Rebate venue | .50000 | .35734 |
-| Funding carry | .50000 | .39418 |
+The execution price also determines the value of the newly opened lot. Let $x=e(P_e-S_s-g)-w+\tau/2$, $b$ be the effect-time basis, and $Z=e\Delta S$. Conditional on submission and the two ending signs, a protected order fills on $Z\le x$. Its execution improves on the limit by at least $k$ ticks exactly when $Z\le x-k\tau$. The expected number of ticks of improvement, with zero on a miss, is therefore $\sum_{k\ge1}F_\ell(x-k\tau)$. Let $m_\ell(x)=E[Z\,\mathbf1_{\{Z\le x\}}]$. Marking the new lot at $S_s+\Delta S+b$ gives expected wealth change
+$$
+-c_{\rm new}+z_0\left[(e(S_s+b-P_e)-f_T)F_\ell(x)+m_\ell(x)+\tau\sum_{k\ge1}F_\ell(x-k\tau)\right].
+$$
+Average this expression over the eligible source states and ending signs, with zero for an idle decision. The gain at effect includes the taker fee and the submission charge. Collecting the round-trip margin still requires a second execution. [B17 pp. 319–322] [arXiv:1806.05849 pp. 6–7]
 
-Evaluating $F_\ell$ both by the shared price transform and by conditioning on signed news and informed jump counts gave fill probabilities agreeing within $2\times10^{-10}$. A physical check used 2,048 paths per preset (first seed 28410000). Rebate recorded 809 fills, 3.49 standard errors above its prediction. The prescribed fresh fourfold check (first seed 28510000) recorded 2,967 fills in 8,192 paths, within 0.92 standard errors. All five other presets passed on their first cohort.
+| Illustrative preset | Probability of submitting | Probability of filling | Mean gain marked at first effect / $(wz_0)$ |
+|---|---:|---:|---:|
+| Calm small-tick | .50000 | .39552 | .13357 |
+| Large-tick | .53129 | .41227 | .35360 |
+| Toxic flow | .50000 | .30919 | .28838 |
+| Jump-prone | .50000 | .36328 | .28119 |
+| Rebate venue | .50000 | .35734 | .20764 |
+| Funding carry | .50000 | .39418 | .31250 |
+
+Evaluating $F_\ell$ both by the shared price transform and by conditioning on signed news and informed jump counts gave fill probabilities agreeing within $2\times10^{-10}$. A physical check used 2,048 paths per preset (first seed 28410000). Rebate recorded 809 fills, 3.49 standard errors above its prediction. The prescribed fresh fourfold check (first seed 28510000) recorded 2,967 fills in 8,192 paths, within 0.92 standard errors. All five other presets passed on their first cohort. On 4,096 further paths per preset (first seed 39180000), the spread, fee, book-to-mark and message channels reconciled to the account gain on every path. All six mean gains were within 1.89 standard errors of the calculation.
 
 ## Regime numbers
 
