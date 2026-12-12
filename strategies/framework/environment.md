@@ -140,7 +140,34 @@ Once the dealer holds one lot, a reduce-only instruction can still fail the same
 
 The venue rule changes this comparison. Injective’s documented derivative market-order sequence checks that a closing position exists, that it can be closed and that outstanding reducing quantity leaves room. For the documented reduce-only sale it assigns zero margin hold. Velocity applies its placement collateral test to risk-increasing orders, skips reducing orders in keeper force-cancellation, and checks both parties’ margin and buffer at execution. An accepted order must still obtain an eligible match. [D:Injective, State Transitions](https://docs.injective.network/developers-native/injective/exchange/04_state_transitions.md) [D:Velocity, Guard rails](https://docs.velocity.exchange/protocol/risk-and-safety/guard-rails)
 
-In eight ten-minute Toxic histories per mode (seeds 832000–832007), evaluate E02 with actual one-lot collateral .2. Of the requests to close an overdue lot, margin rejected 5,489 of 5,801 maker requests, 4,568 of 4,845 taker requests and 4,600 of 4,845 mixed requests. Every rejection was in the region above. These are ticket counts: a single lot can generate many attempts. One path per mode reached a forced close. The positive bound on the chance of executing an overdue exit under operating credit requires an admitted order. [Time to close one overdue lot](#time-to-close-one-overdue-lot)
+Eight ten-minute Toxic histories per mode (seeds 832000–832007) start E02 with one-lot collateral .2. Each row follows the same lot through retries by its opening execution identifier. Every rejected exit met maintenance and failed the initial-margin test above. [Time to close one overdue lot](#time-to-close-one-overdue-lot)
+
+| Mode | Rejected exit tickets / overdue tickets sent | Lots with a rejection / lots submitting an overdue exit | Of the lots with a rejection, offset / liquidated / still open at 600 s |
+|---|---:|---:|---:|
+| Maker | 5,489 / 5,801 | 45 / 110 | 40 / 1 / 4 |
+| Taker | 4,568 / 4,845 | 42 / 158 | 39 / 1 / 2 |
+| Mixed | 4,600 / 4,845 | 62 / 156 | 59 / 1 / 2 |
+
+One taker lot accounted for 827 rejected tickets. The per-ticket rejection fraction weights a long unsuccessful exit repeatedly. The per-lot fraction weights each affected position once. Lots still open at the horizon have unknown eventual outcomes.
+
+#### Execution of the first protected IOC
+
+On the six continuously matched, isolated P1 presets, the first E02 taker decision with a delivered book uses the image at $s=3\Delta/4$. Its order takes effect after a further $\ell=\Delta/2$. The opening wallet in this calculation has operating credit. Write $I_e$ for the indicator that the delivered touch qualifies on side $e$ ($+1$ buy, $-1$ sell), $P_e$ for the submitted protection price, $S_s$ for the source spot and $g$ for the sum of basis and book dislocation at effect. With no prior owner display, the external bid rounds $S_s+\Delta S+g-w$ to its nearest tick and the ask sits $2w$ above it. For a buy, ask at or below $P_e$ requires $\Delta S\le P_e-S_s-g-w+\tau/2$. For a sale, bid at or above $P_e$ gives the reflected inequality. The spot increment has a symmetric continuous CDF $F_\ell$ independent of the two sign clocks, so tick ties have zero probability. The probability of a fill at this first decision, unconditional on submission, is
+$$
+E\!\left[\sum_{e=\pm1} I_e F_\ell\!\left(e(P_e-S_s-g)-w+\tau/2\right)\right].
+$$
+Condition $g$ on the source signs before averaging. Integrate the source spot modulo the tick, splitting at changes in the rounded source bid and protection prices. This accounts for the dependence between a qualifying touch and the future position of that touch. [T §2.5] [arXiv:1806.05849 pp. 5–9] · [Price increment transform](metrics.md#accuracy-of-a-numerical-profile)
+
+| Illustrative preset | Probability of submitting | Probability of filling |
+|---|---:|---:|
+| Calm small-tick | .50000 | .39552 |
+| Large-tick | .53129 | .41227 |
+| Toxic flow | .50000 | .30919 |
+| Jump-prone | .50000 | .36328 |
+| Rebate venue | .50000 | .35734 |
+| Funding carry | .50000 | .39418 |
+
+Evaluating $F_\ell$ both by the shared price transform and by conditioning on signed news and informed jump counts gave fill probabilities agreeing within $2\times10^{-10}$. A physical check used 2,048 paths per preset (first seed 28410000). Rebate recorded 809 fills, 3.49 standard errors above its prediction. The prescribed fresh fourfold check (first seed 28510000) recorded 2,967 fills in 8,192 paths, within 0.92 standard errors. All five other presets passed on their first cohort.
 
 ## Regime numbers
 
