@@ -23,6 +23,8 @@ Phase 1 continued in a replacement goal after the original goal stopped at 11,52
 
 **Easy-tier pause.** On December 12 the native counter read 35,398 seconds at pause and again at resume. At both readings the cumulative counter was 46,919 and phase 3 had used 13,619 seconds. The last saved E01 claim check at 01:43:07 IST corroborates work through that point. The pause contributed zero seconds. The resumed segment starts with native reading 35,398.
 
+On the next interruption, the last in-work counter reading was 35,623 and the first confirmed active reading after the toggles was 36,066. The intermediate pause reading is unavailable. Credit 225 seconds for that segment and exclude the intervening 443 native seconds in full, including verification time that cannot be separated reliably. Phase 3 therefore had 13,844 credited seconds when work resumed at native 36,066. Subsequent work counts from that reading.
+
 ## Revision log
 
 | Local time | Change |
