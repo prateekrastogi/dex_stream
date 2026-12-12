@@ -23,7 +23,7 @@ The replacement’s Barucci audit was underway at its native reading of 57 at 15
 
 **Excluded native time in phase 2 is 83 s.** The replacement counter reached 21,779 when the framework phase closed. The first venue-document collection program was saved at 18:55:47.379 IST. Count from 18:55:48 through the 21:56:06 boundary, when the framework ledger check was running. The 10,818-second working interval excludes 78 seconds at the research handoff and caps the 10,901-second native increment. No time from this interval carries into phase 3.
 
-**Excluded native time in phase 3 is 1,248 s.** Through the December 12 recovery the following intervals reconcile the native goal counter to work on the easy tier. Times are local to Kolkata.
+**Excluded native time in phase 3 is 1,250 s.** Through the December 12 recovery the following intervals reconcile the native goal counter to work on the easy tier. Times are local to Kolkata.
 
 | Native counter interval (s) | Credited (s) | Excluded (s) | Work evidence |
 |---|---:|---:|---|
@@ -37,8 +37,9 @@ The replacement’s Barucci audit was underway at its native reading of 57 at 15
 | 40,269–40,739 | 0 | 470 | The E01 unit finished, its commit was pushed and E02 source work began before the first recovered clock reading. The intervening records do not establish how much native time fell inside each working interval. Withhold the entire increase. |
 | 40,739–43,201 | 2,402 | 60 | The first dated reset-file inspection was at 16:11:05. During E02 work the native/local checkpoints were 41,058 at 16:15:59, 41,665 at 16:26:15, 41,853 at 16:29:22, 42,681 at 16:43:39 and 43,201 at 16:51:48. Cap each native increase by the corresponding local working interval, subtracting a second from each local interval for timestamp resolution. This credits 293 + 607 + 186 + 828 + 488 seconds. |
 | 43,201–44,074 | 826 | 47 | The E02 intervention run was producing dated market comparisons at the 16:51:48 reading and finished all 333 jobs at 16:58:29. Count 399 s from 16:51:49 through 16:58:28. Two workers then ran full Common days. The recorded starts and finishes of their first four paths cover 16:58:44 through 17:05:51, adding 427 s once. The 17:06:05 recovery reading includes the gap between runs, endpoint uncertainty and excess native time; all are withheld. |
+| 44,074–44,689 | 613 | 2 | The full-day Common paths already executing at the 17:06:05 recovery overlapped the E02 unit started at 17:08. That unit was still running at the 17:16:20 native checkpoint. Count 17:06:06 through 17:16:19 once. The worked frontiers and source checks ran inside that interval. |
 
-At native 44,074 the cumulative counter was 55,595. Phase 3 had 21,047 credited seconds (44,074 − 21,779 − 1,248). At the next handoff reconcile the last confirmed working interval before adding further credit.
+At native 44,689 the cumulative counter was 56,210. Phase 3 had 21,660 credited seconds (44,689 − 21,779 − 1,250). Its 21,600-second minimum was met during E02 verification. The phase remains open until all 20 easy entries pass their tier audit. Reconcile any interruption before crediting the next interval.
 
 ## Revision log
 
