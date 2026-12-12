@@ -5407,7 +5407,11 @@ class _PathQueueBook:
             raise RuntimeError("FIFO level cap exceeded; increase level_cap")
 
     def external(self, side, tick):
-        return sum(n for owner,n in self.row(side,tick) if not owner)
+        volume = 0
+        for owner, lots in self.row(side, tick):
+            if not owner:
+                volume += lots
+        return volume
 
     def outside_best(self, side):
         tick = self.anchors[side]
@@ -6686,7 +6690,11 @@ class _ReducedMarketDriver(_MarketDriver):
         self.common=False
         self.law=env.reference_laws(catalogue_common=False)
         self.incentives=IncentiveClock(env,False,False)
-        self.book=_PathQueueBook(self.project(),env.size_at_depth,level_cap)
+        touch = self.project()
+        # Market.outside_book has a fixed spread. Other projection laws may vary it.
+        self.fixed_spread_ticks = (touch.ask - touch.bid
+                                   if type(env) is Market and type(self) is _ReducedMarketDriver else None)
+        self.book = _PathQueueBook(touch, env.size_at_depth, level_cap)
         self.opportunity_rate=env.hit_intercept*exp(env.kappa*env.half_spread)
 
     def add_clock(self,key,rate):
@@ -6745,6 +6753,10 @@ class _ReducedMarketDriver(_MarketDriver):
 
     def normalize_book(self):
         super().normalize_book()
+        if self.fixed_spread_ticks is not None:
+            width = self.book.outside_best(-1) - self.book.outside_best(1)
+            if width == self.fixed_spread_ticks:
+                return
         self.complete_spread(self.project())
 
     def complete_spread(self,projection):
