@@ -23,7 +23,7 @@ The replacement’s Barucci audit was underway at its native reading of 57 at 15
 
 **Excluded native time in phase 2 is 83 s.** The replacement counter reached 21,779 when the framework phase closed. The first venue-document collection program was saved at 18:55:47.379 IST. Count from 18:55:48 through the 21:56:06 boundary, when the framework ledger check was running. The 10,818-second working interval excludes 78 seconds at the research handoff and caps the 10,901-second native increment. No time from this interval carries into phase 3.
 
-**Excluded native time in phase 3 is 1,141 s.** Through the December 12 recovery the following intervals reconcile the native goal counter to work on the easy tier. Times are local to Kolkata.
+**Excluded native time in phase 3 is 1,201 s.** Through the December 12 recovery the following intervals reconcile the native goal counter to work on the easy tier. Times are local to Kolkata.
 
 | Native counter interval (s) | Credited (s) | Excluded (s) | Work evidence |
 |---|---:|---:|---|
@@ -35,11 +35,13 @@ The replacement’s Barucci audit was underway at its native reading of 57 at 15
 | 36,763–38,210 | 1,323 | 124 | The E01 verification and catalogue-render work produced a checked preview at 15:26:30. Allow 124 seconds for the handoff through the first recovered clock check at 15:28:34, leaving 1,323 credited seconds within the observed work window. |
 | 38,210–40,269 | 2,059 | 0 | The E01 unit continued through the 15:40:38 checkpoint and was checking its Common headline at the 16:03:29 reading. Count that run once, including the concurrent editorial checks. |
 | 40,269–40,739 | 0 | 470 | The E01 unit finished, its commit was pushed and E02 source work began before the first recovered clock reading. The intervening records do not establish how much native time fell inside each working interval. Withhold the entire increase. |
+| 40,739–43,201 | 2,402 | 60 | The first dated reset-file inspection was at 16:11:05. During E02 work the native/local checkpoints were 41,058 at 16:15:59, 41,665 at 16:26:15, 41,853 at 16:29:22, 42,681 at 16:43:39 and 43,201 at 16:51:48. Cap each native increase by the corresponding local working interval, subtracting a second from each local interval for timestamp resolution. This credits 293 + 607 + 186 + 828 + 488 seconds. |
 
-At native 40,739 the cumulative counter was 52,260. Phase 3 had 17,819 credited seconds (40,739 − 21,779 − 1,141). Use this recovery reading as the earliest start for further credit. A new interruption needs its own reconciliation against the last confirmed work.
+At native 43,201 the cumulative counter was 54,722. Phase 3 had 20,221 credited seconds (43,201 − 21,779 − 1,201). At the next handoff reconcile the last confirmed working interval before adding further credit.
 
 ## Revision log
 
 | Local time | Change |
 |---|---|
 | 2026-12-11 12:05:41 IST | Began the source reading and rule inventory on repository commit `8cc7219`. |
+| 2026-12-12 16:26 IST | Revised E02 before drafting. Under its original rule an adverse move could leave the dealer waiting indefinitely for its opening cost plus a margin. E02 now targets that margin until a fixed inventory age. It then works a reducing order in its permitted mode and carries the lot until execution. The late exit can lose money. |
