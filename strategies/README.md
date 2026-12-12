@@ -23,7 +23,7 @@ The replacement’s Barucci audit was underway at its native reading of 57 at 15
 
 **Excluded native time in phase 2 is 83 s.** The replacement counter reached 21,779 when the framework phase closed. The first venue-document collection program was saved at 18:55:47.379 IST. Count from 18:55:48 through the 21:56:06 boundary, when the framework ledger check was running. The 10,818-second working interval excludes 78 seconds at the research handoff and caps the 10,901-second native increment. No time from this interval carries into phase 3.
 
-**Excluded native time in phase 3 is 2,846 s.** The following intervals reconcile the native goal counter through second 57,787 to work on the easy tier. Times are local to Kolkata.
+**Excluded native time in phase 3 is 3,064 s.** The following intervals reconcile the native goal counter through second 59,226 to work on the easy tier. Times are local to Kolkata.
 
 | Native counter interval (s) | Credited (s) | Excluded (s) | Work evidence |
 |---|---:|---:|---|
@@ -52,6 +52,7 @@ The replacement’s Barucci audit was underway at its native reading of 57 at 15
 | 53,933–55,328 | 1,385 | 10 | Validation paths cover 834 whole seconds from the 19:50:24 reading to 20:04:20 (836 native seconds). From 20:04:20 to 20:13:39 they cover another 459.829 s, ending at 20:12:00.829. After the verdict, matched verification threads add a conservative 91.850 s of CPU execution. Round their combined 551.679 s down to 551 of the 559 native seconds. |
 | 55,328–55,595 | 122 | 145 | From 20:13:39 through 20:18:00 the checker recorded 122.8008 s of numerical worker execution across 25 disjoint sampling intervals. The last verified interval ended at 20:15:44.941. Count whole seconds once and withhold the rest of the native increment through recovery. |
 | 55,595–57,787 | 1,276 | 916 | The recovery counter was stamped at 20:54:38. Using 20:18:40 as the conservative starting time, 261 disjoint samples established 1,276.185899 s of numerical worker CPU between 20:29:21.707 and 20:51:09.365. Each sample credits at most one worker. No physical path receipt added time. Withhold the fractional remainder and all other native time in this interval. |
+| 57,787–59,226 | 1,221 | 218 | From 20:54:38 to 21:18:37, 250 disjoint numerical worker samples established 1,221.035169 s of execution. The 24 independent E02 cases finished and the full profile reproduction began. Count one worker per interval and withhold the remainder. |
 
 At native 44,689 the cumulative counter was 56,210. Phase 3 had 21,660 credited seconds (44,689 − 21,779 − 1,250). Its 21,600-second minimum was met during E02 verification. The phase remains open until all 20 easy entries pass their tier audit.
 
@@ -76,6 +77,8 @@ At native 55,328 the cumulative counter was 66,849. Phase 3 had 31,764 credited 
 At native 55,595 the cumulative counter was 67,116. Phase 3 had 31,886 credited seconds (55,595 − 21,779 − 1,930).
 
 At native 57,787 the cumulative counter was 69,308. Phase 3 had 33,162 credited seconds (57,787 − 21,779 − 2,846).
+
+At native 59,226 the cumulative counter was 70,747. Phase 3 had 34,383 credited seconds (59,226 − 21,779 − 3,064).
 
 For the E02 numerical checker, thread CPU time provides a lower bound when individual path timestamps are unavailable. Within each short sampling interval, use the largest verified execution-time increase of any one numerical thread. Match thread and process identities at both endpoints, subtract sampling time and timing uncertainty, and withhold gaps. Add only work beyond already covered path intervals. Supervisors, the monitor and blocked workers earn no credit.
 
