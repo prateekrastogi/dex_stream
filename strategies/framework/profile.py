@@ -7436,6 +7436,35 @@ def perpetual_edge_windows(env,mode,policy,seed,minwindow,options):
     return rate.tolist()
 
 
+def isolated_spot_moments(env, price_tilts=0.):
+    """Variance and log MGF per second for spot in one continuous reduced book.
+
+    Use the driftless single-book law with symmetric news and informed
+    opportunities. A cash tilt theta on a fixed holding q uses price tilt
+    theta*q. Basis revaluations and the new shares' fill mark are separate.
+    """
+    if (env.name == "Common" or env.batch_interval or
+            any((env.customer_demand, env.trade_sign_response,
+                 env.hedge_depth_recovery, env.displayed_supply))):
+        raise ValueError("requires the isolated continuous reduced book with symmetric spot shocks")
+    if np.iscomplexobj(price_tilts):
+        raise ValueError("spot exposure moments require real price tilts")
+    u = np.asarray(price_tilts, dtype=float)
+    if not np.isfinite(u).all():
+        raise ValueError("spot exposure moments require finite price tilts")
+    informed = sum(p * env.informed_chance(size) for size, p in env.size_law)
+    informed_rate = 2 * env.hit_intercept * exp(env.kappa * env.half_spread) * informed
+    variance = env.sigma ** 2
+    with np.errstate(over="raise", invalid="raise"):
+        exponent = .5 * (env.sigma * u) ** 2
+        for rate, move in ((env.news_rate, env.news_move), (informed_rate, env.informed_move)):
+            if rate and move:
+                variance += rate * move ** 2
+                # cosh(x)-1 cancels near zero.
+                exponent = exponent + 2 * rate * np.sinh(.5 * move * u) ** 2
+    return variance, exponent
+
+
 def balance_exposure(controls, destinations):
     """Fit positive weights to zero conditional moments, retaining destination counts."""
     controls = np.asarray(controls, dtype=float)
@@ -7483,7 +7512,7 @@ def balance_exposure(controls, destinations):
                 break
         else:
             break
-    raise ArithmeticError("the physical source row cannot balance both predictable-exposure moments")
+    raise ArithmeticError("the physical source row could not balance its predictable-exposure moments")
 
 
 class SampledPolicyGrid:
