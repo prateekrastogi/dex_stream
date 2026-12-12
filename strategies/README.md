@@ -23,7 +23,7 @@ The replacement’s Barucci audit was underway at its native reading of 57 at 15
 
 **Excluded native time in phase 2 is 83 s.** The replacement counter reached 21,779 when the framework phase closed. The first venue-document collection program was saved at 18:55:47.379 IST. Count from 18:55:48 through the 21:56:06 boundary, when the framework ledger check was running. The 10,818-second working interval excludes 78 seconds at the research handoff and caps the 10,901-second native increment. No time from this interval carries into phase 3.
 
-**Excluded native time in phase 3 is 671 s.** Through the December 12 recovery the following intervals reconcile the native goal counter to work on the easy tier. Times are local to Kolkata.
+**Excluded native time in phase 3 is 1,141 s.** Through the December 12 recovery the following intervals reconcile the native goal counter to work on the easy tier. Times are local to Kolkata.
 
 | Native counter interval (s) | Credited (s) | Excluded (s) | Work evidence |
 |---|---:|---:|---|
@@ -33,8 +33,10 @@ The replacement’s Barucci audit was underway at its native reading of 57 at 15
 | 35,623–36,066 | 0 | 443 | The intermediate pause reading is unavailable. The entire increase between confirmed work intervals is excluded. |
 | 36,066–36,763 | 697 | 0 | E01 verification resumed and reached native 36,763 at 15:04:26 on December 12. |
 | 36,763–38,210 | 1,323 | 124 | The E01 verification and catalogue-render work produced a checked preview at 15:26:30. Allow 124 seconds for the handoff through the first recovered clock check at 15:28:34, leaving 1,323 credited seconds within the observed work window. |
+| 38,210–40,269 | 2,059 | 0 | The E01 unit continued through the 15:40:38 checkpoint and was checking its Common headline at the 16:03:29 reading. Count that run once, including the concurrent editorial checks. |
+| 40,269–40,739 | 0 | 470 | The E01 unit finished, its commit was pushed and E02 source work began before the first recovered clock reading. The intervening records do not establish how much native time fell inside each working interval. Withhold the entire increase. |
 
-At native 38,210 the cumulative counter was 49,731 and phase 3 had 15,760 credited seconds. Further credit starts at this recovery reading and excludes subsequent interruptions.
+At native 40,739 the cumulative counter was 52,260. Phase 3 had 17,819 credited seconds (40,739 − 21,779 − 1,141). Use this recovery reading as the earliest start for further credit. A new interruption needs its own reconciliation against the last confirmed work.
 
 ## Revision log
 
